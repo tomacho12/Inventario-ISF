@@ -1,110 +1,76 @@
 from flask import Blueprint, request, jsonify
-from conexion import conectar_deb
+from conexion import abrir_conexion, cerrar_conexion
+from utilidades import verificar_json
+from servicios import herramientas as herramientas_servicios
+import mysql.connector
 
 herramientas_db = Blueprint("herramientas", __name__)
 
+listado_columnas = ["tipos_herramientas_id","marca","modelo","serie", "fecha_compra", "valor", "estados_id", "obras_id", "comentarios"]
+
 @herramientas_db.route("/", methods=["GET"])
-def obtener_herramietnas():
+def obtener_herramientas():
     conexion = None
     cursor = None
-
     try:
-        conexion = conectar_deb()
-        cursor = conexion.cursor(dictionary=True)
-
-        consulta = """
-                    SELECT 
-                        h.id,
-                        th.tipos,
-                        h.marca,
-                        h.serie,
-                        e.estado,
-                        o.nombre,
-                        h.comentarios
-
-                    FROM herramientas h
-                    INNER JOIN tipos_herramientas th ON h.tipos_herramientas_id = th.id
-                    INNER JOIN estados e ON h.estados_id = e.id 
-                    INNER JOIN obras o ON h.obras_id = o.id;
-                """
+        conexion, cursor = abrir_conexion()
+        datos = herramientas_servicios.obtener(cursor)
         
-        cursor.execute(consulta)
-        datos = cursor.fetchall()
         return jsonify(datos), 200
 
-    except Exception as error:
+    except mysql.connector.Error as error:
         print(error)
         return jsonify({'Error': 'Server error'}), 500
 
     finally:
-        if cursor is not None:
-            cursor.close()
-        if conexion is not None:
-            conexion.close()
+        cerrar_conexion(conexion, cursor)
+
+@herramientas_db.route("/<int:id>", methods=["GET"])
+def obtener_herramientas_id(id):
+    conexion = None
+    cursor = None
+    try:
+        conexion, cursor = abrir_conexion()
+        datos = herramientas_servicios.obtener_por_id(cursor, id)
+        
+        return jsonify(datos), 200
+
+    except mysql.connector.Error as error:
+        print(error)
+        return jsonify({'Error': 'Server error'}), 500
+
+    finally:
+        cerrar_conexion(conexion, cursor)
 
 @herramientas_db.route("/crear", methods=["POST"])
 def crear_herramientas():
     conexion = None
     cursor = None
-
     try:
-        conexion = conectar_deb()
-        cursor = conexion.cursor()
+        conexion, cursor = abrir_conexion()
 
-        if not request.is_json or request.content_length == 0:
-            return jsonify({"error":"Invalid or missing request body"}), 400
-    
+        error = verificar_json(request, listado_columnas)
+        print(error)
+        if error:
+            return jsonify(error), 400
+
         datos = request.get_json(silent=True)
-
-        if datos is None:
-            return jsonify({"error":"Invalid JSON request body"}), 400
-
-        listado_columnas=["tipos_herramientas_id","marca","modelo","serie", "fecha_compra", "valor", "estados_id", "obras_id", "comentarios"]
-        for columna in listado_columnas:
-            if columna not in datos:
-                return jsonify({"error":f"Missing field: {columna}"}), 400
-            
-        consulta = """
-                INSERT INTO herramientas 
-                (tipos_herramientas_id,
-                marca,
-                modelo,
-                serie,
-                fecha_compra,
-                valor,
-                estados_id,
-                obras_id,
-                comentarios)
-                VALUES (%s,%s,%s,%s,%s,%s,%s,%s,%s);
-                """
-        
-        cursor.execute(consulta, 
-                    (
-                    datos["tipos_herramientas_id"], 
-                    datos["marca"], 
-                    datos["modelo"], 
-                    datos["serie"], 
-                    datos["fecha_compra"], 
-                    datos["valor"],
-                    datos["estados_id"],
-                    datos["obras_id"],
-                    datos["comentarios"]
-                    )
-                )
+        herramientas_servicios.registrar(cursor, datos)    
         conexion.commit()
+        id_creado = cursor.lastrowid
+        dato_creado = herramientas_servicios.obtener_por_id(cursor, id_creado)
         
-        return jsonify(datos), 200
-    
+        return jsonify(dato_creado), 200
 
-    except Exception as error:
+    except mysql.connector.IntegrityError as error:
+        # El 1062 es el codigo de error asociado a una request invalida
+        if error.errno == 1062:
+            return jsonify({"error": "Bad request"}), 400
         print(error)
         return jsonify({"error": "Server error"}), 500
 
     finally:
-        if cursor is not None:
-            cursor.close()
-        if conexion is not None:
-            conexion.close()
+        cerrar_conexion(conexion, cursor)
 
 @herramientas_db.route("/actualizar/<int:id>", methods=["PUT"])
 def actualizar_herramientas(id):
@@ -112,59 +78,27 @@ def actualizar_herramientas(id):
     cursor = None
 
     try:
-        conexion = conectar_deb()
-        cursor = conexion.cursor(dictionary=True)
+        conexion, cursor = abrir_conexion()
 
-        if not request.is_json or request.content_length == 0:
-            return jsonify({"error":"Invalid or missing request body"}), 400
+        error = verificar_json(request, listado_columnas)
+        if error:
+            return jsonify(error), 400
     
         datos = request.get_json(silent=True)
-
-        if datos is None:
-            return jsonify({"error":"Invalid JSON request body"}), 400
-        
-        listado_columnas=["tipos_herramientas_id","marca","modelo","serie", "fecha_compra", "valor", "estados_id", "obras_id", "comentarios"]
-        for columna in listado_columnas:
-            if columna not in datos:
-                return jsonify({"error":f"Missing field: {columna}"}), 400
-
-
-        consulta = """
-                UPDATE herramientas
-                SET
-                tipos_herramientas_id = %s, 
-                marca = %s, 
-                modelo = %s, 
-                serie = %s, 
-                fecha_compra = %s, 
-                valor = %s,
-                estados_id = %s,
-                obras_id = %s,
-                comentarios = %s
-                WHERE id = %s;
-                """
-        
-        cursor.execute(consulta,(datos["tipos_herramientas_id"], datos["marca"], datos["modelo"], datos["serie"], datos["fecha_compra"], datos["valor"], datos["estados_id"], datos["obras_id"], datos["comentarios"], id ))
+        herramientas_servicios.actualizar(cursor, datos, id)
         conexion.commit()
-
-        validacion_consulta = """
-                        SELECT * FROM herramientas
-                        WHERE id = %s;
-                        """
         
-        cursor.execute(validacion_consulta, (id,))
-        dato = cursor.fetchone()
-        return jsonify(dato), 200
+        dato_actualizado = herramientas_servicios.obtener_por_id(cursor,id)
+        return jsonify(dato_actualizado), 200
     
-    except Exception as error:
+    except mysql.connector.IntegrityError as error:
+        if error.errno == 1062:
+            return jsonify({"error": "Bad request"}), 400 
         print(error)
         return jsonify({"error": "Server error"}), 500
     
     finally:
-        if cursor is not None:
-            cursor.close()
-        if conexion is not None:
-            conexion.close()
+        cerrar_conexion(conexion, cursor)
     
 @herramientas_db.route("/eliminar/<int:id>", methods=["DELETE"])
 def eliminar_herramientas(id):
@@ -172,27 +106,18 @@ def eliminar_herramientas(id):
     cursor = None
 
     try:
-        conexion = conectar_deb()
-        cursor = conexion.cursor()
+        conexion, cursor = abrir_conexion()
 
-        consulta = """
-                DELETE FROM herramientas 
-                WHERE id = %s;
-                """
-        
-        cursor.execute(consulta, (id,))
+        herramientas_servicios.eliminar(cursor, id)
         if cursor.rowcount == 0:
             return jsonify({"error": "Request not found"}), 404
     
         conexion.commit()
-        return "", 200
+        return "", 204
 
     except Exception as error:
         print(error)
         return jsonify({"error": "Server error"}), 500      
     
     finally:
-        if cursor is not None:
-            cursor.close()
-        if conexion is not None:
-            conexion.close()
+        cerrar_conexion(conexion, cursor)

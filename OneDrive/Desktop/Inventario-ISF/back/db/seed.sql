@@ -59,6 +59,20 @@ VALUES
 
 (6,'Bosch','GLL3','LAS001','2025-05-20',285000,5,NULL,'Extraviado');
 
+INSERT INTO usuarios (nombre, apellido, telefono, email)
+VALUES
+('Tomas', 'Gomez', '+54 9 11 2345-6789', 'tomas.gomez@example.com'),
+('Juan', 'Perez', '+54 9 11 3456-7890', 'juan.perez@example.com'),
+('Maria', 'Lopez', '+54 9 11 4567-8901', 'maria.lopez@example.com'),
+('Lucia', 'Fernandez', '+54 9 11 5678-9012', 'lucia.fernandez@example.com'),
+('Carlos', 'Rodriguez', '+54 9 11 6789-0123', 'carlos.rodriguez@example.com'),
+('Ana', 'Martinez', '+54 9 11 7890-1234', 'ana.martinez@example.com'),
+('Javier', 'Sanchez', '+54 9 11 8901-2345', 'javier.sanchez@example.com'),
+('Sofia', 'Diaz', '+54 9 11 9012-3456', 'sofia.diaz@example.com'),
+('Martin', 'Ruiz', '+54 9 11 0123-4567', 'martin.ruiz@example.com'),
+('Valentina', 'Torres', '+54 9 11 1234-5678', 'valentina.torres@example.com');
+
+
 INSERT INTO movimientos
 (
 herramientas_id,
@@ -67,18 +81,17 @@ ubicacion_origen,
 ubicacion_destino,
 empleado,
 motivo,
-estado,
 comentario
 )
 
 VALUES
 
-(1,'2026-06-01 08:30:00',1,2,'Juan Perez','Asignacion','Entregada',''),
+(1,'2026-06-01 08:30:00',1,2,1,'Entregada',''),
 
-(3,'2026-06-05 10:15:00',1,3,'Carlos Gomez','Asignacion','Entregada',''),
+(3,'2026-06-05 10:15:00',1,3,2,'Entregada',''),
 
-(5,'2026-06-10 09:00:00',1,2,'Juan Perez','Asignacion','Entregada',''),
+(5,'2026-06-10 09:00:00',1,2,1,'Entregada',''),
 
-(4,'2026-06-20 16:00:00',3,4,'Miguel Diaz','Rotura','Recibida','Motor quemado'),
+(4,'2026-06-20 16:00:00',3,4,4,'Recibida','Motor quemado'),
 
-(8,'2026-06-25 18:30:00',2,NULL,'Pedro Ruiz','Perdida','Cerrado','No encontrada');
+(8,'2026-06-25 18:30:00',2,NULL,3,'Cerrado','No encontrada');
