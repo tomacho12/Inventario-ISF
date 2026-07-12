@@ -1,0 +1,7 @@
+info:
+  name: tipos_herramietnas
+  type: folder
+  seq: 8
+
+request:
+  auth: inherit

@@ -1,0 +1,29 @@
+info:
+  name: crear_herramientas
+  type: http
+  seq: 3
+
+http:
+  method: POST
+  url: http://127.0.0.1:5001/herramientas/crear
+  body:
+    type: json
+    data: |-
+      {
+          "tipos_herramientas_id": 1,
+          "marca": "joyha",
+          "modelo": "caca",
+          "serie": "Tomas1231",
+          "fecha_compra": "2025-01-15",
+          "valor": 20000,
+          "estados_id": 2,
+          "obras_id": 1,
+          "comentarios": "listo"
+      }
+  auth: inherit
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
