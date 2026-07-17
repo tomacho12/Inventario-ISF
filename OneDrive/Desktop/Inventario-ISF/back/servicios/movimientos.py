@@ -4,31 +4,24 @@ def obtener_datos(cursor):
     información de la herramienta y las obras de origen y destino.
     """
     consulta = """ 
-        SELECT
-        m.id,
-        th.tipos AS herramienta,
-        h.marca,
-        h.modelo,
-        h.serie,
-        m.fecha,
-        o.nombre AS origen,
-        ob.nombre AS destino,
-        m.empleado,
-        m.motivo,
-        m.comentario
-        FROM movimientos AS m
-
-        LEFT JOIN herramientas AS h
-            ON m.herramientas_id = h.id
-
-        LEFT JOIN tipos_herramientas AS th
-            ON h.tipos_herramientas_id = th.id
-
-        LEFT JOIN obras AS o
-            ON m.ubicacion_origen = o.id
-
-        LEFT JOIN obras AS ob
-            ON m.ubicacion_destino = ob.id;
+            SELECT 
+            m.id,
+            th.tipos as Herramientas,
+            h.marca,
+            h.modelo,
+            h.serie,
+            m.fecha,
+            o.nombre as Origen,
+            ob.nombre as Destino,
+            u.nombre as usuario,
+            m.motivo,
+            m.comentario
+            FROM movimientos m
+            LEFT JOIN herramientas h ON m.herramientas_id = h.id
+            LEFT JOIN usuarios u ON m.empleado = u.id
+            LEFT JOIN tipos_herramientas th ON m.herramientas_id = th.id
+            LEFT JOIN obras o ON m.ubicacion_origen = o.id 
+            LEFT JOIN obras ob ON m.ubicacion_destino = ob.id
         """
     
     cursor.execute(consulta)
@@ -51,11 +44,12 @@ def obtener_datos_por_id(cursor, id):
             m.fecha,
             o.nombre as Origen,
             ob.nombre as Destino,
-            m.empleado,
+            u.nombre as usuario,
             m.motivo,
             m.comentario
             FROM movimientos m
             LEFT JOIN herramientas h ON m.herramientas_id = h.id
+            LEFT JOIN usuarios u ON m.empleado = u.id
             LEFT JOIN tipos_herramientas th ON m.herramientas_id = th.id
             LEFT JOIN obras o ON m.ubicacion_origen = o.id 
             LEFT JOIN obras ob ON m.ubicacion_destino = ob.id

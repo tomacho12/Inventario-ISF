@@ -2,6 +2,7 @@ from flask import Blueprint, request, jsonify
 from conexion import abrir_conexion, cerrar_conexion
 from utilidades import verificar_json
 from servicios import movimientos as movimientos_service
+from servicios import herramientas  as herramientas_service
 import mysql.connector
 
 movimientos_db = Blueprint("movimientos", __name__)
@@ -58,8 +59,11 @@ def crear_movimiento():
 
         datos = request.get_json(silent=True)
         movimientos_service.insertar_dato(cursor, datos)
-        conexion.commit()
         id_creado = cursor.lastrowid
+
+        herramientas_service.actualizar_ubicacion(cursor, datos["ubicacion_destino"], datos["herramientas_id"])
+        conexion.commit() 
+
         dato_creado = movimientos_service.obtener_datos_por_id(cursor, id_creado)
 
         return dato_creado

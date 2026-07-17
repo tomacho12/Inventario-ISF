@@ -98,6 +98,28 @@ def actualizar(cursor, datos, id):
         
     cursor.execute(consulta,(datos["tipos_herramientas_id"], datos["marca"], datos["modelo"], datos["serie"], datos["fecha_compra"], datos["valor"], datos["estados_id"], datos["obras_id"], datos["comentarios"], id ))
 
+def actualizar_ubicacion(cursor,ubicacion_destino ,herramientas_id):
+    """
+    Sirve para actualizar la ubicacion de la herramienta una vez realizado un movimieto entre obras de la misma
+
+    Pre-condicion:
+        Es necesario que se envien por parametro
+            - El cursor para efectura la consulta
+            - La ubicacion de destino en la que se va a encontrar la herramieta
+            - El id de la herramienta que vamos a referenciar
+    
+    Pos-condicion: 
+        El servicio actualiza la ubicacion de la herramienta especificada en la tabla herramientas"
+    """
+    consulta = """
+    UPDATE herramientas
+    SET
+    obras_id = %s
+    WHERE id = %s;
+    """
+        
+    cursor.execute(consulta,( ubicacion_destino, herramientas_id))
+
 def eliminar(cursor, id):
     consulta = """
     DELETE FROM herramientas 
