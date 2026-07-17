@@ -5,6 +5,7 @@ from rutas.movimientos import movimientos_db
 from rutas.obras import obras_db
 from rutas.estados import estados_db
 from rutas.tipos_herramientas import tipo_herramientas_db
+from rutas.usuarios import usuarios_db
 
 app = Flask(__name__)
 CORS(app)
@@ -14,6 +15,7 @@ app.register_blueprint(movimientos_db, url_prefix="/movimientos")
 app.register_blueprint(obras_db, url_prefix="/obras")
 app.register_blueprint(estados_db, url_prefix="/estados")
 app.register_blueprint(tipo_herramientas_db, url_prefix="/tiposherramientas")
+app.register_blueprint(usuarios_db, url_prefix="/usuarios")
 
 
 if __name__ == "__main__":
