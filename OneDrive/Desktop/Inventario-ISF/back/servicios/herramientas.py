@@ -1,4 +1,4 @@
-def obtener(cursor):
+def obtener(cursor, filtros):
     """
     Obtiene todos las herramientas registrados junto con la
     información de tipos de herramientas, estados y obras en las que se encuentran
@@ -6,21 +6,43 @@ def obtener(cursor):
     consulta = """
     SELECT 
     h.id,
-     th.tipos,
+    th.tipos,
     h.marca,
     h.modelo,
     h.serie,
+    h.fecha_compra,
     e.estado,
-    o.nombre,
+    o.nombre as ubicacion,
     h.comentarios
 
     FROM herramientas h
     LEFT JOIN tipos_herramientas th ON h.tipos_herramientas_id = th.id
     LEFT JOIN estados e ON h.estados_id = e.id 
-    LEFT JOIN obras o ON h.obras_id = o.id;
+    LEFT JOIN obras o ON h.obras_id = o.id
+    WHERE 1 = 1
     """
-        
-    cursor.execute(consulta)
+    parametros = []
+    if "estado" in filtros:
+        consulta += " AND  h.estados_id = %s"
+        parametros.append(filtros["estado"])
+    
+    if "obra" in filtros:
+        consulta += " AND  h.obras_id = %s"
+        parametros.append(filtros["obra"])  
+    
+    if "tipoherramienta" in filtros:
+        consulta += " AND  h.tipos_herramientas_id = %s"
+        parametros.append(filtros["tipoherramienta"])  
+    
+    if "serie" in filtros:
+        consulta += " AND  h.serie = %s"
+        parametros.append(filtros["serie"])  
+
+    if "fechacompra" in filtros:
+        consulta += " AND  h.fecha_compra = %s"
+        parametros.append(filtros["fechacompra"])
+
+    cursor.execute(consulta, parametros)
     datos = cursor.fetchall()
     return datos
 

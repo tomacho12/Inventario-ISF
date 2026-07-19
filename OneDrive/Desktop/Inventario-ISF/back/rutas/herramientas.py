@@ -12,9 +12,11 @@ listado_columnas = ["tipos_herramientas_id","marca","modelo","serie", "fecha_com
 def obtener_herramientas():
     conexion = None
     cursor = None
+
     try:
         conexion, cursor = abrir_conexion()
-        datos = herramientas_servicios.obtener(cursor)
+        filtros = request.args
+        datos = herramientas_servicios.obtener(cursor, filtros)
         
         return jsonify(datos), 200
 
