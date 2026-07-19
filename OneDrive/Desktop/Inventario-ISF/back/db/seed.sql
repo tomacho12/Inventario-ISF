@@ -79,19 +79,19 @@ herramientas_id,
 fecha,
 ubicacion_origen,
 ubicacion_destino,
-empleado,
+colaborador,
 motivo,
 comentario
 )
 
 VALUES
 
-(1,'2026-06-01 08:30:00',1,2,1,'Entregada',''),
+(1,'2026-06-01',1,2,1,'Entregada',''),
 
-(3,'2026-06-05 10:15:00',1,3,2,'Entregada',''),
+(3,'2026-06-05',1,3,2,'Entregada',''),
 
-(5,'2026-06-10 09:00:00',1,2,1,'Entregada',''),
+(5,'2026-06-10',1,2,1,'Entregada',''),
 
-(4,'2026-06-20 16:00:00',3,4,4,'Recibida','Motor quemado'),
+(4,'2026-06-20',3,4,4,'Recibida','Motor quemado'),
 
-(8,'2026-06-25 18:30:00',2,NULL,3,'Cerrado','No encontrada');
+(8,'2026-06-25',2,NULL,3,'Cerrado','No encontrada');

@@ -56,10 +56,10 @@ CREATE TABLE movimientos(
 
     id INT AUTO_INCREMENT PRIMARY KEY,
     herramientas_id INT NOT NULL,
-    fecha DATETIME NOT NULL,
-    ubicacion_origen INT,
+    fecha DATE NOT NULL,
+    ubicacion_origen  INT,
     ubicacion_destino INT,
-    empleado int,
+    colaborador int,
     motivo VARCHAR(100),
     comentario TEXT,
 
@@ -69,6 +69,6 @@ CREATE TABLE movimientos(
         REFERENCES obras(id),
     FOREIGN KEY (ubicacion_destino)
         REFERENCES obras(id),
-    FOREIGN KEY (empleado)
+    FOREIGN KEY (colaborador)
         REFERENCES usuarios(id)
 );
