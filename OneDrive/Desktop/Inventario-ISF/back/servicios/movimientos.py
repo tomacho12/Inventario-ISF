@@ -1,4 +1,4 @@
-def obtener_datos(cursor):
+def obtener_datos(cursor, filtros):
     """
     Obtiene todos los movimientos registrados junto con la
     información de la herramienta y las obras de origen y destino.
@@ -22,9 +22,36 @@ def obtener_datos(cursor):
             LEFT JOIN tipos_herramientas th ON m.herramientas_id = th.id
             LEFT JOIN obras o ON m.ubicacion_origen = o.id 
             LEFT JOIN obras ob ON m.ubicacion_destino = ob.id
+            WHERE 1 = 1
         """
     
-    cursor.execute(consulta)
+    parametros = []
+    
+    if "herramienta" in filtros:
+        consulta += " AND m.herramientas_id = %s "
+        parametros.append(filtros["herramienta"])
+    
+    if "fecha" in filtros:
+        consulta += " AND m.fecha = %s "
+        parametros.append(filtros["fecha"])
+    
+    if "origen" in filtros:
+        consulta += " AND m.ubicacion_origen = %s"
+        parametros.append(filtros["origen"])
+    
+    if "destino" in filtros:
+        consulta += " AND m.ubicacion_destino = %s"
+        parametros.append(filtros["destino"])
+
+    if "empleado" in filtros:
+        consulta +=  " AND m.empleado = %s"
+        parametros.append(filtros["empleado"])
+    
+    if "motivo" in filtros:
+        consulta += " AND m.motivo = %s "
+        parametros.append(filtros["motivo"])
+    
+    cursor.execute(consulta, parametros)
     datos = cursor.fetchall()
 
     return datos

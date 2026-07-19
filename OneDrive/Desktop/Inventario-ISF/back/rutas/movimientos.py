@@ -16,7 +16,8 @@ def obtener_movimientos():
 
     try:
         conexion, cursor = abrir_conexion()
-        datos = movimientos_service.obtener_datos(cursor)
+        filtros = request.args
+        datos = movimientos_service.obtener_datos(cursor,filtros)
 
         return jsonify(datos), 200
 
