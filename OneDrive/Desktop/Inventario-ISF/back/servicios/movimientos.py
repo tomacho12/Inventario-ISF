@@ -18,7 +18,7 @@ def obtener_datos(cursor, filtros):
             m.comentario
             FROM movimientos m
             LEFT JOIN herramientas h ON m.herramientas_id = h.id
-            LEFT JOIN usuarios u ON m.empleado = u.id
+            LEFT JOIN usuarios u ON m.colaborador = u.id
             LEFT JOIN tipos_herramientas th ON m.herramientas_id = th.id
             LEFT JOIN obras o ON m.ubicacion_origen = o.id 
             LEFT JOIN obras ob ON m.ubicacion_destino = ob.id
@@ -43,9 +43,9 @@ def obtener_datos(cursor, filtros):
         consulta += " AND m.ubicacion_destino = %s"
         parametros.append(filtros["destino"])
 
-    if "empleado" in filtros:
-        consulta +=  " AND m.empleado = %s"
-        parametros.append(filtros["empleado"])
+    if "colaborador" in filtros:
+        consulta +=  " AND m.colaborador = %s"
+        parametros.append(filtros["colaborador"])
     
     if "motivo" in filtros:
         consulta += " AND m.motivo = %s "
@@ -71,12 +71,12 @@ def obtener_datos_por_id(cursor, id):
             m.fecha,
             o.nombre as Origen,
             ob.nombre as Destino,
-            u.nombre as usuario,
+            u.nombre as colaborador,
             m.motivo,
             m.comentario
             FROM movimientos m
             LEFT JOIN herramientas h ON m.herramientas_id = h.id
-            LEFT JOIN usuarios u ON m.empleado = u.id
+            LEFT JOIN usuarios u ON m.colaborador = u.id
             LEFT JOIN tipos_herramientas th ON m.herramientas_id = th.id
             LEFT JOIN obras o ON m.ubicacion_origen = o.id 
             LEFT JOIN obras ob ON m.ubicacion_destino = ob.id
@@ -95,7 +95,7 @@ def insertar_dato(cursor, datos):
         
         
     consulta = """
-    INSERT INTO movimientos (herramientas_id, fecha, ubicacion_origen, ubicacion_destino, empleado, motivo, comentario)
+    INSERT INTO movimientos (herramientas_id, fecha, ubicacion_origen, ubicacion_destino, colaborador, motivo, comentario)
     VALUES (%s,%s,%s,%s,%s,%s,%s);
     """
 
@@ -104,7 +104,7 @@ def insertar_dato(cursor, datos):
                         datos["fecha"], 
                         datos["ubicacion_origen"], 
                         datos["ubicacion_destino"], 
-                        datos["empleado"],
+                        datos["colaborador"],
                         datos["motivo"], 
                         datos["comentario"]
                         )
@@ -121,7 +121,7 @@ def actualizar(cursor, datos, id):
     fecha = %s,
     ubicacion_origen = %s,
     ubicacion_destino = %s,
-    empleado = %s,
+    colaborador = %s,
     motivo = %s,
     comentario = %s
     WHERE id = %s;
@@ -132,7 +132,7 @@ def actualizar(cursor, datos, id):
                         datos["fecha"], 
                         datos["ubicacion_origen"], 
                         datos["ubicacion_destino"], 
-                        datos["empleado"],
+                        datos["colaborador"],
                         datos["motivo"], 
                         datos["comentario"],
                         id

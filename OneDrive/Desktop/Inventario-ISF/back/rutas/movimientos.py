@@ -7,7 +7,7 @@ import mysql.connector
 
 movimientos_db = Blueprint("movimientos", __name__)
 
-listado_columnas = ["herramientas_id","fecha", "ubicacion_origen", "ubicacion_destino", "empleado", "motivo", "comentario"]
+listado_columnas = ["herramientas_id","fecha", "ubicacion_origen", "ubicacion_destino", "colaborador", "motivo", "comentario"]
 
 @movimientos_db.route("/", methods=["GET"])
 def obtener_movimientos():
