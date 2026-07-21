@@ -1,12 +1,16 @@
 import mysql.connector
+import os
+from dotenv import load_dotenv
+
+load_dotenv()
 
 def conectar_deb():
     try:
         conexion= mysql.connector.connect(
-            host='localhost',
-            user='root',
-            password='$Spinetta',
-            database='inventario'
+            host= os.getenv("HOST"),
+            user= os.getenv("USER_DB"),
+            password=  os.getenv("PASSWORD_DB"),
+            database=os.getenv("BBDD")
         )
         return conexion
     
