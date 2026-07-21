@@ -59,18 +59,23 @@ VALUES
 
 (6,'Bosch','GLL3','LAS001','2025-05-20',285000,5,NULL,'Extraviado');
 
-INSERT INTO usuarios (nombre, apellido, telefono, email)
+INSERT INTO roles (rol)
 VALUES
-('Tomas', 'Gomez', '+54 9 11 2345-6789', 'tomas.gomez@example.com'),
-('Juan', 'Perez', '+54 9 11 3456-7890', 'juan.perez@example.com'),
-('Maria', 'Lopez', '+54 9 11 4567-8901', 'maria.lopez@example.com'),
-('Lucia', 'Fernandez', '+54 9 11 5678-9012', 'lucia.fernandez@example.com'),
-('Carlos', 'Rodriguez', '+54 9 11 6789-0123', 'carlos.rodriguez@example.com'),
-('Ana', 'Martinez', '+54 9 11 7890-1234', 'ana.martinez@example.com'),
-('Javier', 'Sanchez', '+54 9 11 8901-2345', 'javier.sanchez@example.com'),
-('Sofia', 'Diaz', '+54 9 11 9012-3456', 'sofia.diaz@example.com'),
-('Martin', 'Ruiz', '+54 9 11 0123-4567', 'martin.ruiz@example.com'),
-('Valentina', 'Torres', '+54 9 11 1234-5678', 'valentina.torres@example.com');
+('ESTANDAR'),
+('ADMINISTRADOR');
+
+INSERT INTO usuarios (nombre, apellido, telefono, email, password_hash, rol_id)
+VALUES
+('Tomas', 'Gomez', '+54 9 11 2345-6789', 'tomas.gomez@example.com','HASH_ARGON', 1),
+('Juan', 'Perez', '+54 9 11 3456-7890', 'juan.perez@example.com', 'HASH_ARGON', 1),
+('Maria', 'Lopez', '+54 9 11 4567-8901', 'maria.lopez@example.com', 'HASH_ARGON', 1),
+('Lucia', 'Fernandez', '+54 9 11 5678-9012', 'lucia.fernandez@example.com', 'HASH_ARGON', 1),
+('Carlos', 'Rodriguez', '+54 9 11 6789-0123', 'carlos.rodriguez@example.com', 'HASH_ARGON', 1),
+('Ana', 'Martinez', '+54 9 11 7890-1234', 'ana.martinez@example.com', 'HASH_ARGON', 1),
+('Javier', 'Sanchez', '+54 9 11 8901-2345', 'javier.sanchez@example.com', 'HASH_ARGON', 1),
+('Sofia', 'Diaz', '+54 9 11 9012-3456', 'sofia.diaz@example.com', 'HASH_ARGON', 1),
+('Martin', 'Ruiz', '+54 9 11 0123-4567', 'martin.ruiz@example.com', 'HASH_ARGON', 1),
+('Valentina', 'Torres', '+54 9 11 1234-5678', 'valentina.torres@example.com', 'HASH_ARGON', 1);
 
 
 INSERT INTO movimientos
