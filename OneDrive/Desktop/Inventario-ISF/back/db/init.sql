@@ -16,12 +16,21 @@ CREATE TABLE tipos_herramientas(
     tipos VARCHAR(45) NOT NULL
 );
 
+CREATE TABLE roles (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    rol VARCHAR(25) NOT NULL UNIQUE
+);
+
 CREATE TABLE usuarios (
     id INT AUTO_INCREMENT PRIMARY KEY,
-    nombre VARCHAR(45),
-    apellido VARCHAR(45),
+    nombre VARCHAR(45) NOT NULL,
+    apellido VARCHAR(45) NOT NULL,
     telefono VARCHAR(20),
-    email VARCHAR(100)
+    email VARCHAR(100) NOT NULL UNIQUE,
+    password_hash VARCHAR(255) NOT NULL,
+    rol_id INT NOT NULL, 
+    activo BOOLEAN NOT NULL DEFAULT TRUE,
+    FOREIGN KEY(rol_id) REFERENCES roles(id)
 );
 
 CREATE TABLE obras(
