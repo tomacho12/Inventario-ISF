@@ -10,7 +10,7 @@ def conectar_deb():
             host= os.getenv("HOST"),
             user= os.getenv("USER_DB"),
             password=  os.getenv("PASSWORD_DB"),
-            database=os.getenv("BBDD")
+            database= os.getenv("BBDD")
         )
         return conexion
     
