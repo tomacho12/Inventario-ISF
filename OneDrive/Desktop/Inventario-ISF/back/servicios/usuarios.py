@@ -1,3 +1,4 @@
+from flask import request
 def obtener(cursor):
     """
     Obtiene todos los datos de la tabala estados
@@ -8,7 +9,6 @@ def obtener(cursor):
     *
     FROM usuarios;
     """
-
     cursor.execute(consulta)
     datos = cursor.fetchall()
     return datos
@@ -22,7 +22,7 @@ def obtener_por_id(cursor, id):
     SELECT 
     *
     FROM usuarios
-    WHERE id = %s;i
+    WHERE id = %s;
     """
 
     cursor.execute(consulta, (id, ))
@@ -70,3 +70,18 @@ def eliminar(cursor, id):
     """
         
     cursor.execute(consulta, (id,))   
+
+def obtener_por_email(cursor, email):
+    """
+    Obtiene el recurso seleccionado por medio de su email
+    """
+
+    consulta = """
+    SELECT id, nombre, apellido, email, password_hash,  rol_id, activo
+    FROM usuarios
+    WHERE email = %s;
+    """
+
+    cursor.execute(consulta, (email, ))
+    datos = cursor.fetchone()
+    return datos
