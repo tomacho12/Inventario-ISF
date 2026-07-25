@@ -1,4 +1,5 @@
-from flask import request
+
+
 def obtener(cursor):
     """
     Obtiene todos los datos de la tabala estados
@@ -6,7 +7,7 @@ def obtener(cursor):
     
     consulta = """
     SELECT 
-    *
+    id, nombre, apellido, telefono, email, rol_id, activo
     FROM usuarios;
     """
     cursor.execute(consulta)
@@ -20,7 +21,7 @@ def obtener_por_id(cursor, id):
     
     consulta = """
     SELECT 
-    *
+    id, nombre, apellido, telefono, email, rol_id, activo
     FROM usuarios
     WHERE id = %s;
     """
@@ -35,11 +36,11 @@ def crear(cursor, datos):
     """
 
     consulta = """
-    INSERT INTO usuarios (nombre, apellido, telefono, email)
-    VALUES (%s, %s,%s,%s);
+    INSERT INTO usuarios (nombre, apellido, telefono, email, password_hash, rol_id, activo)
+    VALUES (%s,%s,%s,%s,%s,%s,%s);
     """
     
-    cursor.execute(consulta, (datos["nombre"],datos["apellido"],datos["telefono"],datos["email"] ))
+    cursor.execute(consulta, (datos["nombre"],datos["apellido"],datos["telefono"],datos["email"],datos["password_hash"],datos["rol_id"],datos["activo"] ))
 
 def actualizar(cursor, datos, id):
     """
@@ -51,12 +52,14 @@ def actualizar(cursor, datos, id):
     nombre = %s, 
     apellido = %s, 
     telefono = %s,
-    email = %s
+    email = %s,
+    rol_id = %s,
+    activo = %s
     WHERE id = %s;
     """
         
     cursor.execute(consulta,
-                   (datos["nombre"], datos["apellido"], datos["telefono"], datos["email"],
+                   (datos["nombre"],datos["apellido"],datos["telefono"],datos["email"],datos["rol_id"],datos["activo"],
                     id )
                 )
     
@@ -65,8 +68,10 @@ def eliminar(cursor, id):
     Elimina el recurso seleccionado por medio del id de la tabla estados
     """
     consulta = """
-    DELETE FROM usuarios 
-    WHERE id = %s;
+    UPDATE  usuarios 
+    SET 
+    activo = 0
+    WHERE id = %s
     """
         
     cursor.execute(consulta, (id,))   
@@ -79,7 +84,7 @@ def obtener_por_email(cursor, email):
     consulta = """
     SELECT id, nombre, apellido, email, password_hash,  rol_id, activo
     FROM usuarios
-    WHERE email = %s;
+    WHERE email = %s
     """
 
     cursor.execute(consulta, (email, ))
