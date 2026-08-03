@@ -1,50 +1,69 @@
+REGISTRO_POR_PAGINA = 10
 def obtener(cursor, filtros):
     """
     Obtiene todos las herramientas registrados junto con la
     información de tipos de herramientas, estados y obras en las que se encuentran
     """
-    consulta = """
-    SELECT 
-    h.id,
-    th.tipos,
-    h.marca,
-    h.modelo,
-    h.serie,
-    h.fecha_compra,
-    e.estado,
-    o.nombre as ubicacion,
-    h.comentarios
-
+    from_consulta = """
     FROM herramientas h
     LEFT JOIN tipos_herramientas th ON h.tipos_herramientas_id = th.id
     LEFT JOIN estados e ON h.estados_id = e.id 
     LEFT JOIN obras o ON h.obras_id = o.id
-    WHERE 1 = 1
+    WHERE 1 = 1 
     """
+    pagina = max(1,int(filtros.get("pagina", 1)))
+    offset = (pagina - 1 ) * REGISTRO_POR_PAGINA
+
     parametros = []
     if "estado" in filtros:
-        consulta += " AND  h.estados_id = %s"
+        from_consulta += " AND  h.estados_id = %s"
         parametros.append(filtros["estado"])
     
     if "obra" in filtros:
-        consulta += " AND  h.obras_id = %s"
+        from_consulta += " AND  h.obras_id = %s"
         parametros.append(filtros["obra"])  
     
     if "tipoherramienta" in filtros:
-        consulta += " AND  h.tipos_herramientas_id = %s"
+        from_consulta += " AND  h.tipos_herramientas_id = %s"
         parametros.append(filtros["tipoherramienta"])  
     
     if "serie" in filtros:
-        consulta += " AND  h.serie = %s"
+        from_consulta += " AND  h.serie = %s"
         parametros.append(filtros["serie"])  
 
     if "fechacompra" in filtros:
-        consulta += " AND  h.fecha_compra = %s"
+        from_consulta += " AND  h.fecha_compra = %s"
         parametros.append(filtros["fechacompra"])
+
+    parametros_count = parametros.copy()
+    parametros.append(REGISTRO_POR_PAGINA)
+    parametros.append(offset)
+
+    consulta_cantidad = """
+    SELECT COUNT(*) AS total
+    """ + from_consulta
+
+    consulta = f"""
+    SELECT
+        h.id,
+        th.tipos,
+        h.marca,
+        h.modelo,
+        h.serie,
+        h.fecha_compra,
+        e.estado,
+        o.nombre AS ubicacion,
+        h.comentarios
+    {from_consulta}
+    ORDER BY h.id
+    LIMIT %s OFFSET %s
+    """
+    cursor.execute(consulta_cantidad,parametros_count)
+    total_registros = cursor.fetchone()["total"]
 
     cursor.execute(consulta, parametros)
     datos = cursor.fetchall()
-    return datos
+    return {"datos":datos, "total_registros":total_registros}
 
 def obtener_por_id(cursor, id):
     """
