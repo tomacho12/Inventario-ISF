@@ -1,0 +1,705 @@
+{% extends "base.html" %}
+
+
+{% block stylesheet %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/movimientos/movimientos.css') }}">
+{% endblock %}
+
+
+{% block content %}
+
+
+<!-- ENCABEZADO -->
+
+<div class="encabezado-movimientos">
+
+
+    <div>
+
+        <h1>
+            Movimientos
+        </h1>
+
+        <p>
+            Historial de movimientos del inventario
+        </p>
+
+    </div>
+
+
+    <a
+        href="#"
+        class="boton-nuevo-movimiento"
+    >
+
+        <span>
+            +
+        </span>
+
+        Nuevo movimiento
+
+    </a>
+
+
+</div>
+
+
+<!-- FILTROS -->
+
+<section class="contenedor-filtros-movimientos">
+
+
+    <!-- BÚSQUEDA -->
+
+    <div class="campo-busqueda-movimientos">
+
+        <span class="icono-busqueda">
+            🔍
+        </span>
+
+
+        <input
+            type="text"
+            id="busqueda-movimientos"
+            name="busqueda"
+            placeholder="Buscar herramienta o empleado..."
+        >
+
+    </div>
+
+
+    <!-- FILTRO HERRAMIENTA -->
+
+    <div class="campo-filtro-movimientos">
+
+        <label for="filtro-herramienta">
+            Herramienta
+        </label>
+
+
+        <select
+            id="filtro-herramienta"
+            name="herramienta"
+        >
+
+            <option value="">
+                Todas las herramientas
+            </option>
+
+            <option value="1">
+                Taladro Bosch
+            </option>
+
+            <option value="2">
+                Amoladora Makita
+            </option>
+
+        </select>
+
+    </div>
+
+
+    <!-- FILTRO ORIGEN -->
+
+    <div class="campo-filtro-movimientos">
+
+        <label for="filtro-origen">
+            Origen
+        </label>
+
+
+        <select
+            id="filtro-origen"
+            name="origen"
+        >
+
+            <option value="">
+                Todos los orígenes
+            </option>
+
+            <option value="deposito">
+                Depósito
+            </option>
+
+            <option value="obra-norte">
+                Obra Norte
+            </option>
+
+            <option value="obra-centro">
+                Obra Centro
+            </option>
+
+        </select>
+
+    </div>
+
+
+    <!-- FILTRO DESTINO -->
+
+    <div class="campo-filtro-movimientos">
+
+        <label for="filtro-destino">
+            Destino
+        </label>
+
+
+        <select
+            id="filtro-destino"
+            name="destino"
+        >
+
+            <option value="">
+                Todos los destinos
+            </option>
+
+            <option value="deposito">
+                Depósito
+            </option>
+
+            <option value="obra-norte">
+                Obra Norte
+            </option>
+
+            <option value="obra-centro">
+                Obra Centro
+            </option>
+
+        </select>
+
+    </div>
+
+
+    <button
+        type="button"
+        class="boton-limpiar-movimientos"
+    >
+
+        Limpiar filtros
+
+    </button>
+
+
+</section>
+
+
+<!-- INFORMACIÓN -->
+
+<div class="informacion-movimientos">
+
+    <span>
+        Mostrando <strong>24</strong> movimientos
+    </span>
+
+</div>
+
+
+<!-- CONTENEDOR PRINCIPAL -->
+
+<section class="contenedor-movimientos">
+
+
+    <!-- LISTA DE MOVIMIENTOS -->
+
+    <div class="lista-movimientos">
+
+
+        <!-- MOVIMIENTO -->
+
+        <article class="tarjeta-movimiento">
+
+
+            <div class="fecha-movimiento">
+
+                <strong>
+                    25
+                </strong>
+
+                <span>
+                    JUL
+                </span>
+
+                <small>
+                    2026
+                </small>
+
+            </div>
+
+
+            <div class="contenido-movimiento">
+
+
+                <div class="encabezado-movimiento">
+
+
+                    <div>
+
+                        <h2>
+                            Taladro Bosch GSB 13 RE
+                        </h2>
+
+                        <span class="identificador-herramienta">
+
+                            🔧 HT-001
+
+                        </span>
+
+                    </div>
+
+
+                    <span class="etiqueta-movimiento">
+
+                        Traslado
+
+                    </span>
+
+
+                </div>
+
+
+                <div class="recorrido-movimiento">
+
+
+                    <div class="ubicacion-movimiento">
+
+                        <span class="punto-ubicacion punto-origen"></span>
+
+
+                        <div>
+
+                            <small>
+                                ORIGEN
+                            </small>
+
+                            <strong>
+                                Depósito Central
+                            </strong>
+
+                        </div>
+
+                    </div>
+
+
+                    <span class="flecha-movimiento">
+                        →
+                    </span>
+
+
+                    <div class="ubicacion-movimiento">
+
+                        <span class="punto-ubicacion punto-destino"></span>
+
+
+                        <div>
+
+                            <small>
+                                DESTINO
+                            </small>
+
+                            <strong>
+                                Obra Norte
+                            </strong>
+
+                        </div>
+
+                    </div>
+
+
+                </div>
+
+
+                <div class="detalles-movimiento">
+
+
+                    <span>
+                        👤 Juan Pérez
+                    </span>
+
+
+                    <span>
+                        🕒 14:35 hs
+                    </span>
+
+
+                    <span>
+                        📦 Traslado a obra
+                    </span>
+
+
+                </div>
+
+
+                <p class="comentario-movimiento">
+
+                    Herramienta enviada para comenzar trabajos de instalación.
+
+                </p>
+
+
+            </div>
+
+
+        </article>
+
+
+        <!-- SEGUNDO MOVIMIENTO -->
+
+        <article class="tarjeta-movimiento">
+
+
+            <div class="fecha-movimiento">
+
+                <strong>
+                    24
+                </strong>
+
+                <span>
+                    JUL
+                </span>
+
+                <small>
+                    2026
+                </small>
+
+            </div>
+
+
+            <div class="contenido-movimiento">
+
+
+                <div class="encabezado-movimiento">
+
+
+                    <div>
+
+                        <h2>
+                            Amoladora Makita GA4530
+                        </h2>
+
+                        <span class="identificador-herramienta">
+
+                            🔧 HT-002
+
+                        </span>
+
+                    </div>
+
+
+                    <span class="etiqueta-movimiento etiqueta-mantenimiento">
+
+                        Mantenimiento
+
+                    </span>
+
+
+                </div>
+
+
+                <div class="recorrido-movimiento">
+
+
+                    <div class="ubicacion-movimiento">
+
+                        <span class="punto-ubicacion punto-origen"></span>
+
+
+                        <div>
+
+                            <small>
+                                ORIGEN
+                            </small>
+
+                            <strong>
+                                Obra Centro
+                            </strong>
+
+                        </div>
+
+                    </div>
+
+
+                    <span class="flecha-movimiento">
+                        →
+                    </span>
+
+
+                    <div class="ubicacion-movimiento">
+
+                        <span class="punto-ubicacion punto-destino"></span>
+
+
+                        <div>
+
+                            <small>
+                                DESTINO
+                            </small>
+
+                            <strong>
+                                Depósito Central
+                            </strong>
+
+                        </div>
+
+                    </div>
+
+
+                </div>
+
+
+                <div class="detalles-movimiento">
+
+
+                    <span>
+                        👤 Pedro Gómez
+                    </span>
+
+
+                    <span>
+                        🕒 10:20 hs
+                    </span>
+
+
+                    <span>
+                        🔧 Mantenimiento
+                    </span>
+
+
+                </div>
+
+
+                <p class="comentario-movimiento">
+
+                    Se detectó una vibración anormal durante el uso.
+
+                </p>
+
+
+            </div>
+
+
+        </article>
+
+
+        <!-- TERCER MOVIMIENTO -->
+
+        <article class="tarjeta-movimiento">
+
+
+            <div class="fecha-movimiento">
+
+                <strong>
+                    22
+                </strong>
+
+                <span>
+                    JUL
+                </span>
+
+                <small>
+                    2026
+                </small>
+
+            </div>
+
+
+            <div class="contenido-movimiento">
+
+
+                <div class="encabezado-movimiento">
+
+
+                    <div>
+
+                        <h2>
+                            Martillo Hilti TE 2
+                        </h2>
+
+                        <span class="identificador-herramienta">
+
+                            🔧 HT-003
+
+                        </span>
+
+                    </div>
+
+
+                    <span class="etiqueta-movimiento">
+
+                        Traslado
+
+                    </span>
+
+
+                </div>
+
+
+                <div class="recorrido-movimiento">
+
+
+                    <div class="ubicacion-movimiento">
+
+                        <span class="punto-ubicacion punto-origen"></span>
+
+
+                        <div>
+
+                            <small>
+                                ORIGEN
+                            </small>
+
+                            <strong>
+                                Depósito Central
+                            </strong>
+
+                        </div>
+
+                    </div>
+
+
+                    <span class="flecha-movimiento">
+                        →
+                    </span>
+
+
+                    <div class="ubicacion-movimiento">
+
+                        <span class="punto-ubicacion punto-destino"></span>
+
+
+                        <div>
+
+                            <small>
+                                DESTINO
+                            </small>
+
+                            <strong>
+                                Obra Sur
+                            </strong>
+
+                        </div>
+
+                    </div>
+
+
+                </div>
+
+
+                <div class="detalles-movimiento">
+
+
+                    <span>
+                        👤 Luis Martínez
+                    </span>
+
+
+                    <span>
+                        🕒 08:45 hs
+                    </span>
+
+
+                    <span>
+                        📦 Asignación
+                    </span>
+
+
+                </div>
+
+
+            </div>
+
+
+        </article>
+
+
+    </div>
+
+
+    <!-- PANEL LATERAL -->
+
+    <aside class="resumen-movimientos">
+
+
+        <div class="encabezado-resumen">
+
+            <h2>
+                Resumen
+            </h2>
+
+            <span>
+                Este mes
+            </span>
+
+        </div>
+
+
+        <div class="dato-resumen">
+
+            <span>
+                Movimientos realizados
+            </span>
+
+            <strong>
+                48
+            </strong>
+
+        </div>
+
+
+        <div class="dato-resumen">
+
+            <span>
+                Herramientas trasladadas
+            </span>
+
+            <strong>
+                36
+            </strong>
+
+        </div>
+
+
+        <div class="dato-resumen">
+
+            <span>
+                En mantenimiento
+            </span>
+
+            <strong class="valor-amarillo">
+                8
+            </strong>
+
+        </div>
+
+
+        <div class="dato-resumen">
+
+            <span>
+                Obras involucradas
+            </span>
+
+            <strong>
+                12
+            </strong>
+
+        </div>
+
+
+        <div class="separador-resumen"></div>
+
+
+        <a
+            href="#"
+            class="boton-ver-historial"
+        >
+
+            Ver historial completo
+
+        </a>
+
+
+    </aside>
+
+
+</section>
+
+
+{% endblock %}

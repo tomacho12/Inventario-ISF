@@ -1,0 +1,329 @@
+/* ========================================
+   ENCABEZADO
+======================================== */
+
+.encabezado-obras {
+
+    display: flex;
+
+    justify-content: space-between;
+
+    align-items: center;
+
+    margin-bottom: 30px;
+
+}
+
+.encabezado-obras h1 {
+
+    font-size: 28px;
+
+}
+
+.encabezado-obras p {
+
+    margin-top: 8px;
+
+    color: var(--color-texto-secundario);
+
+}
+
+
+/* ========================================
+   BOTÓN NUEVA OBRA
+======================================== */
+
+.boton-crear-obra {
+
+    display: flex;
+
+    align-items: center;
+
+    gap: 8px;
+
+    padding: 12px 18px;
+
+    border-radius: 8px;
+
+    text-decoration: none;
+
+    color: white;
+
+    background: linear-gradient(
+        90deg,
+        var(--color-azul-oscuro),
+        var(--color-azul-principal)
+    );
+
+}
+
+.boton-crear-obra:hover {
+
+    transform: translateY(-2px);
+
+}
+
+
+/* ========================================
+   FILTROS
+======================================== */
+
+.contenedor-filtros-obras {
+
+    display: flex;
+
+    gap: 15px;
+
+    align-items: end;
+
+    padding: 20px;
+
+    margin-bottom: 20px;
+
+    border-radius: 10px;
+
+    background-color: var(--color-panel);
+
+    border: 1px solid var(--color-borde);
+
+}
+
+.campo-busqueda-obras {
+
+    flex: 1;
+
+    position: relative;
+
+}
+
+.campo-busqueda-obras input {
+
+    width: 100%;
+
+    height: 42px;
+
+    padding-left: 42px;
+
+    background: var(--color-fondo);
+
+    color: white;
+
+    border-radius: 7px;
+
+    border: 1px solid var(--color-borde);
+
+}
+
+.icono-busqueda {
+
+    position: absolute;
+
+    left: 15px;
+
+    top: 50%;
+
+    transform: translateY(-50%);
+
+}
+
+.campo-filtro-obras {
+
+    display: flex;
+
+    flex-direction: column;
+
+    gap: 6px;
+
+}
+
+.campo-filtro-obras label {
+
+    color: var(--color-texto-secundario);
+
+    font-size: 11px;
+
+}
+
+.campo-filtro-obras select {
+
+    height: 42px;
+
+    width: 180px;
+
+    background: var(--color-fondo);
+
+    color: white;
+
+    border-radius: 7px;
+
+    border: 1px solid var(--color-borde);
+
+}
+
+.boton-limpiar-obras {
+
+    height: 42px;
+
+    padding: 0 18px;
+
+    background: transparent;
+
+    border: 1px solid var(--color-borde);
+
+    color: var(--color-texto-secundario);
+
+    border-radius: 7px;
+
+    cursor: pointer;
+
+}
+
+.boton-limpiar-obras:hover {
+
+    border-color: var(--color-amarillo-principal);
+
+    color: var(--color-amarillo-principal);
+
+}
+
+
+/* ========================================
+   INFORMACIÓN
+======================================== */
+
+.informacion-obras {
+
+    margin-bottom: 20px;
+
+    color: var(--color-texto-secundario);
+
+}
+
+
+/* ========================================
+   TARJETAS
+======================================== */
+
+.contenedor-obras {
+
+    display: grid;
+
+    grid-template-columns: repeat(auto-fill,minmax(320px,1fr));
+
+    gap: 20px;
+
+}
+
+.tarjeta-obra {
+
+    padding: 20px;
+
+    border-radius: 10px;
+
+    background-color: var(--color-panel);
+
+    border: 1px solid var(--color-borde);
+
+    transition: .2s;
+
+}
+
+.tarjeta-obra:hover {
+
+    border-color: var(--color-azul-principal);
+
+    transform: translateY(-4px);
+
+}
+
+.encabezado-tarjeta-obra {
+
+    display: flex;
+
+    justify-content: space-between;
+
+    align-items: center;
+
+    margin-bottom: 20px;
+
+}
+
+.encabezado-tarjeta-obra h2 {
+
+    font-size: 18px;
+
+}
+
+.estado-obra {
+
+    padding: 5px 12px;
+
+    border-radius: 20px;
+
+    font-size: 11px;
+
+}
+
+.estado-activa {
+
+    background: rgba(54,194,117,.15);
+
+    color: #36C275;
+
+}
+
+.estado-finalizada {
+
+    background: rgba(224,82,82,.15);
+
+    color: #E05252;
+
+}
+
+
+/* ========================================
+   DATOS
+======================================== */
+
+.datos-obra {
+
+    display: flex;
+
+    flex-direction: column;
+
+    gap: 12px;
+
+    color: var(--color-texto-secundario);
+
+    margin-bottom: 25px;
+
+}
+
+
+/* ========================================
+   ACCIONES
+======================================== */
+
+.acciones-obra {
+
+    display: flex;
+
+    justify-content: flex-end;
+
+}
+
+.acciones-obra a {
+
+    text-decoration: none;
+
+    color: var(--color-azul-principal);
+
+    font-size: 13px;
+
+}
+
+.acciones-obra a:hover {
+
+    color: var(--color-amarillo-principal);
+
+}

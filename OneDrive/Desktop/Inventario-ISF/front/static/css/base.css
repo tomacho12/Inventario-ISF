@@ -1,0 +1,312 @@
+/* ========================================
+   VARIABLES DE COLORES
+======================================== */
+
+:root {
+
+    --color-fondo: #080D13;
+
+    --color-barra-lateral: #0D141C;
+
+    --color-panel: #111B25;
+
+    --color-panel-hover: #182633;
+
+    --color-azul-principal: #00AEEF;
+
+    --color-azul-oscuro: #006DB6;
+
+    --color-amarillo-principal: #FFC20E;
+
+    --color-naranja: #F5A900;
+
+    --color-texto-principal: #F5F7FA;
+
+    --color-texto-secundario: #8B98A8;
+
+    --color-borde: #22303D;
+
+}
+
+
+/* ========================================
+   REINICIO DE ESTILOS
+======================================== */
+
+* {
+
+    margin: 0;
+
+    padding: 0;
+
+    box-sizing: border-box;
+
+}
+
+
+body {
+
+    min-height: 100vh;
+
+    background-color: var(--color-fondo);
+
+    color: var(--color-texto-principal);
+
+    font-family: Arial, Helvetica, sans-serif;
+
+}
+
+
+/* ========================================
+   CONTENEDOR PRINCIPAL
+======================================== */
+
+.contenedor-aplicacion {
+
+    display: flex;
+
+    min-height: 100vh;
+
+}
+
+
+/* ========================================
+   BARRA LATERAL
+======================================== */
+
+.barra-lateral {
+
+    width: 250px;
+
+    min-height: 100vh;
+
+    background-color: var(--color-barra-lateral);
+
+    border-right: 1px solid var(--color-borde);
+
+    display: flex;
+
+    flex-direction: column;
+
+}
+
+
+/* ========================================
+   CONTENEDOR DEL LOGO
+======================================== */
+
+.contenedor-logo {
+
+    padding: 30px 20px;
+
+    text-align: center;
+
+    border-bottom: 1px solid var(--color-borde);
+
+}
+
+
+.contenedor-logo img {
+
+    width: 90px;
+
+    height: 90px;
+
+    object-fit: contain;
+
+}
+
+
+.contenedor-logo h2 {
+
+    margin-top: 10px;
+
+    font-size: 24px;
+
+    letter-spacing: 2px;
+
+}
+
+
+.contenedor-logo span {
+
+    display: block;
+
+    margin-top: 5px;
+
+    color: var(--color-texto-secundario);
+
+    font-size: 10px;
+
+    text-transform: uppercase;
+
+}
+
+
+/* ========================================
+   NAVEGACIÓN LATERAL
+======================================== */
+
+.navegacion-lateral {
+
+    display: flex;
+
+    flex-direction: column;
+
+    gap: 8px;
+
+    padding: 25px 15px;
+
+}
+
+
+.enlace-navegacion {
+
+    display: flex;
+
+    align-items: center;
+
+    gap: 15px;
+
+    padding: 14px 16px;
+
+    border-radius: 8px;
+
+    color: var(--color-texto-secundario);
+
+    text-decoration: none;
+
+    transition: all 0.2s ease;
+
+}
+
+
+.enlace-navegacion span {
+
+    width: 25px;
+
+    text-align: center;
+
+    font-size: 18px;
+
+}
+
+
+.enlace-navegacion:hover {
+
+    background-color: var(--color-panel-hover);
+
+    color: var(--color-texto-principal);
+
+}
+
+
+.enlace-navegacion.activo {
+
+    background: linear-gradient(
+
+        90deg,
+
+        var(--color-azul-oscuro),
+
+        var(--color-azul-principal)
+
+    );
+
+    color: white;
+
+    box-shadow: 0 5px 20px rgba(0, 174, 239, 0.2);
+
+}
+
+
+/* ========================================
+   CONTENIDO PRINCIPAL
+======================================== */
+
+.contenido-principal {
+
+    flex: 1;
+
+    min-width: 0;
+
+    display: flex;
+
+    flex-direction: column;
+
+}
+
+
+/* ========================================
+   BARRA SUPERIOR
+======================================== */
+
+.barra-superior {
+
+    height: 75px;
+
+    padding: 0 35px;
+
+    display: flex;
+
+    align-items: center;
+
+    justify-content: space-between;
+
+    background-color: var(--color-fondo);
+
+    border-bottom: 1px solid var(--color-borde);
+
+}
+
+
+.titulo-aplicacion h1 {
+
+    font-size: 20px;
+
+    font-weight: 500;
+
+}
+
+
+.seccion-usuario {
+
+    display: flex;
+
+    align-items: center;
+
+    gap: 20px;
+
+    color: var(--color-texto-secundario);
+
+}
+
+
+/* ========================================
+   CONTENIDO DE LAS PÁGINAS
+======================================== */
+
+.contenido-pagina {
+
+    flex: 1;
+
+    padding: 35px;
+
+}
+
+
+/* ========================================
+   PIE DE PÁGINA
+======================================== */
+
+.pie-pagina {
+
+    padding: 20px 35px;
+
+    border-top: 1px solid var(--color-borde);
+
+    color: var(--color-texto-secundario);
+
+    font-size: 12px;
+
+}
