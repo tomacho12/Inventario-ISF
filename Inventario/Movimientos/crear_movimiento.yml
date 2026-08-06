@@ -1,0 +1,29 @@
+info:
+  name: crear_movimiento
+  type: http
+  seq: 3
+
+http:
+  method: POST
+  url: http://127.0.0.1:5001/movimientos/crear
+  body:
+    type: json
+    data: |2-
+      
+        
+      {
+          "herramientas_id": 3,
+          "fecha": "2026-06-11 08:30:00",
+          "ubicacion_origen": 2,
+          "ubicacion_destino": 1,
+          "empleado": "Prueba de insertar nueva",
+          "motivo":"Boca boca bocaaa",
+          "comentario": ""  
+      }
+  auth: inherit
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5

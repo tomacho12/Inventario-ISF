@@ -1,0 +1,15 @@
+info:
+  name: eliminar_tipos_herramientas
+  type: http
+  seq: 5
+
+http:
+  method: DELETE
+  url: http://127.0.0.1:5001/tiposherramientas/eliminar/7
+  auth: inherit
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
