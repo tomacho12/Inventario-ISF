@@ -91,7 +91,7 @@ function configurar_boton_limpiar_filtros(){
     });
 }
 
-function abrir_nueva_herramienta(){
+function popup_nueva_herramienta(){
     const boton_abrir = document.getElementById("boton-crear");
     const boton_cerar = document.getElementById("boton-cerrar");
     const popup = document.getElementById("popup-crear-herramienta");
@@ -107,7 +107,7 @@ function main(){
     cargar_estados();
     cargar_tipos_herramientas();
     cargar_tabla_herramietas();
-    abrir_nueva_herramienta()
+    popup_nueva_herramienta()
 };
 
 
