@@ -1,0 +1,97 @@
+{% extends "base.html" %}
+
+{% block stylesheet %}
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/herramientas/herramientas.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/herramientas/ppherramientas/ppherramientas.css') }}">
+{% endblock %}
+
+{% block content %}
+    <div class="encabezado-herramientas">
+        <div>
+            <h1>Herramientas</h1>
+            <p>Gestioná y consultá el inventario de herramientas</p>
+        </div>
+
+        <a id="boton-crear" class="boton-crear"> <span>+</span> Nueva herramienta </a>
+    </div>
+
+    <section class="contenedor-filtros">
+        <div class="campo-busqueda">
+            <span class="icono-busqueda">
+                🔍
+            </span>
+            <input type="text" id="busqueda-herramientas" name="busqueda"placeholder="Buscar por marca, modelo o serie...">
+        </div>
+
+        <!--Filtos Tipos de herramientas-->
+        <div class="campo-filtro">
+            <label for="filtro-tipo">
+                Tipo
+            </label>
+
+            <select id="filtro-tipo" name="tipo">
+                <option value="">
+                    Todos los tipos
+                </option>
+            </select>
+        </div>
+        <!-- Filtros Estados-->
+        <div class="campo-filtro">
+
+            <label for="filtro-estado">
+                Estado
+            </label>
+
+            <select id="filtro-estado" name="estado">
+                <option value="">
+                    Todos los estados
+                </option>
+            </select>
+
+        </div>
+        <!--Filtros Obras-->
+        <div class="campo-filtro">
+
+            <label for="filtro-obra">
+                Obra
+            </label>
+
+            <select id="filtro-obra" name="obra">
+                <option value="">
+                    Todas las obras
+                </option>
+            </select>
+
+        </div>
+
+        <button type="button" id="boton-limpiar-filtros" class="boton-limpiar-filtros">
+            Limpiar filtros
+        </button>
+
+    </section>
+
+    <!-- INFORMACIÓN DE RESULTADOS -->
+    <div class="informacion-resultados">
+        <span>
+            Mostrando <strong id="cantidad-herramientas"></strong> herramientas
+        </span>
+    </div>
+
+    <!-- TABLA -->
+    <section class="contenedor-tabla">
+        <table id="tabla-herramientas" class="tabla-herramientas">
+        </table>
+    </section>
+
+    <!-- PAGINACIÓN -->
+    <div id="paginacion" class="paginacion">
+
+    </div>
+
+    {% include "herramientas/crear_herramientas.html" %}
+
+{% endblock %}
+
+{% block scripts %}
+    <script type="module" src="{{url_for('static', filename='js/vistas/herramientas/herramientas_vistas.js')}}"></script>
+{% endblock %}
