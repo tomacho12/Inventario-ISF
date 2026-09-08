@@ -6,7 +6,7 @@ import mysql.connector
 
 herramientas_db = Blueprint("herramientas", __name__)
 
-listado_columnas = ["tipos_herramientas_id","marca","modelo","serie", "fecha_compra", "valor", "estados_id", "obras_id", "comentarios"]
+listado_columnas = ["tipos_herramientas_id","marca_id","modelo","serie", "fecha_compra", "valor", "estados_id", "obras_id", "comentarios"]
 
 @herramientas_db.route("/", methods=["GET"])
 def obtener_herramientas():

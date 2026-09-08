@@ -9,6 +9,7 @@ def obtener(cursor, filtros):
     FROM herramientas h
     LEFT JOIN tipos_herramientas th ON h.tipos_herramientas_id = th.id
     LEFT JOIN estados e ON h.estados_id = e.id 
+    LEFT JOIN marca m ON h.marca_id = m.id
     LEFT JOIN obras o ON h.obras_id = o.id
     WHERE 1 = 1 
     """
@@ -48,7 +49,7 @@ def obtener(cursor, filtros):
     SELECT
         h.id,
         th.tipos,
-        h.marca,
+        m.nombre AS marca,
         h.modelo,
         h.serie,
         h.fecha_compra,
@@ -75,7 +76,7 @@ def obtener_por_id(cursor, id):
     SELECT 
     h.id,
     th.tipos,
-    h.marca,
+    m.nombre AS marca,
     h.modelo,
     h.serie,
     e.estado,
@@ -85,6 +86,7 @@ def obtener_por_id(cursor, id):
     FROM herramientas h
     LEFT JOIN tipos_herramientas th ON h.tipos_herramientas_id = th.id
     LEFT JOIN estados e ON h.estados_id = e.id 
+    LEFT JOIN marca m ON h.marca_id = m.id
     LEFT JOIN obras o ON h.obras_id = o.id
     WHERE  h.id = %s;
     """
@@ -97,7 +99,7 @@ def registrar(cursor, datos):
     consulta = """
     INSERT INTO herramientas 
     (tipos_herramientas_id,
-    marca,
+    marca_id,
     modelo,
     serie,
     fecha_compra,
@@ -111,7 +113,7 @@ def registrar(cursor, datos):
     cursor.execute(consulta, 
                 (
                 datos["tipos_herramientas_id"], 
-                datos["marca"], 
+                datos["marca_id"], 
                 datos["modelo"], 
                 datos["serie"], 
                 datos["fecha_compra"], 
@@ -127,7 +129,7 @@ def actualizar(cursor, datos, id):
     UPDATE herramientas
     SET
     tipos_herramientas_id = %s, 
-    marca = %s, 
+    marca_id = %s, 
     modelo = %s, 
     serie = %s, 
     fecha_compra = %s, 
@@ -138,7 +140,16 @@ def actualizar(cursor, datos, id):
     WHERE id = %s;
     """
         
-    cursor.execute(consulta,(datos["tipos_herramientas_id"], datos["marca"], datos["modelo"], datos["serie"], datos["fecha_compra"], datos["valor"], datos["estados_id"], datos["obras_id"], datos["comentarios"], id ))
+    cursor.execute(consulta,(datos["tipos_herramientas_id"], 
+                            datos["marca_id"], 
+                            datos["modelo"], 
+                            datos["serie"], 
+                            datos["fecha_compra"], 
+                            datos["valor"], 
+                            datos["estados_id"], 
+                            datos["obras_id"], 
+                            datos["comentarios"], 
+                            id ))
 
 def actualizar_ubicacion(cursor,ubicacion_destino ,herramientas_id):
     """
