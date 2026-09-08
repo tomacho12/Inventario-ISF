@@ -100,3 +100,26 @@ VALUES
 (4,'2026-06-20',3,4,4,'Recibida','Motor quemado'),
 
 (8,'2026-06-25',2,NULL,3,'Cerrado','No encontrada');
+
+
+INSERT INTO marca (nombre) VALUES
+('Bosch'),
+('Makita'),
+('DeWalt'),
+('Milwaukee'),
+('Stanley'),
+('Black+Decker'),
+('Hilti'),
+('Metabo'),
+('Hitachi'),
+('Hikoki'),
+('Ryobi'),
+('Einhell'),
+('Karcher'),
+('Festool'),
+('Bahco'),
+('Gedore'),
+('Tramontina'),
+('Wera'),
+('Klein Tools'),
+('Ingco');
