@@ -57,8 +57,11 @@ def crear_herramientas():
             return jsonify(error), 400
 
         datos = request.get_json(silent=True)
+        print("DATOS", request.get_json(silent=True))
         herramientas_servicios.registrar(cursor, datos)    
+        print("INSERT EJECUTRADO")
         conexion.commit()
+        print("COMMIT REALIZADO")
         id_creado = cursor.lastrowid
         dato_creado = herramientas_servicios.obtener_por_id(cursor, id_creado)
         
