@@ -1,3 +1,4 @@
+
 REGISTRO_POR_PAGINA = 10
 def obtener(cursor, filtros):
     """

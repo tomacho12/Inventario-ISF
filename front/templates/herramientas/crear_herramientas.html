@@ -1,74 +1,79 @@
-<div id="contenedor-popup-herramientas"> 
+</div><div id="contenedor-popup-herramientas"> 
    <dialog id="popup-crear-herramienta" class="popup-crear-herramienta">
       <h1 style="text-align: center;">Agregar nueva herramienta</h1>
-      <form>
+      <form id="formulario-crear-herramienta" method="post">
 
          <div>
 
             <label>Herramienta</label>
-            <input>
+            <select id="herramienta_popup" name="tipos_herramientas_id">
+               <option value="">
+                  Seleccinar herramienta
+               </option>
+            </select> 
 
          </div>
 
          <div>
-
             <label>Marca</label>
-            <input>
-
+            <input id="marca" name="marca" placeholder="Bosh">
          </div>
 
          <div>
-
             <label>Modelo</label>
-            <input>
-
+            <input id="modelo" name="modelo" placeholder="K32">
          </div>
 
          <div>
-
             <label>Serie</label>
-            <input>
-
+            <input id="serie" name="serie" placeholder="TL001">
          </div>
 
          <div>
-
             <label>Fecha adquisición</label>
-            <input type="date">
-
+            <input name="fecha_compra" type="date">
          </div>
 
          <div>
-
             <label>Valor</label>
-            <input>
+            <input name="valor" placeholder="120000">
+         </div>
 
+         <div>
+            <label>Estado</label>
+            <select id="estados_id" name="estados_id">
+               <option value="">
+                  Seleccione el estado
+               </option>
+            </select>
+         </div>
+
+         <div>
+            <label>Destino</label>
+            <select id="obra_destino" name="obras_id">
+               <option value="">
+                  Seleccione destino
+               </option>
+            </select>
          </div>
 
          <div class="campo-completo">
-
             <label>Comentarios</label>
-
-            <textarea></textarea>
-
+            <textarea name="comentarios"></textarea>
          </div>
 
+         <div class="contenedor-botones-popup">
+
+            <button type="reset" id="boton-cerrar">
+               Cancelar
+            </button>
+
+            <button type="submit" class="boton-enviar">
+               Guardar herramienta
+            </button>
+
+         </div>
       </form>
-
-      <div class="contenedor-botones-popup">
-
-         <button id="boton-cerrar">
-
-            Cancelar
-
-         </button>
-
-         <button class="boton-enviar">
-
-            Guardar herramienta
-
-         </button>
-
-      </div>
+      
    </dialog>
 </div>
