@@ -8,6 +8,28 @@ VALUES
 ('Rota'),
 ('Perdida');
 
+INSERT INTO marca (nombre) VALUES
+('Bosch'),
+('Makita'),
+('DeWalt'),
+('Milwaukee'),
+('Stanley'),
+('Black+Decker'),
+('Hilti'),
+('Metabo'),
+('Hitachi'),
+('Hikoki'),
+('Ryobi'),
+('Einhell'),
+('Karcher'),
+('Festool'),
+('Bahco'),
+('Gedore'),
+('Tramontina'),
+('Wera'),
+('Klein Tools'),
+('Ingco');
+
 INSERT INTO tipos_herramientas(tipos)
 VALUES
 ('Taladro'),
@@ -28,36 +50,25 @@ VALUES
 
 ('Taller','Deposito Central',NULL,NULL);
 
-INSERT INTO herramientas
-(
-tipos_herramientas_id,
-marca,
-modelo,
-serie,
-fecha_compra,
-valor,
-estados_id,
-obras_id,
-comentarios
-)
-
+INSERT INTO herramientas(
+    tipos_herramientas_id,
+    marca_id,
+    modelo,
+    serie,
+    fecha_compra,
+    valor,
+    estados_id,
+    obras_id,
+    comentarios)
 VALUES
-
-(1,'Bosch','GSB13RE','TAL001','2025-01-15',180000,2,2,''),
-
-(1,'Makita','HP1630','TAL002','2025-02-10',195000,1,1,''),
-
-(2,'Bosch','GWS850','AMO001','2025-01-20',155000,2,3,''),
-
-(2,'DeWalt','DWE402','AMO002','2025-04-15',170000,4,4,'Esperando reparación'),
-
-(3,'Makita','HR2470','ROT001','2025-03-01',350000,2,2,''),
-
-(4,'Lusqtoff','MIG250','SOL001','2025-02-15',420000,1,1,''),
-
-(5,'Alumax','6m','ESC001','2024-12-01',90000,2,3,''),
-
-(6,'Bosch','GLL3','LAS001','2025-05-20',285000,5,NULL,'Extraviado');
+(1, 1, 'GSB13RE', 'TAL001', '2025-01-15', 180000, 2, 2, ''),
+(1, 2, 'HP1630', 'TAL002', '2025-02-10', 195000, 1, 1, ''),
+(2, 1, 'GWS850', 'AMO001', '2025-01-20', 155000, 2, 3, ''),
+(2, 3, 'DWE402', 'AMO002', '2025-04-15', 170000, 4, 4, 'Esperando reparación'),
+(3, 2, 'HR2470', 'ROT001', '2025-03-01', 350000, 2, 2, ''),
+(4, 4, 'MIG250', 'SOL001', '2025-02-15', 420000, 1, 1, ''),
+(5, 5, '6m', 'ESC001', '2024-12-01', 90000, 2, 3, ''),
+(6, 1, 'GLL3', 'LAS001', '2025-05-20', 285000, 5, NULL, 'Extraviado');
 
 INSERT INTO roles (rol)
 VALUES
@@ -99,27 +110,6 @@ VALUES
 
 (4,'2026-06-20',3,4,4,'Recibida','Motor quemado'),
 
-(8,'2026-06-25',2,NULL,3,'Cerrado','No encontrada');
+(6,'2026-06-25',2,NULL,3,'Cerrado','No encontrada');
 
 
-INSERT INTO marca (nombre) VALUES
-('Bosch'),
-('Makita'),
-('DeWalt'),
-('Milwaukee'),
-('Stanley'),
-('Black+Decker'),
-('Hilti'),
-('Metabo'),
-('Hitachi'),
-('Hikoki'),
-('Ryobi'),
-('Einhell'),
-('Karcher'),
-('Festool'),
-('Bahco'),
-('Gedore'),
-('Tramontina'),
-('Wera'),
-('Klein Tools'),
-('Ingco');

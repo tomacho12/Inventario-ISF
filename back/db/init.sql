@@ -24,7 +24,7 @@ CREATE TABLE roles (
 CREATE TABLE marca(
     id INT AUTO_INCREMENT PRIMARY KEY,
     nombre VARCHAR(45) NOT NULL
-)
+);
 
 CREATE TABLE usuarios (
     id INT AUTO_INCREMENT PRIMARY KEY,
@@ -50,7 +50,7 @@ CREATE TABLE herramientas(
 
     id INT AUTO_INCREMENT PRIMARY KEY,
     tipos_herramientas_id INT NOT NULL,
-    marca VARCHAR(45),
+    marca_id INT NOT NULL,
     modelo VARCHAR(45),
     serie VARCHAR(45) UNIQUE,
     fecha_compra DATE,
@@ -63,7 +63,9 @@ CREATE TABLE herramientas(
     FOREIGN KEY (estados_id)
         REFERENCES estados(id),
     FOREIGN KEY (obras_id)
-        REFERENCES obras(id)
+        REFERENCES obras(id),
+    FOREIGN KEY (marca_id)
+        REFERENCES marca(id)
 );
 
 CREATE TABLE movimientos(
