@@ -1,7 +1,8 @@
-import { configurar_select_simple } from "../../componentes/filtro_select.js";
+import { configurar_select_simple , configurar_datalist} from "../../componentes/filtro_select.js";
 import { obtener_obras } from "../../servicios/obras.js";
 import { obtener_estados } from "../../servicios/estados.js";
 import { obtener_tipos_herramientas } from "../../servicios/tipos_herramientas.js";
+import {obtener_marca} from "../../servicios/marca.js"
 
 export function configurar_popup_filtro_herramientas(){
     configurar_select_simple({
@@ -20,5 +21,12 @@ export function configurar_popup_filtro_herramientas(){
         idSelect: "estados_id",
         obtenerOpciones: obtener_estados,
         campoTexto: "estado" 
+    })
+
+    // Para mas adelante vamos a tener que redimensinarlo para que no lo haga el navegador por defecto
+    configurar_datalist({
+        idDatalist: "marca_id",
+        obtenerOpciones: obtener_marca,
+        campoTexto: "nombre"
     })
 }

@@ -46,7 +46,28 @@ export function configurar_filtro_select({ idSelect, obtenerOpciones, claveFiltr
     });
 }
 
-// para el popup, algo simple sin filtros
+// FILTROS DE POPUP
 export function configurar_select_simple({ idSelect, obtenerOpciones, campoTexto }) {
     return poblar_select(idSelect, obtenerOpciones, campoTexto);
+}
+
+
+export function configurar_datalist({ idDatalist, obtenerOpciones, campoTexto }) {
+    return poblar_datalist(idDatalist, obtenerOpciones, campoTexto);
+}
+
+async function poblar_datalist(idDatalist, obtenerOpciones, campoTexto) {
+    const datalist = document.getElementById(idDatalist);
+    const opciones = await obtenerOpciones();
+    datalist.innerHTML = "";
+
+    opciones.forEach(op => {
+        const option = document.createElement("option");
+
+        option.value = op[campoTexto];
+        option.dataset.id = op.id;
+
+        datalist.appendChild(option);
+    });
+
 }
