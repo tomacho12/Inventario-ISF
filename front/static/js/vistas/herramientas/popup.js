@@ -2,8 +2,6 @@ import { abrir_ventana, cerra_ventana } from "../../utilidades.js";
 import { configurar_popup_filtro_herramientas } from "../herramientas/filtropopup.js";
 import { agregar_herramienta } from "../../servicios/herramientas.js"
 
-
-
 /**
  * Configura la apertura/cierre del popup de creación de herramienta.
  */
@@ -14,7 +12,9 @@ export function configurar_popup_crear_herramienta() {
 
     abrir_ventana(boton_abrir, popup);
     cerra_ventana(boton_cerrar, popup);
-    configurar_popup_filtro_herramientas();
+    boton_abrir.addEventListener("click", function () {
+        configurar_popup_filtro_herramientas();
+    });
     aniadir_herramienta()
 }
 
