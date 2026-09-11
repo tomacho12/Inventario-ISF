@@ -180,3 +180,21 @@ def eliminar(cursor, id):
     """
         
     cursor.execute(consulta, (id,))    
+
+def obtener_ultimo_serial(cursor, id:int)->str:
+    """
+    Dado el id enivado devuelve ultimo numero de serie correspondiente.
+    Pre-condicion:
+        - Se debe pasar el id refenecia a tipo_herramineta del esquema herramienta.
+        - Se debe pasar el cursor ya creado.
+    Pos-condicion:
+        - Devuelve el ultimo numero de serie asociado al id que referencia a tipo_herramienta.
+    """
+
+    query = """
+        SELECT MAX(SERIE) AS ultimo_Serial FROM HERRAMIENTAS
+        WHERE TIPOS_HERRAMIENTAS_ID = %s;
+    """
+    cursor.execute(query, (id,))
+    dato = cursor.fetchone()
+    return dato
