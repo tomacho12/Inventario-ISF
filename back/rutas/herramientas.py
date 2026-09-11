@@ -126,3 +126,20 @@ def eliminar_herramientas(id):
     
     finally:
         cerrar_conexion(conexion, cursor)
+
+@herramientas_db.route("/obtenerSerie/<int:id>", methods=["GET"])
+def obtener_ultimo_serie(id):
+    conexion = None
+    cursor = None
+    try:
+        conexion, cursor = abrir_conexion()
+        datos = herramientas_servicios.obtener_ultimo_serial(cursor, id)
+        
+        return jsonify(datos), 200
+
+    except mysql.connector.Error as error:
+        print(error)
+        return jsonify({'Error': 'Server error'}), 500
+
+    finally:
+        cerrar_conexion(conexion, cursor)
