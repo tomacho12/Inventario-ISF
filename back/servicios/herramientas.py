@@ -201,3 +201,21 @@ def obtener_ultimo_serial(cursor, id:int)->str:
     if dato is None:
         return None
     return dato
+
+def obtener_id_marca(cursor, marca:str):
+    """
+    Esta funcion busca el id de una marca.
+    Pre-condion:
+        - Es necesario que se envie por parametro un string
+        - Es necesario que se envie por parametro el cursor abierto 
+    Pos-condicion:
+        - devuelve el id de la marca
+    """
+
+    query = """
+    SELECT ID FROM MARCA
+    WHERE nombre = %s
+    """
+    cursor.execute(query, (marca, ))
+    id_marca = cursor.fetchone()
+    return id_marca

@@ -57,6 +57,23 @@ def crear_herramientas():
             return jsonify(error), 400
 
         datos = request.get_json(silent=True)
+
+        if type(datos["marca_id"]) != str:
+            return jsonify({"error": "Tipo de datos incorrecto"}), 400
+
+        id_marca = herramientas_servicios.obtener_id_marca(cursor, datos["marca_id"])
+        if id_marca is None:
+            return jsonify({"error": "Marca no encontrada"}), 400
+        datos["marca_id"] = id_marca["ID"]
+
+        if not datos["estados_id"].isdigit():
+            return jsonify({"error": "Estado incorrecto"}), 400
+        datos["estados_id"] = int(datos["estados_id"])
+
+        if not datos["obras_id"].isdigit():
+            return jsonify({"error": "Obra incorrecta"}), 400
+        datos["obras_id"] = int(datos["obras_id"])
+
         print("DATOS", request.get_json(silent=True))
         herramientas_servicios.registrar(cursor, datos)    
         print("INSERT EJECUTRADO")
