@@ -1,4 +1,4 @@
-import { abrir_ventana, cerra_ventana } from "../../utilidades.js";
+import { abrir_ventana, cerra_ventana, generar_numero_serie } from "../../utilidades.js";
 import { configurar_popup_filtro_herramientas } from "../herramientas/filtropopup.js";
 import { agregar_herramienta, obtener_serie_herramienta } from "../../servicios/herramientas.js"
 
@@ -26,14 +26,15 @@ export  function configurar_popup_crear_herramienta() {
             return
         }
         const respuesta =  await obtener_serie_herramienta(valor_seleccionado);
-  
+        const nuevo_serial = generar_numero_serie(respuesta.ultimo_serial)
+
         if (!respuesta){
             alert("Error al obtener último número de serie.")
             return
         }
         
         
-        input_serie.value = respuesta.ultimo_serial
+        input_serie.value = nuevo_serial
     });
 
     aniadir_herramienta()

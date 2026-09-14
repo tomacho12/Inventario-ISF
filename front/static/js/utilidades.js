@@ -147,3 +147,35 @@ export function cerra_ventana(boton, popup){
         popup.close();
     });
 }
+/**
+ * Separa el numero del texto que conforman el numero de serie y le suma un valor mas para generar el siguiente 
+ * serial.
+ * 
+ * @param {serie} serie  --> Se debe pasar el número ultimo número de serie
+ * @returns {siguiente_serie} --> Devuelve el siguiente numero de serie 
+ * 
+ * Este metodo esta sujeto a modificacion. Se encuentra acotado a 999 registros por convencion de datos en la db
+ */
+
+export function generar_numero_serie(serie){
+    const [acronimo, ultima_serie] = serie.split("-");
+    const largo_del_ultima_serie = ultima_serie.length
+
+    const ultima_serie_numero = parseInt(ultima_serie);
+
+    const sigueinte_serie = ultima_serie_numero + 1;
+    const largo_del_siguiente_serie = String(sigueinte_serie).length;
+
+    let acronimo_serie = "";
+
+    if (largo_del_siguiente_serie == 1) {
+        acronimo_serie = acronimo + "-00" + sigueinte_serie;
+    }
+    else if (largo_del_siguiente_serie == 2) {
+        acronimo_serie = acronimo + "-0" + sigueinte_serie;
+    }
+    else if (largo_del_siguiente_serie == 3) {
+        acronimo_serie = acronimo + "-" + sigueinte_serie;
+    }
+    return acronimo_serie
+}      
