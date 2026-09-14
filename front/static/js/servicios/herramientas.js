@@ -24,9 +24,27 @@ export async function agregar_herramienta(datos) {
             });
 
     const resultado = await respuesta.json();
-    alert("Este es el resultado"+ JSON.stringify(resultado))
+    alert("Este es el resultado"+ JSON.stringify(resultado)) // Esto debe ser eliminado
     return {
         "status": respuesta.status,
         "resultado": resultado};
     
 }
+
+/** 
+*Le pega al endpoint correspondiente a la obtencion del serial segun el tipo de  herramienta seleccionao
+*@param {int} -- Debe pasarse un numero que haga referencia a un tipo de herramienta
+*
+*@returns {estatus} -- Devuelve el  ultimo numero de serie realacionado con el tipo de herramieta
+*/
+export async function obtener_serie_herramienta(id) {
+    const respuesta = await fetch(`${URL_API}/herramientas/obtenerSerie/${id}`);
+    const serie = await respuesta.json()
+    if (!respuesta.ok){
+        return 
+    }
+    console.log(serie)
+    return serie
+}
+
+

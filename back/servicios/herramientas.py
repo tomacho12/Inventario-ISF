@@ -192,9 +192,12 @@ def obtener_ultimo_serial(cursor, id:int)->str:
     """
 
     query = """
-        SELECT MAX(SERIE) AS ultimo_Serial FROM HERRAMIENTAS
+        SELECT MAX(SERIE) AS ultimo_serial FROM HERRAMIENTAS
         WHERE TIPOS_HERRAMIENTAS_ID = %s;
     """
     cursor.execute(query, (id,))
     dato = cursor.fetchone()
+
+    if dato is None:
+        return None
     return dato
