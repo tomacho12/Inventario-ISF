@@ -51,10 +51,6 @@ function aniadir_herramienta(){
         
         const formdatos = new FormData(formulario);
         const datos = Object.fromEntries(formdatos.entries());
-        datos.tipos_herramientas_id = parseInt(datos.tipos_herramientas_id);
-        datos.estado_id = parseInt(datos.estado_id);
-        datos.obra_id = parseInt(datos.obra_id);
-        datos.valor = parseFloat(datos.valor);
 
         const respuesta = await agregar_herramienta(datos);
         if(respuesta.status != 200){
