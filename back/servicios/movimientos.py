@@ -7,7 +7,7 @@ def obtener_datos(cursor, filtros):
             SELECT 
             m.id,
             th.tipos as Herramientas,
-            h.marca,
+            mar.nombre as marca,
             h.modelo,
             h.serie,
             m.fecha,
@@ -22,6 +22,7 @@ def obtener_datos(cursor, filtros):
             LEFT JOIN tipos_herramientas th ON m.herramientas_id = th.id
             LEFT JOIN obras o ON m.ubicacion_origen = o.id 
             LEFT JOIN obras ob ON m.ubicacion_destino = ob.id
+            LEFT JOIN marca mar ON h.marca_id = mar.id
             WHERE 1 = 1
         """
     

@@ -34,23 +34,23 @@
                 </div>
 
                 <nav class="navegacion-lateral">
-                    <a href="{{url_for('dashboard')}}"class="enlace-navegacion activo">
+                    <a href="{{url_for('dashboard')}}" class="enlace-navegacion {% if request.endpoint == 'dashboard' %}activo{% endif %}">
                         <span>⌂</span>
                         Inicio
                     </a>
 
-                    <a href="{{url_for('herramientas')}}" class="enlace-navegacion">
+                    <a href="{{url_for('herramientas')}}" class="enlace-navegacion {% if request.endpoint == 'herramientas' %}activo{% endif %}">
                         <span>🔧</span>
                         Herramietas
                     </a>
 
-                    <a href="{{url_for('movimientos')}}" class="enlace-navegacion">
+                    <a href="{{url_for('movimientos')}}" class="enlace-navegacion {% if request.endpoint == 'movimientos' %}activo{% endif %}">
                         <span>↔</span>
                         Movimientos
                     </a>
 
 
-                    <a href="{{url_for('obras')}}" class="enlace-navegacion" class="enlace-navegacion">
+                    <a href="{{url_for('obras')}}" class="enlace-navegacion {% if request.endpoint == 'obras' %}activo{% endif %}">
                         <span>🏗</span>
                         Obras
                     </a>
@@ -61,39 +61,25 @@
             <main class="contenido-principal">
 
                 <header class="barra-superior">
-
                     <div class="titulo-aplicacion">
-                        <h1>
-                            Inventario ISF
-                        </h1>
+                        <h1>Inventario ISF</h1>
                     </div>
 
                     <div class="seccion-usuario">
-                        <span>
-                            🔔
-                        </span>
+                        <span>🔔</span>
 
-                        <span>
-                            Usuario
-                        </span>
+                        <span>Usuario</span>
                     </div>
-
                 </header>
 
                 <section class="contenido-pagina">
                     {% block content %}
-
                     {% endblock %}
                 </section>
 
-
                 <footer class="pie-pagina">
-                    <p>
-                        © 2026 ISF - Sistema de Inventario de Herramientas
-                    </p>
+                    <p> © 2026 ISF - Sistema de Inventario de Herramientas</p>
                 </footer>
-
-
             </main>
 
 
@@ -102,5 +88,5 @@
         {% endblock %}
 
     </body>
-
+    <script type="module" src="{{url_for('static', filename='js/base.js')}}"></script>
 </html>
