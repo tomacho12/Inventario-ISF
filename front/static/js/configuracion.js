@@ -7,5 +7,26 @@ export const CLAVES_HERRAMIENTAS = ["id","tipos","marca", "modelo", "serie", "es
 // Paginacion
 export const REGISTRO_POR_PAGINA = 10
 
-
-
+// DashBoard
+export const TARJETAS = {
+    'Total Herramientas': {
+        descripcion: "herramientas registradas",
+        emoji: "🛠️",
+        config: "icono-tarjeta icono-azul"
+    },
+    'Disponibles': {
+        descripcion: "Listas para usar",
+        emoji: "✅",
+        config:"icono-tarjeta icono-verde"
+    },
+    'En Obras': {
+        descripcion: "Herramientas registradas",
+        emoji: "🏗️",
+        config: "icono-tarjeta icono-amarillo"
+    },
+    'Para Reparar': {
+        descripcion: "Requieren atención",
+        emoji: "🔧",
+        config: "icono-tarjeta icono-rojo"
+    },
+};

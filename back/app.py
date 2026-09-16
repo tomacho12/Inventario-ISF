@@ -8,6 +8,8 @@ from rutas.tipos_herramientas import tipo_herramientas_db
 from rutas.usuarios import usuarios_db
 from rutas.auth import auth_db
 from rutas.marca import marca_db
+from rutas.dashboard import dashboard_db
+
 app = Flask(__name__)
 CORS(app)
 
@@ -19,6 +21,7 @@ app.register_blueprint(tipo_herramientas_db, url_prefix="/tiposherramientas")
 app.register_blueprint(usuarios_db, url_prefix="/usuarios")
 app.register_blueprint(auth_db, url_prefix="/auth")
 app.register_blueprint(marca_db, url_prefix="/marca")
+app.register_blueprint(dashboard_db, url_prefix="/")
 
 
 if __name__ == "__main__":

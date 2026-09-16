@@ -62,33 +62,39 @@ body {
 ======================================== */
 
 .contenedor-aplicacion {
-
     display: flex;
-
     min-height: 100vh;
-
+    width: 100%;
+    overflow-x: hidden;
 }
-
-
-/* ========================================
-   BARRA LATERAL
-======================================== */
 
 .barra-lateral {
-
     width: 250px;
-
+    min-width: 250px;
     min-height: 100vh;
-
     background-color: var(--color-barra-lateral);
-
     border-right: 1px solid var(--color-borde);
-
     display: flex;
-
     flex-direction: column;
-
 }
+
+.contenido-principal {
+    flex: 1;
+    min-width: 0;
+    width: 0;
+    display: flex;
+    flex-direction: column;
+}
+
+.contenido-pagina {
+    flex: 1;
+    min-width: 0;
+    width: 100%;
+    padding: 35px;
+    overflow-x: hidden;
+}
+
+
 
 
 /* ========================================
@@ -220,22 +226,6 @@ body {
 }
 
 
-/* ========================================
-   CONTENIDO PRINCIPAL
-======================================== */
-
-.contenido-principal {
-
-    flex: 1;
-
-    min-width: 0;
-
-    display: flex;
-
-    flex-direction: column;
-
-}
-
 
 /* ========================================
    BARRA SUPERIOR
@@ -281,18 +271,6 @@ body {
 
 }
 
-
-/* ========================================
-   CONTENIDO DE LAS PÁGINAS
-======================================== */
-
-.contenido-pagina {
-
-    flex: 1;
-
-    padding: 35px;
-
-}
 
 
 /* ========================================

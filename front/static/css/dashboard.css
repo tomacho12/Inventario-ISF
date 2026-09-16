@@ -3,52 +3,30 @@
 ======================================== */
 
 .encabezado-dashboard {
-
     display: flex;
-
     align-items: center;
-
     justify-content: space-between;
-
     margin-bottom: 30px;
-
 }
-
 
 .encabezado-dashboard h1 {
-
     font-size: 28px;
-
     font-weight: 600;
-
 }
-
 
 .encabezado-dashboard p {
-
     margin-top: 8px;
-
     color: var(--color-texto-secundario);
-
     font-size: 14px;
-
 }
 
-
 .fecha-dashboard {
-
     display: flex;
-
     flex-direction: column;
-
     align-items: flex-end;
-
     gap: 5px;
-
     color: var(--color-texto-secundario);
-
     font-size: 12px;
-
 }
 
 
@@ -103,19 +81,16 @@
 
 
 .encabezado-tarjeta {
-
     display: flex;
-
     align-items: center;
-
-    justify-content: space-between;
-
     color: var(--color-texto-secundario);
-
     font-size: 13px;
 
 }
 
+.encabezado-tarjeta span {
+    padding: 4%;
+}
 
 .icono-tarjeta {
 
@@ -215,15 +190,12 @@
 ======================================== */
 
 .panel-dashboard {
-
     padding: 22px;
-
     background-color: var(--color-panel);
-
     border: 1px solid var(--color-borde);
-
     border-radius: 10px;
-
+    overflow: hidden;      /* 👈 evita que el chart se salga del panel */
+    position: relative;    /* 👈 asegura que el overflow tenga referencia */
 }
 
 
@@ -282,334 +254,68 @@
    ESTADOS
 ======================================== */
 
-.contenedor-estados {
-
-    display: flex;
-
-    align-items: center;
-
-    gap: 40px;
-
-}
-
-
+.contenedor-estados,
 .grafico-estados {
-
-    display: flex;
-
-    align-items: center;
-
-    justify-content: center;
-
-}
-
-
-.grafico-circular {
-
-    width: 150px;
-
-    height: 150px;
-
-    display: flex;
-
-    flex-direction: column;
-
-    align-items: center;
-
-    justify-content: center;
-
-    border-radius: 50%;
-
-    background:
-
-        conic-gradient(
-
-            #36C275 0deg 122deg,
-
-            #FFC20E 122deg 345deg,
-
-            #E05252 345deg 360deg
-
-        );
-
-    position: relative;
-
-}
-
-
-.grafico-circular::before {
-
-    content: "";
-
-    position: absolute;
-
-    width: 105px;
-
-    height: 105px;
-
-    background-color: var(--color-panel);
-
-    border-radius: 50%;
-
-}
-
-
-.grafico-circular strong,
-
-.grafico-circular span {
-
-    position: relative;
-
-    z-index: 1;
-
-}
-
-
-.grafico-circular strong {
-
-    font-size: 24px;
-
-}
-
-
-.grafico-circular span {
-
-    margin-top: 3px;
-
-    color: var(--color-texto-secundario);
-
-    font-size: 11px;
-
-}
-
-
-.lista-estados {
-
-    flex: 1;
-
-    display: flex;
-
-    flex-direction: column;
-
-    gap: 18px;
-
-}
-
-
-.elemento-estado {
-
-    display: grid;
-
-    grid-template-columns: 10px 1fr auto;
-
-    align-items: center;
-
-    gap: 10px;
-
-    color: var(--color-texto-secundario);
-
-    font-size: 13px;
-
-}
-
-
-.elemento-estado strong {
-
-    color: var(--color-texto-principal);
-
-}
-
-
-.indicador {
-
-    width: 8px;
-
-    height: 8px;
-
-    border-radius: 50%;
-
-}
-
-
-.estado-verde {
-
-    background-color: #36C275;
-
-}
-
-
-.estado-amarillo {
-
-    background-color: var(--color-amarillo-principal);
-
-}
-
-
-.estado-rojo {
-
-    background-color: #E05252;
-
-}
-
-
-/* ========================================
-   OBRAS
-======================================== */
-
-.lista-obras {
-
-    display: flex;
-
-    flex-direction: column;
-
-    gap: 20px;
-
-}
-
-
-.elemento-obra {
-
-    display: flex;
-
-    flex-direction: column;
-
-    gap: 8px;
-
-}
-
-
-.informacion-obra {
-
-    display: flex;
-
-    justify-content: space-between;
-
-    color: var(--color-texto-secundario);
-
-    font-size: 13px;
-
-}
-
-
-.informacion-obra strong {
-
-    color: var(--color-texto-principal);
-
-}
-
-
-.barra-progreso {
-
-    width: 100%;
-
-    height: 7px;
-
     overflow: hidden;
-
-    background-color: #202B35;
-
-    border-radius: 10px;
-
+    max-width: 100%;
 }
 
-
-.progreso {
-
-    height: 100%;
-
-    background-color: var(--color-azul-principal);
-
-    border-radius: 10px;
-
+.grafico-estados > div,
+.grafico-estados svg {
+    max-width: 100% !important;
 }
-
-
-.progreso-amarillo {
-
-    background-color: var(--color-amarillo-principal);
-
-}
-
-
 /* ========================================
    TABLA DE MOVIMIENTOS
 ======================================== */
 
 .panel-movimientos {
-
-    width: 100%;
-
+    max-width: 100%;
+    min-width: 0;
+    padding: 22px;
+    background-color: var(--color-panel);
+    border: 1px solid var(--color-borde);
+    border-radius: 10px;
+    box-sizing: border-box;
 }
-
 
 .contenedor-tabla-dashboard {
-
+    width: 100%;
+    max-width: 100%;
     overflow-x: auto;
-
 }
-
 
 .tabla-dashboard {
-
     width: 100%;
-
+    min-width: 0;
     border-collapse: collapse;
-
     white-space: nowrap;
-
 }
-
-
 .tabla-dashboard th {
-
     padding: 14px 16px;
-
     background-color: #0D151D;
-
     color: var(--color-texto-secundario);
-
     font-size: 11px;
-
     font-weight: 500;
-
     text-align: left;
-
     text-transform: uppercase;
-
 }
-
 
 .tabla-dashboard td {
-
     padding: 16px;
-
     border-top: 1px solid var(--color-borde);
-
     color: var(--color-texto-secundario);
-
     font-size: 13px;
-
 }
-
 
 .tabla-dashboard td:first-child {
-
     color: var(--color-texto-principal);
-
     font-weight: 500;
-
 }
-
 
 .tabla-dashboard tbody tr {
-
     transition: 0.2s ease;
-
 }
 
-
 .tabla-dashboard tbody tr:hover {
-
     background-color: var(--color-panel-hover);
-
 }
