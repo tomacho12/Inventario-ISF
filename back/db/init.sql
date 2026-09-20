@@ -6,14 +6,12 @@ COLLATE utf8mb4_unicode_ci;
 
 USE inventario;
 
-CREATE TABLE estados(
-    id INT AUTO_INCREMENT PRIMARY KEY,
-    estado VARCHAR(45) NOT NULL
-);
 
-CREATE TABLE tipos_herramientas(
+CREATE TABLE nodos (
     id INT AUTO_INCREMENT PRIMARY KEY,
-    tipos VARCHAR(45) NOT NULL
+    nombre VARCHAR(45) NOT NULL UNIQUE,
+    ubicacion VARCHAR(100),
+    activo BOOLEAN NOT NULL DEFAULT TRUE
 );
 
 CREATE TABLE roles (
@@ -21,7 +19,17 @@ CREATE TABLE roles (
     rol VARCHAR(25) NOT NULL UNIQUE
 );
 
-CREATE TABLE marca(
+CREATE TABLE estados (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    estado VARCHAR(45) NOT NULL
+);
+
+CREATE TABLE tipos_herramientas (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    tipos VARCHAR(45) NOT NULL
+);
+
+CREATE TABLE marca (
     id INT AUTO_INCREMENT PRIMARY KEY,
     nombre VARCHAR(45) NOT NULL
 );
@@ -33,20 +41,30 @@ CREATE TABLE usuarios (
     telefono VARCHAR(20),
     email VARCHAR(100) NOT NULL UNIQUE,
     password_hash VARCHAR(255) NOT NULL,
-    rol_id INT NOT NULL, 
+    rol_id INT NOT NULL,
+    nodo_id INT NOT NULL,
     activo BOOLEAN NOT NULL DEFAULT TRUE,
-    FOREIGN KEY(rol_id) REFERENCES roles(id)
+
+    FOREIGN KEY (rol_id)
+        REFERENCES roles(id),
+
+    FOREIGN KEY (nodo_id)
+        REFERENCES nodos(id)
 );
 
-CREATE TABLE obras(
+CREATE TABLE obras (
     id INT AUTO_INCREMENT PRIMARY KEY,
     nombre VARCHAR(45) NOT NULL,
     ubicacion VARCHAR(100),
     fecha_inicio DATE,
-    fecha_fin DATE
+    fecha_fin DATE,
+    nodo_id INT NOT NULL,
+
+    FOREIGN KEY (nodo_id)
+        REFERENCES nodos(id)
 );
 
-CREATE TABLE herramientas(
+CREATE TABLE herramientas (
 
     id INT AUTO_INCREMENT PRIMARY KEY,
     tipos_herramientas_id INT NOT NULL,
@@ -57,34 +75,101 @@ CREATE TABLE herramientas(
     valor DECIMAL(10,2),
     estados_id INT,
     obras_id INT,
+    nodo_id INT NOT NULL,
     comentarios TEXT,
+
     FOREIGN KEY (tipos_herramientas_id)
         REFERENCES tipos_herramientas(id),
+
+    FOREIGN KEY (marca_id)
+        REFERENCES marca(id),
+
     FOREIGN KEY (estados_id)
         REFERENCES estados(id),
+
     FOREIGN KEY (obras_id)
         REFERENCES obras(id),
-    FOREIGN KEY (marca_id)
-        REFERENCES marca(id)
+
+    FOREIGN KEY (nodo_id)
+        REFERENCES nodos(id)
 );
 
-CREATE TABLE movimientos(
+CREATE TABLE movimientos (
 
     id INT AUTO_INCREMENT PRIMARY KEY,
+    operacion INT NOT NULL,
     herramientas_id INT NOT NULL,
     fecha DATE NOT NULL,
-    ubicacion_origen  INT,
+    ubicacion_origen INT,
     ubicacion_destino INT,
-    colaborador int,
+    colaborador INT,
     motivo VARCHAR(100),
     comentario TEXT,
 
     FOREIGN KEY (herramientas_id)
         REFERENCES herramientas(id),
+
     FOREIGN KEY (ubicacion_origen)
         REFERENCES obras(id),
+
     FOREIGN KEY (ubicacion_destino)
         REFERENCES obras(id),
+
     FOREIGN KEY (colaborador)
         REFERENCES usuarios(id)
+);
+
+CREATE TABLE tipos_consumibles (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    tipo VARCHAR(45) NOT NULL UNIQUE
+);
+
+CREATE TABLE zapatillas (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    marca_id INT NOT NULL,
+    modelo VARCHAR(45),
+    talle VARCHAR(10),
+    cantidad INT NOT NULL DEFAULT 1,
+    estados_id INT,
+    obras_id INT,
+    nodo_id INT NOT NULL,
+    comentarios TEXT,
+
+    FOREIGN KEY (marca_id)
+        REFERENCES marca(id),
+
+    FOREIGN KEY (estados_id)
+        REFERENCES estados(id),
+
+    FOREIGN KEY (obras_id)
+        REFERENCES obras(id),
+
+    FOREIGN KEY (nodo_id)
+        REFERENCES nodos(id)
+);
+
+
+CREATE TABLE consumibles (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    tipos_consumibles_id INT NOT NULL,
+    marca_id INT,
+    nombre VARCHAR(100) NOT NULL,
+    modelo VARCHAR(45),
+    cantidad INT NOT NULL DEFAULT 0,
+    unidad_medida VARCHAR(20),
+    obras_id INT,
+    nodo_id INT NOT NULL,
+    comentarios TEXT,
+
+    FOREIGN KEY (tipos_consumibles_id)
+        REFERENCES tipos_consumibles(id),
+
+    FOREIGN KEY (marca_id)
+        REFERENCES marca(id),
+
+    FOREIGN KEY (obras_id)
+        REFERENCES obras(id),
+
+    FOREIGN KEY (nodo_id)
+        REFERENCES nodos(id)
 );
