@@ -1,0 +1,162 @@
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+body {
+    min-height: 100vh;
+
+    display: flex;
+    justify-content: center;
+    align-items: center;
+
+    font-family: Arial, sans-serif;
+
+    background-color: #f2f3f5;
+}
+
+
+.contenedor-login {
+    width: 100%;
+    padding: 20px;
+}
+
+
+.tarjeta-login {
+    width: 100%;
+    max-width: 420px;
+
+    margin: 0 auto;
+    padding: 40px;
+
+    background-color: white;
+
+    border-radius: 12px;
+
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+}
+
+
+/* ENCABEZADO */
+
+.encabezado-login {
+    text-align: center;
+    margin-bottom: 30px;
+}
+
+
+.logo-login {
+    width: 90px;
+    height: auto;
+
+    margin-bottom: 15px;
+}
+
+
+.encabezado-login h1 {
+    font-size: 24px;
+    margin-bottom: 8px;
+}
+
+
+.encabezado-login p {
+    font-size: 14px;
+    color: #666;
+}
+
+
+/* FORMULARIO */
+
+.campo-formulario {
+    display: flex;
+    flex-direction: column;
+
+    margin-bottom: 20px;
+}
+
+
+.campo-formulario label {
+    margin-bottom: 7px;
+
+    font-size: 14px;
+    font-weight: bold;
+}
+
+
+.campo-formulario input {
+    width: 100%;
+
+    padding: 12px;
+
+    border: 1px solid #ccc;
+    border-radius: 6px;
+
+    font-size: 14px;
+
+    outline: none;
+}
+
+
+.campo-formulario input:focus {
+    border-color: #333;
+}
+
+
+/* ERROR */
+
+.mensaje-error {
+    min-height: 20px;
+
+    margin-bottom: 10px;
+
+    color: #c62828;
+
+    font-size: 13px;
+}
+
+
+/* BOTÓN */
+
+.boton-iniciar-sesion {
+    width: 100%;
+
+    padding: 12px;
+
+    border: none;
+    border-radius: 6px;
+
+    background-color: #222;
+    color: white;
+
+    font-size: 15px;
+    font-weight: bold;
+
+    cursor: pointer;
+}
+
+
+.boton-iniciar-sesion:hover {
+    background-color: #333;
+}
+
+
+/* RECUPERAR CONTRASEÑA */
+
+.enlace-recuperar {
+    display: block;
+
+    margin-top: 20px;
+
+    text-align: center;
+
+    font-size: 13px;
+
+    color: #555;
+    text-decoration: none;
+}
+
+
+.enlace-recuperar:hover {
+    text-decoration: underline;
+}

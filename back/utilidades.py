@@ -1,6 +1,12 @@
-from flask import jsonify
+from flask import jsonify, request
+from functools import wraps
+import jwt
+import os
+from dotenv import load_dotenv
 from argon2 import PasswordHasher
 from argon2.exceptions import VerifyMismatchError
+
+load_dotenv()
 
 def verificar_json(request, listado_columnas:list):
     """
@@ -53,7 +59,6 @@ def verify_password(hash:str,password:str, ph:object) -> bool:
         print(e)
         return False
 
-
 def hash_password(password:str, ph:object)->str:
     '''
     Esta funcion convierte la contraseña en un hash y devuelve otro string con el hash identificatorio
@@ -63,7 +68,31 @@ def hash_password(password:str, ph:object)->str:
     '''
     return ph.hash(password)
 
-objeto = hasher_config()
+def verificar_token(funcion):
+    """
+    Verifica el token de incio de sesion
+    """
+    @wraps(funcion)
+    def decorador(*args, **kwargs):
 
-print(hash_password("Hola123", objeto))
+        token = request.cookies.get("token")
 
+        if not token:
+            return jsonify({"mensaje": "No autenticado"}), 401
+
+        try:
+            datos_token = jwt.decode(
+                token,
+                os.getenv("SECRET_KEY"),
+                algorithms=["HS256"]
+            )
+
+            return funcion(*args, **kwargs)
+
+        except jwt.ExpiredSignatureError:
+            return jsonify({"mensaje": "Token expirado"}), 401
+
+        except jwt.InvalidTokenError:
+            return jsonify({"mensaje": "Token inválido"}), 401
+
+    return decorador
