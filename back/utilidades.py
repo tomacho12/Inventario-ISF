@@ -87,7 +87,7 @@ def verificar_token(funcion):
                 algorithms=["HS256"]
             )
 
-            return funcion(*args, **kwargs)
+            return funcion(datos_token,*args, **kwargs)
 
         except jwt.ExpiredSignatureError:
             return jsonify({"mensaje": "Token expirado"}), 401

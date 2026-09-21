@@ -1,4 +1,4 @@
-def obtener_resumen(cursor:object)->list:
+def obtener_resumen(cursor:object,nodo_id:int)->list:
     """
     Obtiene los datos para las tarjetas y el grafico del dashboard
 
@@ -20,14 +20,14 @@ def obtener_resumen(cursor:object)->list:
         (select count(*) 
         from inventario.herramientas
         where estados_id = 3) as 'Para Reparar'
-    FROM inventario.herramientas;
+    FROM inventario.herramientas where nodo_id = %s;
     """
 
-    cursor.execute(query)
+    cursor.execute(query, ((nodo_id), ))
     datos = cursor.fetchone()
     return datos
 
-def obtener_previsualizacion_obras(cursor:object)->list:
+def obtener_previsualizacion_obras(cursor:object,nodo_id:int)->list:
     """
     Obtiene solo las primaras 4 obras 
 
@@ -43,13 +43,13 @@ def obtener_previsualizacion_obras(cursor:object)->list:
     FROM inventario.obras O
     LEFT JOIN inventario.herramientas H 
         ON H.obras_id = O.id
-    GROUP BY O.id, O.nombre limit 3;
+    where o.nodo_id = %s GROUP BY O.id, O.nombre  limit 3;
     """
-    cursor.execute(query)
+    cursor.execute(query, (nodo_id, ))
     datos = cursor.fetchall()
     return datos
 
-def obtener_ultimos_movimientos(cursor:object)->list:
+def obtener_ultimos_movimientos(cursor:object, nodo_id:int)->list:
     """
     Obtiene los ultimos 5 movimientos de la tabla
     Pre-condicion:
@@ -73,8 +73,8 @@ def obtener_ultimos_movimientos(cursor:object)->list:
         ON M.ubicacion_destino = OD.ID
     INNER JOIN inventario.usuarios U 
         ON M.colaborador = U.ID
-    LIMIT 5;
+    WHERE M.nodo_id = %s LIMIT 5;
     """
-    cursor.execute(query)
+    cursor.execute(query, (nodo_id, ))
     datos = cursor.fetchall()
     return datos
