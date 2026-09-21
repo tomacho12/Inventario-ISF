@@ -11,7 +11,7 @@ export async function inicio_sesion(email_ingresado,password) {
             "email": email_ingresado,
             "password": password
          }
-        )});
+        )},{credentials:"include"});
 
     
     if (respuesta.ok) {
