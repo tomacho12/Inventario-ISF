@@ -17,11 +17,13 @@ export async function obtener_herramientas(filtros){
 export async function agregar_herramienta(datos) {
     const respuesta = await fetch(`${URL_API}/herramientas/crear`, {
                 method: 'POST',
+                credentials: "include",
                 headers: {
                     'Content-Type': 'application/json'
                 },
                 body: JSON.stringify(datos)
-            });
+            }
+        );
 
     const resultado = await respuesta.json();
     alert("Este es el resultado"+ JSON.stringify(resultado)) // Esto debe ser eliminado

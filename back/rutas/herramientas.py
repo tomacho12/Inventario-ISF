@@ -6,7 +6,7 @@ import mysql.connector
 
 herramientas_db = Blueprint("herramientas", __name__)
 
-listado_columnas = ["tipos_herramientas_id","marca_id","modelo","serie", "fecha_compra", "valor", "estados_id", "obras_id","nodo_id", "comentarios"]
+listado_columnas = ["tipos_herramientas_id","marca_id","modelo","serie", "fecha_compra", "valor", "estados_id", "obras_id", "comentarios"]
 
 @herramientas_db.route("/", methods=["GET"])
 @verificar_token
@@ -46,9 +46,11 @@ def obtener_herramientas_id(id):
         cerrar_conexion(conexion, cursor)
 
 @herramientas_db.route("/crear", methods=["POST"])
-def crear_herramientas():
+@verificar_token
+def crear_herramientas(datos_token):
     conexion = None
     cursor = None
+
     try:
         conexion, cursor = abrir_conexion()
 
@@ -76,7 +78,7 @@ def crear_herramientas():
         datos["obras_id"] = int(datos["obras_id"])
 
         print("DATOS", request.get_json(silent=True))
-        herramientas_servicios.registrar(cursor, datos)    
+        herramientas_servicios.registrar(cursor, datos, datos_token["usuario"]["nodo_id"])    
         print("INSERT EJECUTRADO")
         conexion.commit()
         print("COMMIT REALIZADO")

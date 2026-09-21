@@ -95,7 +95,16 @@ def obtener_por_id(cursor, id):
     datos = cursor.fetchone()
     return datos
 
-def registrar(cursor, datos):
+def registrar(cursor:object, datos:dict,nodo_id:int)->None:
+    """
+    Registra nueva herramienta ingresada por el usuario
+    Pre-condicion:
+        - Es necesario que se pase el cursor abierto.
+        - Es necesario que se le pase datos siendo el conjunto de datos del JSON.
+        - nodo_id es enviado por medio del token.
+    Pos-condicion:
+        - Inserta los datos en la db.
+    """
     consulta = """
     INSERT INTO herramientas 
     (tipos_herramientas_id,
@@ -106,8 +115,9 @@ def registrar(cursor, datos):
     valor,
     estados_id,
     obras_id,
+    nodo_id,
     comentarios)
-    VALUES (%s,%s,%s,%s,%s,%s,%s,%s,%s);
+    VALUES (%s,%s,%s,%s,%s,%s,%s,%s,%s,%s);
     """
         
     cursor.execute(consulta, 
@@ -120,6 +130,7 @@ def registrar(cursor, datos):
                 datos["valor"],
                 datos["estados_id"],
                 datos["obras_id"],
+                nodo_id,
                 datos["comentarios"]
                 )
             )
