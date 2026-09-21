@@ -1,6 +1,6 @@
 from flask import Blueprint, request, jsonify
 from conexion import abrir_conexion, cerrar_conexion
-from utilidades import verificar_json
+from utilidades import verificar_json, verificar_token
 from servicios import movimientos as movimientos_service
 from servicios import herramientas  as herramientas_service
 import mysql.connector
@@ -131,13 +131,33 @@ def eliminar_movimiento(id):
         cerrar_conexion(conexion, cursor)
 
 @movimientos_db.route("/operaciones", methods = ["GET"])
-def obtener_operaciones():
+@verificar_token
+def obtener_operaciones(datos_token):
     conexion = None
     cursor  = None
 
     try:
         conexion, cursor = abrir_conexion()
-        datos = movimientos_service.obtener_opreaciones(cursor)
+        datos = movimientos_service.obtener_opreaciones(cursor, datos_token["usuario"]["nodo_id"])
+
+        return jsonify(datos), 200
+
+    except mysql.connector.Error as error:
+        print(error)
+        return jsonify({'Error': 'Server error'}), 500
+    
+    finally:
+        cerrar_conexion(conexion, cursor)
+
+@movimientos_db.route("/operaciones/<int:id>", methods=["GET"])
+@verificar_token
+def obtener_operaciones_id(datos_token,id):
+    conexion = None
+    cursor  = None
+
+    try:
+        conexion, cursor = abrir_conexion()
+        datos = movimientos_service.obtener_operaciones_por_id(cursor,id)
 
         return jsonify(datos), 200
 
@@ -149,13 +169,14 @@ def obtener_operaciones():
         cerrar_conexion(conexion, cursor)
 
 @movimientos_db.route("/operaciones/resumen", methods=["GET"])
-def obtener_movimientos_resumen():
+@verificar_token
+def obtener_movimientos_resumen(datos_token):
     conexion = None
     cursor  = None
 
     try:
         conexion, cursor = abrir_conexion()
-        datos = movimientos_service.obtener_resumen(cursor)
+        datos = movimientos_service.obtener_resumen(cursor,datos_token["usuario"]["nodo_id"])
 
         return jsonify(datos), 200
 

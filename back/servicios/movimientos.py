@@ -89,7 +89,7 @@ def obtener_datos_por_id(cursor, id):
 
     return datos
 
-def obtener_opreaciones(cursor:object)->list:
+def obtener_opreaciones(cursor:object, nodo_id:int)->list:
     """
     Obtiene todas las operaciones realizadas
 
@@ -110,8 +110,9 @@ def obtener_opreaciones(cursor:object)->list:
         COUNT(*) AS cantidad_herramientas
     FROM movimientos m
     INNER JOIN usuarios u ON m.colaborador = u.id
-    INNER JOIN obras o ON m.ubicacion_origen = o.id 
-    INNER JOIN obras ob ON m.ubicacion_destino = ob.id
+    LEFT JOIN obras o ON m.ubicacion_origen = o.id 
+    LEFT JOIN obras ob ON m.ubicacion_destino = ob.id
+    WHERE m.nodo_id = %s
     GROUP BY
         m.operacion,
         m.fecha,
@@ -122,42 +123,31 @@ def obtener_opreaciones(cursor:object)->list:
         m.comentario
     ORDER BY fecha DESC ;
     """
-    cursor.execute(query)
+    cursor.execute(query, (nodo_id,))
     datos = cursor.fetchall()
     return datos
 
-def obtener_operaciones_por_id(cursor, id):
+def obtener_operaciones_por_id(cursor:object, id:int)->list:
     """
     Esa funcion queda en espera hasta que se defina la creacion de movimientos y que datos finales va a contener el esquema herramietas
     """
     query =   """
-        SELECT
-        m.operacion,
-        m.fecha,
-        o.nombre as ubicacion_origen,
-        ob.nombre as ubicacion_destino,
-        u.nombre,
-        m.motivo,
-        m.comentario,
-        COUNT(*) AS cantidad_herramientas
-    FROM movimientos m
-    INNER JOIN usuarios u ON m.colaborador = u.id
-    INNER JOIN obras o ON m.ubicacion_origen = o.id 
-    INNER JOIN obras ob ON m.ubicacion_destino = ob.id
-    GROUP BY
-        m.operacion,
-        m.fecha,
-        m.ubicacion_origen,
-        m.ubicacion_destino,
-        u.nombre,
-        m.motivo,
-        m.comentario
-    ORDER BY fecha DESC ;
+    SELECT h.id, th.tipos as herramienta, mar.nombre as marca, h.modelo, h.serie FROM movimientos m
+    INNER JOIN herramientas h ON m.herramientas_id = h.id
+    INNER JOIN tipos_herramientas th ON h.tipos_herramientas_id = th.id
+    INNER JOIN marca mar ON h.marca_id = mar.id
+    WHERE OPERACION = %s;
     """
+    cursor.execute(query, (id,))
+    datos = cursor.fetchall()
+    return datos
 
-def obtener_resumen(cursor):
+def obtener_resumen(cursor:object, nodo_id:int)->list:
     """
-    Obtiene los datos que constituyen el resumen del escquema movimientos
+    Obtiene los datos que constituyen el resumen del esquema movimientos.
+    cantidad de movimientos
+    herramientas trasladadas
+    cantidad de obras
 
     Pre-condicion:
         - Es necesario pasar el cursor previamente creado
@@ -185,10 +175,10 @@ def obtener_resumen(cursor):
                 ) AS obras
             ) AS total_obras
         FROM MOVIMIENTOS m
-        WHERE MONTH(m.fecha) = MONTH(CURRENT_DATE())
+        WHERE MONTH(m.fecha) = MONTH(CURRENT_DATE()) and m.nodo_id = %s
         AND YEAR(m.fecha) = YEAR(CURRENT_DATE());
     """
-    cursor.execute(query)
+    cursor.execute(query, (nodo_id, ))
     datos = cursor.fetchone()
     return datos
 
