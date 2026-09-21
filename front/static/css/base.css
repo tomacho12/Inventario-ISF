@@ -288,3 +288,30 @@ body {
     font-size: 12px;
 
 }
+
+.minitabla {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 12px;
+    font-size: 14px;
+}
+
+.minitabla th,
+.minitabla td {
+    padding: 8px 12px;
+    text-align: left;
+}
+
+.minitabla th {
+    font-weight: 600;
+    border-bottom: 1px solid #2a3745;
+}
+
+.minitabla td {
+    border-bottom: 1px solid #1d2833;
+}
+
+.minitabla th:not(:last-child),
+.minitabla td:not(:last-child) {
+    padding-right: 24px;
+}
