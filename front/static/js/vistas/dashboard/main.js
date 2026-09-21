@@ -2,7 +2,7 @@ import { obtener_resumenes, obtener_previsualizacion_obras, obtener_ultimos_movi
 import { crear_tarjetas } from "./contenedor_resumen.js";
 import { generar_grafico } from "./grafico_herramientas.js";
 import { prev_obras } from "./grafico_barra_obras.js";
-import { agregar_datos, crear_cabecera } from "../../utilidades.js";
+import { agregar_datos, crear_cabecera, formatear_fecha } from "../../utilidades.js";
 
 
 const COLUMNAS = ["herramientas","fecha", "ubicacion_origen","ubicacion_destino", "usuario"]
@@ -32,6 +32,11 @@ export async function gestor() {
     const ultimo_movimientos = await obtener_ultimos_movimientos()
     const tabla = document.getElementById("tabla-dashboard")
     crear_cabecera(tabla,COLUMNAS)
+
+    for (const dato of ultimo_movimientos){
+        console.log(ultimo_movimientos["fecha"])
+        dato["fecha"] =  formatear_fecha(dato["fecha"])
+    }
     agregar_datos(tabla,ultimo_movimientos,COLUMNAS)
 
 
