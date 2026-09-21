@@ -1,6 +1,6 @@
 
 REGISTRO_POR_PAGINA = 10
-def obtener(cursor, filtros):
+def obtener(cursor:object, filtros:list[str],nodo_id:int)->list:
     """
     Obtiene todos las herramientas registrados junto con la
     información de tipos de herramientas, estados y obras en las que se encuentran
@@ -11,12 +11,12 @@ def obtener(cursor, filtros):
     LEFT JOIN estados e ON h.estados_id = e.id 
     LEFT JOIN marca m ON h.marca_id = m.id
     LEFT JOIN obras o ON h.obras_id = o.id
-    WHERE 1 = 1 
+    WHERE h.nodo_id = %s
     """
     pagina = max(1,int(filtros.get("pagina", 1)))
     offset = (pagina - 1 ) * REGISTRO_POR_PAGINA
 
-    parametros = []
+    parametros = [nodo_id]
     if "estado" in filtros:
         from_consulta += " AND  h.estados_id = %s"
         parametros.append(filtros["estado"])

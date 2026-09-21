@@ -1,22 +1,23 @@
 from flask import Blueprint, request, jsonify
 from conexion import abrir_conexion, cerrar_conexion
-from utilidades import verificar_json
+from utilidades import verificar_json, verificar_token
 from servicios import herramientas as herramientas_servicios
 import mysql.connector
 
 herramientas_db = Blueprint("herramientas", __name__)
 
-listado_columnas = ["tipos_herramientas_id","marca_id","modelo","serie", "fecha_compra", "valor", "estados_id", "obras_id", "comentarios"]
+listado_columnas = ["tipos_herramientas_id","marca_id","modelo","serie", "fecha_compra", "valor", "estados_id", "obras_id","nodo_id", "comentarios"]
 
 @herramientas_db.route("/", methods=["GET"])
-def obtener_herramientas():
+@verificar_token
+def obtener_herramientas(datos_token):
     conexion = None
     cursor = None
 
     try:
         conexion, cursor = abrir_conexion()
         filtros = request.args
-        datos = herramientas_servicios.obtener(cursor, filtros)
+        datos = herramientas_servicios.obtener(cursor, filtros,datos_token["usuario"]["nodo_id"])
         
         return jsonify(datos), 200
 
