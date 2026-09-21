@@ -1,11 +1,11 @@
 info:
-  name: obtener_ultimos_movimientos
+  name: obtener_resumen
   type: http
-  seq: 9
+  seq: 8
 
 http:
   method: GET
-  url: http://127.0.0.1:5001/ultimosMovimientos
+  url: http://127.0.0.1:5001/movimientos/operaciones/resumen
   auth: inherit
 
 settings:
