@@ -18,6 +18,10 @@ def dashboard():
 def herramientas():
     return render_template("herramientas/herramientas.html")
 
+@app.route("/consumibles")
+def consumibles():
+    return render_template("consumibles/consumibles.html")
+
 @app.route("/movimientos")
 def movimientos():
     return render_template("movimientos/movimientos.html")

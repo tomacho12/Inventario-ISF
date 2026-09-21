@@ -1,0 +1,256 @@
+
+{% extends "base.html" %}
+
+{% block title %}Consumibles{% endblock %}
+
+{% block stylesheet %}
+<link rel="stylesheet"  href = "{{url_for('static', filename='css/consumibles/consumibles.css')}}">
+{% endblock %}
+
+{% block content %}
+
+<div class="encabezado-pagina">
+    <div>
+        <h1>Consumibles</h1>
+        <p>Gestión del stock de consumibles</p>
+    </div>
+
+    <button class="boton-agregar" id="boton-agregar-consumible">
+        + Agregar consumible
+    </button>
+</div>
+
+
+<div class="contenedor-filtros">
+
+    <div class="campo-filtro">
+        <label for="buscar">Buscar</label>
+        <input
+            type="text"
+            id="buscar"
+            name="buscar"
+            placeholder="Buscar consumible..."
+        >
+    </div>
+
+    <div class="campo-filtro">
+        <label for="obra">Obra</label>
+        <select id="obra" name="obra">
+            <option value="">Todas</option>
+        </select>
+    </div>
+
+    <div class="campo-filtro">
+        <label for="estado">Estado</label>
+        <select id="estado" name="estado">
+            <option value="">Todos</option>
+        </select>
+    </div>
+
+    <button class="boton-filtrar" id="boton-filtrar">
+        Filtrar
+    </button>
+
+</div>
+
+
+<div class="contenedor-tabla">
+
+    <div class="encabezado-tabla">
+        <div>
+            <h2>Stock de consumibles</h2>
+            <span id="cantidad-registros">0 registros</span>
+        </div>
+    </div>
+
+    <div class="tabla-scroll">
+
+        <table>
+
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Consumible</th>
+                    <th>Marca</th>
+                    <th>Cantidad</th>
+                    <th>Estado</th>
+                    <th>Obra</th>
+                    <th>Acciones</th>
+                </tr>
+            </thead>
+
+            <tbody id="tabla-consumibles">
+                <!-- Registros cargados mediante JS -->
+            </tbody>
+
+        </table>
+
+    </div>
+
+</div>
+
+
+<div class="paginacion">
+
+    <button
+        id="pagina-anterior"
+        class="boton-paginacion"
+        disabled
+    >
+        ‹
+    </button>
+
+    <span id="pagina-actual">Página 1</span>
+
+    <button
+        id="pagina-siguiente"
+        class="boton-paginacion"
+    >
+        ›
+    </button>
+
+</div>
+
+
+<!-- POPUP AGREGAR CONSUMIBLE -->
+
+<div id="popup-consumible" class="popup oculto">
+
+    <div class="popup-contenido">
+
+        <div class="popup-encabezado">
+
+            <div>
+                <h2>Agregar consumible</h2>
+                <p>Registrar un nuevo elemento en el inventario</p>
+            </div>
+
+            <button
+                type="button"
+                class="boton-cerrar"
+                id="cerrar-popup"
+            >
+                ×
+            </button>
+
+        </div>
+
+
+        <form id="formulario-consumible">
+
+            <div class="formulario-grid">
+
+                <div class="campo-formulario">
+
+                    <label for="tipo_consumible">
+                        Tipo de consumible
+                    </label>
+
+                    <input
+                        type="text"
+                        id="tipo_consumible"
+                        name="tipo_consumible"
+                        required
+                    >
+
+                </div>
+
+
+                <div class="campo-formulario">
+
+                    <label for="marca">
+                        Marca
+                    </label>
+
+                    <input
+                        type="text"
+                        id="marca"
+                        name="marca"
+                    >
+
+                </div>
+
+
+                <div class="campo-formulario">
+
+                    <label for="cantidad">
+                        Cantidad
+                    </label>
+
+                    <input
+                        type="number"
+                        id="cantidad"
+                        name="cantidad"
+                        min="1"
+                        required
+                    >
+
+                </div>
+
+
+                <div class="campo-formulario">
+
+                    <label for="estado_id">
+                        Estado
+                    </label>
+
+                    <select
+                        id="estado_id"
+                        name="estado_id"
+                        required
+                    >
+                        <option value="">
+                            Seleccionar estado
+                        </option>
+                    </select>
+
+                </div>
+
+
+                <div class="campo-formulario">
+
+                    <label for="obra_id">
+                        Obra
+                    </label>
+
+                    <select
+                        id="obra_id"
+                        name="obra_id"
+                        required
+                    >
+                        <option value="">
+                            Seleccionar obra
+                        </option>
+                    </select>
+
+                </div>
+
+            </div>
+
+
+            <div class="acciones-formulario">
+
+                <button
+                    type="button"
+                    class="boton-cancelar"
+                    id="boton-cancelar"
+                >
+                    Cancelar
+                </button>
+
+                <button
+                    type="submit"
+                    class="boton-guardar"
+                >
+                    Guardar
+                </button>
+
+            </div>
+
+        </form>
+
+    </div>
+
+</div>
+
+{% endblock %}

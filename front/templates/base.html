@@ -49,6 +49,11 @@
                         Movimientos
                     </a>
 
+                    <a href="{{ url_for('consumibles') }}" class="enlace-navegacion {% if request.endpoint == 'consumibles' %}activo{% endif %}">
+                        <span>▣</span>
+                        Consumibles
+                    </a>
+
 
                     <a href="{{url_for('obras')}}" class="enlace-navegacion {% if request.endpoint == 'obras' %}activo{% endif %}">
                         <span>🏗</span>
