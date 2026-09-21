@@ -7,7 +7,7 @@ import mysql.connector
 
 movimientos_db = Blueprint("movimientos", __name__)
 
-listado_columnas = ["herramientas_id","fecha", "ubicacion_origen", "ubicacion_destino", "colaborador", "motivo", "comentario"]
+listado_columnas = ["operacion","herramientas_id","fecha", "ubicacion_origen", "ubicacion_destino", "colaborador", "motivo", "comentario"]
 
 @movimientos_db.route("/", methods=["GET"])
 def obtener_movimientos():
@@ -127,5 +127,41 @@ def eliminar_movimiento(id):
         print(error)
         return jsonify({"error": "Server error"}), 500
 
+    finally:
+        cerrar_conexion(conexion, cursor)
+
+@movimientos_db.route("/operaciones", methods = ["GET"])
+def obtener_operaciones():
+    conexion = None
+    cursor  = None
+
+    try:
+        conexion, cursor = abrir_conexion()
+        datos = movimientos_service.obtener_opreaciones(cursor)
+
+        return jsonify(datos), 200
+
+    except mysql.connector.Error as error:
+        print(error)
+        return jsonify({'Error': 'Server error'}), 500
+    
+    finally:
+        cerrar_conexion(conexion, cursor)
+
+@movimientos_db.route("/operaciones/resumen", methods=["GET"])
+def obtener_movimientos_resumen():
+    conexion = None
+    cursor  = None
+
+    try:
+        conexion, cursor = abrir_conexion()
+        datos = movimientos_service.obtener_resumen(cursor)
+
+        return jsonify(datos), 200
+
+    except mysql.connector.Error as error:
+        print(error)
+        return jsonify({'Error': 'Server error'}), 500
+    
     finally:
         cerrar_conexion(conexion, cursor)

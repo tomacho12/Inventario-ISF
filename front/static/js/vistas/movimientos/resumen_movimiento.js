@@ -1,0 +1,82 @@
+function crear_dato_resumen(texto, valor) {
+
+    const div = document.createElement("div");
+    div.className = "dato-resumen";
+
+    const span = document.createElement("span");
+    span.innerText = texto;
+
+    const strong = document.createElement("strong");
+    strong.innerText = valor;
+
+    div.append(span, strong);
+
+    return div;
+}
+
+
+function crear_enlace_historial() {
+
+    const separador = document.createElement("div");
+    separador.className = "separador-resumen";
+
+    const enlace = document.createElement("a");
+    enlace.className = "boton-ver-historial";
+    enlace.href = "#";
+    enlace.innerText = "Ver historial completo";
+
+    return {
+        separador,
+        enlace
+    };
+}
+
+
+export async function crear_resumen(datos_resumen) {
+
+    const aside = document.getElementById("resumen-movimientos");
+
+    // Encabezado
+    const encabezado = document.createElement("div");
+    encabezado.className = "encabezado-resumen";
+
+    const h2 = document.createElement("h2");
+    h2.innerText = "Resumen";
+
+    const span = document.createElement("span");
+    span.innerText = "Este mes";
+
+    encabezado.append(h2, span);
+
+
+    // Datos
+    const total_movimientos = crear_dato_resumen(
+        "Movimientos realizados",
+        datos_resumen["total_mes"]
+    );
+
+    const total_herramientas = crear_dato_resumen(
+        "Herramientas trasladadas",
+        datos_resumen["total_herramientas"]
+    );
+
+    const total_obras = crear_dato_resumen(
+        "Obras involucradas",
+        datos_resumen["total_obras"]
+    );
+
+
+    // Historial
+    const historial = crear_enlace_historial();
+
+
+    // Agregar elementos
+    aside.append(
+        encabezado,
+        total_movimientos,
+        total_herramientas,
+        total_obras,
+        historial.separador,
+        historial.enlace
+    );
+}

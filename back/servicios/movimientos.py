@@ -5,7 +5,7 @@ def obtener_datos(cursor, filtros):
     """
     consulta = """ 
             SELECT 
-            m.id,
+            m.operacion,
             th.tipos as Herramientas,
             mar.nombre as marca,
             h.modelo,
@@ -64,9 +64,9 @@ def obtener_datos_por_id(cursor, id):
     """
     consulta = """ 
             SELECT 
-            m.id,
+            m.operacion,
             th.tipos as Herramientas,
-            h.marca,
+            h.marca_id,
             h.modelo,
             h.serie,
             m.fecha,
@@ -87,6 +87,109 @@ def obtener_datos_por_id(cursor, id):
     cursor.execute(consulta, (id,))
     datos = cursor.fetchone()
 
+    return datos
+
+def obtener_opreaciones(cursor:object)->list:
+    """
+    Obtiene todas las operaciones realizadas
+
+    Pre-condicion:
+        - Es necesario que se envie el cursor previamente creado
+    Pos-condicion:
+        - Devuelve todas las operaciones
+    """
+    query = """
+    SELECT
+        m.operacion,
+        m.fecha,
+        o.nombre as ubicacion_origen,
+        ob.nombre as ubicacion_destino,
+        u.nombre,
+        m.motivo,
+        m.comentario,
+        COUNT(*) AS cantidad_herramientas
+    FROM movimientos m
+    INNER JOIN usuarios u ON m.colaborador = u.id
+    INNER JOIN obras o ON m.ubicacion_origen = o.id 
+    INNER JOIN obras ob ON m.ubicacion_destino = ob.id
+    GROUP BY
+        m.operacion,
+        m.fecha,
+        m.ubicacion_origen,
+        m.ubicacion_destino,
+        u.nombre,
+        m.motivo,
+        m.comentario
+    ORDER BY fecha DESC ;
+    """
+    cursor.execute(query)
+    datos = cursor.fetchall()
+    return datos
+
+def obtener_operaciones_por_id(cursor, id):
+    """
+    Esa funcion queda en espera hasta que se defina la creacion de movimientos y que datos finales va a contener el esquema herramietas
+    """
+    query =   """
+        SELECT
+        m.operacion,
+        m.fecha,
+        o.nombre as ubicacion_origen,
+        ob.nombre as ubicacion_destino,
+        u.nombre,
+        m.motivo,
+        m.comentario,
+        COUNT(*) AS cantidad_herramientas
+    FROM movimientos m
+    INNER JOIN usuarios u ON m.colaborador = u.id
+    INNER JOIN obras o ON m.ubicacion_origen = o.id 
+    INNER JOIN obras ob ON m.ubicacion_destino = ob.id
+    GROUP BY
+        m.operacion,
+        m.fecha,
+        m.ubicacion_origen,
+        m.ubicacion_destino,
+        u.nombre,
+        m.motivo,
+        m.comentario
+    ORDER BY fecha DESC ;
+    """
+
+def obtener_resumen(cursor):
+    """
+    Obtiene los datos que constituyen el resumen del escquema movimientos
+
+    Pre-condicion:
+        - Es necesario pasar el cursor previamente creado
+    Pos-condicion:
+        - Devuelve los datos del resumen 
+    """
+    query = """
+        SELECT 
+            COUNT(m.fecha) as total_mes,
+            COUNT(m.herramientas_id) as total_herramientas,
+            (
+                SELECT COUNT(*)
+                FROM (
+                    SELECT ubicacion_origen AS obra
+                    FROM movimientos
+                    WHERE MONTH(fecha) = MONTH(CURRENT_DATE())
+                    AND YEAR(fecha) = YEAR(CURRENT_DATE())
+
+                    UNION
+
+                    SELECT ubicacion_destino AS obra
+                    FROM movimientos
+                    WHERE MONTH(fecha) = MONTH(CURRENT_DATE())
+                    AND YEAR(fecha) = YEAR(CURRENT_DATE())
+                ) AS obras
+            ) AS total_obras
+        FROM MOVIMIENTOS m
+        WHERE MONTH(m.fecha) = MONTH(CURRENT_DATE())
+        AND YEAR(m.fecha) = YEAR(CURRENT_DATE());
+    """
+    cursor.execute(query)
+    datos = cursor.fetchone()
     return datos
 
 def insertar_dato(cursor, datos):

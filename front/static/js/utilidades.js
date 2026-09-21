@@ -179,3 +179,19 @@ export function generar_numero_serie(serie){
     }
     return acronimo_serie
 }      
+
+/**
+ * Toma una fecha y la formatea
+ * 
+ * @param {fecha} -> Se debe pasar como argumento la fecha con el siguiente formato Sat, 11 Jul 2026 00:00:00 GMT
+ * @returns {fecha_modificada} -> Devuelve la fecha formateada de manera 11/7/2026
+ */
+export function formatear_fecha(fecha){
+    const fecha_modificada = new Date(fecha);
+    return fecha_modificada.toLocaleDateString("es-AR");
+}
+
+export function separar_anio_mes_numero(fecha){
+    const [dia, mes, anio] = fecha.split("/")
+    return [dia, mes, anio]
+}

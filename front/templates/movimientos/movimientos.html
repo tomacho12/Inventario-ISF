@@ -172,115 +172,17 @@
 
 <section class="contenedor-movimientos">
 
-    <div class="lista-movimientos">
-
-        <article class="tarjeta-movimiento">
-
-            <div class="fecha-movimiento">
-                <strong> 25</strong>
-                <span>JUL</span>
-                <small>2026</small>
-            </div>
-
-
-            <div class="contenido-movimiento">
-
-                <div class="encabezado-movimiento">
-                    <div>
-                        <h2>Taladro Bosch GSB 13 RE</h2>
-                        <span class="identificador-herramienta">🔧 HT-001</span>
-                    </div>
-
-                    <span class="etiqueta-movimiento">Traslado</span>
-
-                </div>
-
-
-                <div class="recorrido-movimiento">
-
-                    <div class="ubicacion-movimiento">
-                        <span class="punto-ubicacion punto-origen"></span>
-
-                        <div>
-                            <small>ORIGEN</small>
-                            <strong>Depósito Central</strong>
-                        </div>
-
-                    </div>
-
-
-                    <span class="flecha-movimiento">→</span>
-
-
-                    <div class="ubicacion-movimiento">
-
-                        <span class="punto-ubicacion punto-destino"></span>
-
-                        <div>
-                            <small>DESTINO</small>
-                            <strong>Obra Norte</strong>
-                        </div>
-
-                    </div>
-
-                </div>
-
-
-                <div class="detalles-movimiento">
-
-                    <span>👤 Juan Pérez</span>
-                    <span>🕒 14:35 hs</span>
-                    <span>📦 Traslado a obra</span>
-
-                </div>
-
-                <p class="comentario-movimiento">Herramienta enviada para comenzar trabajos de instalación.</p>
-
-            </div>
-
-        </article>
-
+    <div id="lista-movimientos" class="lista-movimientos">
     </div>
 
-
-    <!-- PANEL LATERAL -->
-
-    <aside class="resumen-movimientos">
-
-        <div class="encabezado-resumen">
-            <h2>Resumen</h2>
-            <span>Este mes</span>
-        </div>
-
-
-        <div class="dato-resumen">
-            <span>Movimientos realizados</span>
-            <strong>48</strong>
-        </div>
-
-
-        <div class="dato-resumen">
-            <span>Herramientas trasladadas</span>
-            <strong>36</strong>
-        </div>
-
-
-        <div class="dato-resumen">
-            <span>En mantenimiento</span>
-            <strong class="valor-amarillo">8</strong>
-        </div>
-
-        <div class="dato-resumen">
-            <span>Obras involucradas</span>
-            <strong>12</strong>
-        </div>
-
-        <div class="separador-resumen"></div>
-        <a href="#" class="boton-ver-historial">Ver historial completo</a>
-
+    <aside id = "resumen-movimientos" class="resumen-movimientos">
     </aside>
 
 </section>
 
 
+{% endblock %}
+
+{% block scripts %}
+    <script type="module" src="{{url_for('static', filename='js/vistas/movimientos/movimientos.js')}}"></script>
 {% endblock %}

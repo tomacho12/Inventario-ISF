@@ -279,13 +279,19 @@
 
 }
 
+#lista-movimientos {
+    max-height: 550px;
+    overflow-y: auto;
+}
+
+
 
 /* ========================================
    TARJETA DE MOVIMIENTO
 ======================================== */
 
 .tarjeta-movimiento {
-
+    flex-shrink: 0;
     display: flex;
 
     overflow: hidden;
