@@ -30,3 +30,5 @@ export const TARJETAS = {
         config: "icono-tarjeta icono-rojo"
     },
 };
+
+export const MESES = ["ENE", "FEB", "MAR", "ABR", "MAY", "JUN", "JUL", "AGO", "SEP", "OCT", "NOV", "DIC"];
