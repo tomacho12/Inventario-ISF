@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Iniciar sesión - Inventario ISFriano</title>
+
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/login.css') }}">
+</head>
+
+<body>
+
+    <main class="contenedor-login">
+
+        <section class="tarjeta-login">
+
+            <div class="encabezado-login">
+                <img src="{{ url_for('static', filename='images/LogoISF.png') }}" alt="Logo ISF" class="logo-login">
+                <h1>Inventario ISFriano</h1>
+                <p>Iniciá sesión para continuar</p>
+            </div>
+
+
+            <form id="formulario-login" method="post">
+
+                <div class="campo-formulario">
+                    <label for="usuario">Correo electronico</label>
+                    <input type="text" id="usuario" name="email" placeholder="Ingresá tu usuario" autocomplete="username" required>
+                </div>
+
+
+                <div class="campo-formulario">
+                    <label for="contrasenia">Contraseña</label>
+                    <input type="password" id="contrasenia" name="password" placeholder="Ingresá tu contraseña" autocomplete="current-password" required>
+                </div>
+
+                <p id="mensaje-error" class="mensaje-error"></p>
+
+                <button type="submit" id="boton-iniciar-sesion" class="boton-iniciar-sesion">
+                    Iniciar sesión
+                </button>
+
+            </form>
+
+
+            <a href="#" class="enlace-recuperar">
+                ¿Olvidaste tu contraseña?
+            </a>
+
+        </section>
+
+    </main>
+    <script type="module" src="{{url_for('static', filename='js/vistas/login/login.js')}}"></script>
+</body>
+
+
+
+</html>
