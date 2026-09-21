@@ -103,6 +103,7 @@ CREATE TABLE movimientos (
     ubicacion_origen INT,
     ubicacion_destino INT,
     colaborador INT,
+    nodo_id INT,
     motivo VARCHAR(100),
     comentario TEXT,
 
@@ -116,7 +117,10 @@ CREATE TABLE movimientos (
         REFERENCES obras(id),
 
     FOREIGN KEY (colaborador)
-        REFERENCES usuarios(id)
+        REFERENCES usuarios(id),
+
+    FOREIGN KEY (nodo_id)
+        REFERENCES nodos(id)
 );
 
 CREATE TABLE tipos_consumibles (
