@@ -2,15 +2,21 @@ import { URL_API } from "../configuracion.js";
 
 // Obtiene todos los movimientos 
 export async function obtener_movimientos(){
-    const respuesta = await fetch(`${URL_API}/movimientos/operaciones`);
+    const respuesta = await fetch(`${URL_API}/movimientos/operaciones`, {credentials:"include"});
     const movimientos =  await respuesta.json();
-    console.log(movimientos)
     return movimientos;
 };
 
 export async function obtener_resumen_movimientos(){
-    const respuesta = await fetch(`${URL_API}/movimientos/operaciones/resumen`);
+    const respuesta = await fetch(`${URL_API}/movimientos/operaciones/resumen`,{credentials:"include"});
     const movimientos =  await respuesta.json();
-    console.log(movimientos)
     return movimientos;
 };
+
+export async function obtener_herramientas_de_operaciones(id) {
+    const respuesta = await fetch(`${URL_API}/movimientos/operaciones/${id}`, {credentials:"include"});
+    const herramientas_en_la_operacion = await respuesta.json();
+    console.log(herramientas_en_la_operacion)
+    return herramientas_en_la_operacion
+}
+
