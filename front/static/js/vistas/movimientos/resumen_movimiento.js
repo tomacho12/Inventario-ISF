@@ -34,7 +34,15 @@ function crear_enlace_historial() {
 
 export async function crear_resumen(datos_resumen) {
 
+    const div_total_mov = document.getElementById("informacion-movimientos");
+    div_total_mov.innerText = ""
+    const strong = document.createElement("strong")
+    strong.innerText = `Mostrando ${datos_resumen["total_mes"]} movimientos`
+
+    div_total_mov.append(strong)
+
     const aside = document.getElementById("resumen-movimientos");
+    aside.innerText=""
 
     // Encabezado
     const encabezado = document.createElement("div");

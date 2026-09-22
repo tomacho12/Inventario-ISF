@@ -1,6 +1,6 @@
 
 
-def obtener(cursor):
+def obtener(cursor:object)->list:
     """
     Obtiene todos los datos de la tabala estados
     """

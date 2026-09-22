@@ -2,13 +2,18 @@ import { limpiar_filtros } from "../utilidades.js";
 
 /**
  * Configura el botón que limpia los filtros de una vista.
- * No hace nada si el botón no existe en el DOM (vistas que no lo usan).
  *
  * @param {string} idBoton - id del botón en el DOM.
  * @param {Object} filtros - objeto de filtros a limpiar.
- * @param {Function} onLimpiar - callback a ejecutar tras limpiar (ej. recargar tabla).
+ * @param {Array} clavesFiltros - claves del objeto filtros que deben eliminarse.
+ * @param {Function} onLimpiar - callback a ejecutar tras limpiar.
  */
-export function configurar_boton_limpiar_filtros(idBoton, filtros, onLimpiar) {
+export function configurar_boton_limpiar_filtros(
+    idBoton,
+    filtros,
+    clavesFiltros,
+    onLimpiar
+) {
     const boton = document.getElementById(idBoton);
 
     if (!boton) {
@@ -16,6 +21,10 @@ export function configurar_boton_limpiar_filtros(idBoton, filtros, onLimpiar) {
     }
 
     boton.addEventListener("click", function () {
-        limpiar_filtros(filtros, onLimpiar);
+        limpiar_filtros(
+            filtros,
+            clavesFiltros,
+            onLimpiar
+        );
     });
 }

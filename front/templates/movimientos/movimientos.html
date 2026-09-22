@@ -9,8 +9,6 @@
 {% block content %}
 
 
-<!-- ENCABEZADO -->
-
 <div class="encabezado-movimientos">
 
     <div>
@@ -27,147 +25,53 @@
 </div>
 
 
-<!-- FILTROS -->
-
 <section class="contenedor-filtros-movimientos">
 
-
-    <!-- BÚSQUEDA -->
-
     <div class="campo-busqueda-movimientos">
-
-        <span class="icono-busqueda">
-            🔍
-        </span>
-
-
-        <input
-            type="text"
-            id="busqueda-movimientos"
-            name="busqueda"
-            placeholder="Buscar herramienta o empleado..."
-        >
-
+        <input type="text" id="busqueda-movimientos" name="busqueda"  placeholder="Operacion #50012" >
     </div>
 
-
-    <!-- FILTRO HERRAMIENTA -->
-
     <div class="campo-filtro-movimientos">
-
-        <label for="filtro-herramienta">
-            Herramienta
-        </label>
-
-
-        <select
-            id="filtro-herramienta"
-            name="herramienta"
-        >
+        <label for="filtro-usuario">Usuario</label>
+        <select id="filtro-usuario" name="usuario">
 
             <option value="">
-                Todas las herramientas
-            </option>
-
-            <option value="1">
-                Taladro Bosch
-            </option>
-
-            <option value="2">
-                Amoladora Makita
+                Todas los usuarios
             </option>
 
         </select>
-
     </div>
 
-
-    <!-- FILTRO ORIGEN -->
-
     <div class="campo-filtro-movimientos">
+        <label for="filtro-origen">Origen</label>
 
-        <label for="filtro-origen">
-            Origen
-        </label>
-
-
-        <select
-            id="filtro-origen"
-            name="origen"
-        >
+        <select id="filtro-origen" name="origen">
 
             <option value="">
                 Todos los orígenes
             </option>
 
-            <option value="deposito">
-                Depósito
-            </option>
-
-            <option value="obra-norte">
-                Obra Norte
-            </option>
-
-            <option value="obra-centro">
-                Obra Centro
-            </option>
-
         </select>
-
     </div>
 
-
-    <!-- FILTRO DESTINO -->
 
     <div class="campo-filtro-movimientos">
 
-        <label for="filtro-destino">
-            Destino
-        </label>
+        <label for="filtro-destino">Destino</label>
 
-
-        <select
-            id="filtro-destino"
-            name="destino"
-        >
-
+        <select id="filtro-destino" name="destino">
             <option value="">
                 Todos los destinos
             </option>
-
-            <option value="deposito">
-                Depósito
-            </option>
-
-            <option value="obra-norte">
-                Obra Norte
-            </option>
-
-            <option value="obra-centro">
-                Obra Centro
-            </option>
-
         </select>
 
     </div>
 
-
-    <button
-        type="button"
-        class="boton-limpiar-movimientos"
-    >
-
-        Limpiar filtros
-
-    </button>
-
-
+    <button type="button" id="boton-limpiar-movimientos" class="boton-limpiar-movimientos"> Limpiar filtros </button>
 </section>
 
-<div class="informacion-movimientos">
-    <span>
-        Mostrando <strong>24</strong> movimientos
-    </span>
+
+<div id="informacion-movimientos" class="informacion-movimientos">
 </div>
 
 <section class="contenedor-movimientos">

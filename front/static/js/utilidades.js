@@ -48,7 +48,7 @@ export async function agregar_datos(tabla, datos,claves) {
             const span = document.createElement("span");
             span.textContent = dato[clave];
             span.classList.add(`estado-${dato[clave].toLowerCase().replace(" ", "-")}`);
-            span.classList.add(`etiqueta`)
+            span.classList.add(`etiqueta`);
             td.appendChild(span);
         }
         else {
@@ -102,38 +102,18 @@ Pre-condcion:
 Pos-condicion: 
     Limpia los filtros de los usuarios y vuelve a la instancia predefinida de la vista.
 */
-export function limpiar_filtros(filtros, actualizar_tabla){
+export function limpiar_filtros(
+    filtros,
+    clavesFiltros,
+    onLimpiar
+) {
     filtros.pagina = 1;
-    delete filtros.obra;
-    delete filtros.estado;
-    delete filtros.tipoherramienta;
-    delete filtros.serie;
-    delete filtros.fechacompra;
-    actualizar_tabla();
-    setear_checkbox_vherramientas();
 
-}
+    clavesFiltros.forEach(clave => {
+        delete filtros[clave];
+    });
 
-/* 
-Esta funcion se utiliza en conjunto con limpiar_filtros. Tomas los entrys y checkboxs y 
-los setea en default.
-
-Pre-condicion: Tiene que ser llamada desde otra funcion
-
-Pos-condicion: Limpia los restos de los filtros
-*/
-function setear_checkbox_vherramientas(){
-
-    const filtro_tipo = document.getElementById("filtro-tipo");
-    const filtro_estado = document.getElementById("filtro-estado");
-    const filtro_obra = document.getElementById("filtro-obra");
-    const busqueda_herramientas = document.getElementById("busqueda-herramientas");
-
-    filtro_tipo.value = "";
-    filtro_estado.value = "";
-    filtro_obra.value = "";
-    busqueda_herramientas.value = "";
-
+    onLimpiar();
 }
 
 export function abrir_ventana(boton, popup){

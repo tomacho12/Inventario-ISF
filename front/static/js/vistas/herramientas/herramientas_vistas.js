@@ -5,13 +5,20 @@ import { configurar_boton_limpiar_filtros } from "../../componentes/boton_limpia
 
 const FILTROS = { pagina: 1 };
 
+const CLAVES_FILTROS = [
+    "obra",
+    "estado",
+    "tipoherramienta",
+    "serie"
+];
+
 function recargar_tabla() {
     cargar_tabla_herramientas(FILTROS);
 }
 
 function main() {
     document.addEventListener("DOMContentLoaded", function () {
-        configurar_boton_limpiar_filtros("boton-limpiar-filtros", FILTROS, recargar_tabla);
+        configurar_boton_limpiar_filtros("boton-limpiar-filtros", FILTROS,CLAVES_FILTROS, recargar_tabla);
     });
 
     configurar_filtros_herramientas(FILTROS, recargar_tabla);
