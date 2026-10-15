@@ -3,6 +3,7 @@
 
 {% block stylesheet %}
 <link rel="stylesheet" href="{{ url_for('static', filename='css/movimientos/movimientos.css') }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/movimientos/popup_movimiento.css') }}">
 {% endblock %}
 
 
@@ -17,7 +18,7 @@
     </div>
 
 
-    <a href="#" class="boton-nuevo-movimiento">
+    <a href="#" id="boton-nuevo-movimiento" class="boton-nuevo-movimiento">
         <span>+</span>
         Nuevo movimiento
     </a>
@@ -28,7 +29,7 @@
 <section class="contenedor-filtros-movimientos">
 
     <div class="campo-busqueda-movimientos">
-        <input type="text" id="busqueda-movimientos" name="busqueda"  placeholder="Operacion #50012" >
+        <input type="text" id="busqueda-movimientos" name="Operacion"  placeholder="Operacion #50012" >
     </div>
 
     <div class="campo-filtro-movimientos">
@@ -45,7 +46,7 @@
     <div class="campo-filtro-movimientos">
         <label for="filtro-origen">Origen</label>
 
-        <select id="filtro-origen" name="origen">
+        <select id="filtro-origen" name="ubicacion_origen">
 
             <option value="">
                 Todos los orígenes
@@ -84,6 +85,7 @@
 
 </section>
 
+    {% include "movimientos/popup_movimiento.html" %}
 
 {% endblock %}
 
