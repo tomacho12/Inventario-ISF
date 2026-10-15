@@ -1,0 +1,188 @@
+
+<dialog id="popup-crear-movimiento" class="popup-movimiento">
+
+    <form id="formulario-movimiento" class="formulario-movimiento">
+
+        <div class="encabezado-popup">
+            <div>
+                <h2>Nuevo movimiento</h2>
+                <p>Registrá el traslado de herramientas, consumibles o botas.</p>
+            </div>
+
+            <button type="button" id="boton-cerrar-popup-movimiento" class="boton-cerrar-popup">
+                &times;
+            </button>
+        </div>
+
+
+        <!-- INFORMACIÓN DEL MOVIMIENTO -->
+        <section class="seccion-movimiento">
+
+            <div class="titulo-seccion">
+                <h3>Información del movimiento</h3>
+            </div>
+
+            <div class="contenedor-campos">
+
+                <div class="campo-formulario">
+                    <label for="campo-origen">Origen</label>
+
+                    <select id="campo-origen" name="ubicacion_origen" required>
+                        <option value="">Seleccionar origen</option>
+                    </select>
+                </div>
+
+
+                <div class="campo-formulario">
+                    <label for="campo-destino">Destino</label>
+
+                    <select id="campo-destino" name="ubicacion_destino" required>
+                        <option value="">Seleccionar destino</option>
+                    </select>
+                </div>
+
+
+                <div class="campo-formulario">
+                    <label for="campo-colaborador">Colaborador</label>
+                    <input type="text" id="campo-colaborador" name="colaborador" placeholder="Nombre del colaborador" readonly>
+                </div>
+
+
+                <div class="campo-formulario">
+                    <label for="campo-motivo">Motivo</label>
+
+                    <select id="campo-motivo" name="motivo" required>
+                        <option value="">Seleccionar motivo</option>
+                        <option value="Traslado">Traslado</option>
+                        <option value="Entrega">Entrega</option>
+                        <option value="Devolución">Devolución</option>
+                        <option value="Reparación">Reparación</option>
+                    </select>
+                </div>
+
+            </div>
+
+        </section>
+
+
+        <!-- ELEMENTOS -->
+        <section class="seccion-movimiento">
+
+            <div class="titulo-seccion">
+                <h3>Elementos del movimiento</h3>
+                <span>Agregá los elementos que forman parte de la operación.</span>
+            </div>
+
+            <!-- PESTAÑAS -->
+            <div class="pestanas-elementos">
+                <button type="button" class="pestana-elemento activa" data-tipo="herramientas" id="pestana-herramientas">🔧 Herramientas</button>
+                <button type="button" class="pestana-elemento" data-tipo="consumibles" id="pestana-consumibles">📦 Consumibles</button>
+                <button type="button" class="pestana-elemento" data-tipo="botas" id="pestana-botas"> 👢 Botas</button>
+            </div>
+
+
+            <!-- BUSCADOR -->
+            <div class="contenedor-buscador-elementos">
+                <div class="campo-formulario">
+                    <label for="buscador-elementos">Buscar elemento</label>
+                    <input type="text" id="buscador-elementos" placeholder="Buscar por nombre, serie..." autocomplete="off">
+                </div>
+            </div>
+
+
+            <!-- ELEMENTOS DISPONIBLES -->
+            <div class="contenedor-elementos-disponibles">
+
+                <div class="encabezado-lista">
+                    <span>Elementos disponibles</span>
+                </div>
+
+                <div id="lista-elementos-disponibles" class="lista-elementos">
+
+                    <!--
+                    Los elementos disponibles serán cargados
+                    dinámicamente mediante JavaScript.
+                    -->
+
+                    <div class="mensaje-sin-elementos">
+                        Seleccioná un elemento para agregarlo al movimiento.
+                    </div>
+
+                </div>
+
+            </div>
+
+        </section>
+
+
+        <!-- ELEMENTOS AGREGADOS -->
+        <section class="seccion-movimiento">
+
+            <div class="titulo-seccion">
+                <h3>Elementos agregados</h3>
+
+                <span id="cantidad-elementos-agregados">
+                    0 elementos
+                </span>
+            </div>
+
+
+            <div
+                id="elementos-agregados"
+                class="lista-elementos-agregados"
+            >
+
+                <div class="mensaje-sin-elementos">
+                    Todavía no agregaste ningún elemento.
+                </div>
+
+            </div>
+
+        </section>
+
+
+        <!-- COMENTARIO -->
+        <section class="seccion-movimiento">
+
+            <div class="campo-formulario">
+
+                <label for="campo-comentario">
+                    Comentario
+                </label>
+
+                <textarea
+                    id="campo-comentario"
+                    name="comentario"
+                    rows="3"
+                    placeholder="Agregá información adicional sobre el movimiento..."
+                ></textarea>
+
+            </div>
+
+        </section>
+
+
+        <!-- BOTONES -->
+        <div class="contenedor-botones-popup">
+
+            <button
+                type="button"
+                id="boton-cancelar-movimiento"
+                class="boton-cancelar"
+            >
+                Cancelar
+            </button>
+
+            <button
+                type="submit"
+                id="boton-registrar-movimiento"
+                class="boton-registrar"
+            >
+                Registrar movimiento
+            </button>
+
+        </div>
+
+    </form>
+
+</dialog>
