@@ -1,11 +1,27 @@
+
 import { URL_API } from "../configuracion.js";
 
-export async function obtener_herramientas(filtros){
+/**
+ * Obtiene las herramientas aplicando los filtros indicados.
+ *
+ * @param {Object} filtros - Parámetros de búsqueda.
+ * @returns {Promise<Object|Array>} Resultado de la consulta.
+ */
+export async function obtener_herramientas(filtros = {}) {
     const parametros = new URLSearchParams(filtros);
-    const respuesta = await fetch(`${URL_API}/herramientas/?${parametros.toString()}`,{credentials:"include"});
-    const herramientas = await respuesta.json();
-    console.log(herramientas)
-    return herramientas;
+
+    const respuesta = await fetch(
+        `${URL_API}/herramientas/?${parametros.toString()}`,
+        { credentials: "include" }
+    );
+
+    if (!respuesta.ok) {
+        throw new Error(
+            `Error al obtener herramientas: HTTP ${respuesta.status}`
+        );
+    }
+
+    return await respuesta.json();
 }
 
 /** 
