@@ -27,3 +27,23 @@ def obtener_usuarios(datos_token):
     finally:
         cerrar_conexion(conexion, cursor)
 
+@usuarios_db.route("/logueado", methods=["GET"])
+@verificar_token
+def obtener_datos_usuario_logeado(datos_token):
+    conexion = None
+    cursor = None
+
+    try:
+        conexion, cursor = abrir_conexion()
+
+        datos = usuarios_servicios.obtener_por_id_loguado(cursor, datos_token["usuario"]["id"])
+
+        return jsonify(datos), 200
+
+    except mysql.connector.Error as error:
+        print(error)
+        return jsonify({'Error': 'Server error'}), 500
+    
+    finally:
+        cerrar_conexion(conexion, cursor)
+
