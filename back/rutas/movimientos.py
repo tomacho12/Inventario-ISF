@@ -138,7 +138,9 @@ def obtener_operaciones(datos_token):
 
     try:
         conexion, cursor = abrir_conexion()
-        datos = movimientos_service.obtener_opreaciones(cursor, datos_token["usuario"]["nodo_id"])
+        filtros = request.args
+        print(filtros)
+        datos = movimientos_service.obtener_operaciones(cursor, filtros, datos_token["usuario"]["nodo_id"])
 
         return jsonify(datos), 200
 

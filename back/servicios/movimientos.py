@@ -1,3 +1,4 @@
+REGISTRO_POR_PAGINA = 3
 def obtener_datos(cursor, filtros):
     """
     Obtiene todos los movimientos registrados junto con la
@@ -89,30 +90,59 @@ def obtener_datos_por_id(cursor, id):
 
     return datos
 
-def obtener_opreaciones(cursor:object, nodo_id:int)->list:
+def obtener_operaciones(cursor: object, filtros: dict, nodo_id: int) -> list:
     """
-    Obtiene todas las operaciones realizadas
+    Obtiene las operaciones realizadas correspondientes al nodo,
+    aplicando los filtros y la paginación recibida.
 
     Pre-condicion:
-        - Es necesario que se envie el cursor previamente creado
+        - Es necesario que se envie el cursor previamente creado.
+        - Es necesario que se envie el nodo_id.
+
     Pos-condicion:
-        - Devuelve todas las operaciones
+        - Devuelve las operaciones correspondientes al nodo,
+          filtros y página solicitados.
     """
+
     query = """
     SELECT
         m.operacion,
         m.fecha,
-        o.nombre as ubicacion_origen,
-        ob.nombre as ubicacion_destino,
+        o.nombre AS ubicacion_origen,
+        ob.nombre AS ubicacion_destino,
         u.nombre,
         m.motivo,
         m.comentario,
         COUNT(*) AS cantidad_herramientas
     FROM movimientos m
     INNER JOIN usuarios u ON m.colaborador = u.id
-    LEFT JOIN obras o ON m.ubicacion_origen = o.id 
+    LEFT JOIN obras o ON m.ubicacion_origen = o.id
     LEFT JOIN obras ob ON m.ubicacion_destino = ob.id
     WHERE m.nodo_id = %s
+    """
+    print( filtros.get("ubicacion_destino"))
+    parametros = [nodo_id]
+
+    if filtros.get("colaborador"):
+        query += " AND m.colaborador = %s"
+        parametros.append(filtros["colaborador"])
+
+    if filtros.get("ubicacion_origen"):
+        query += " AND m.ubicacion_origen = %s"
+        parametros.append(filtros["ubicacion_origen"])
+
+    if filtros.get("ubicacion_destino"):
+        query += " AND m.ubicacion_destino = %s"
+        parametros.append(filtros["ubicacion_destino"])
+
+    if filtros.get("operacion"):
+        query += " AND m.operacion LIKE %s"
+        parametros.append(f"%{filtros['operacion']}%")
+
+    pagina = int(filtros.get("pagina", 1))
+    offset = (pagina - 1) * REGISTRO_POR_PAGINA
+
+    query += """
     GROUP BY
         m.operacion,
         m.fecha,
@@ -121,10 +151,15 @@ def obtener_opreaciones(cursor:object, nodo_id:int)->list:
         u.nombre,
         m.motivo,
         m.comentario
-    ORDER BY fecha DESC ;
+    ORDER BY m.fecha DESC
+    LIMIT %s OFFSET %s;
     """
-    cursor.execute(query, (nodo_id,))
+
+    parametros.extend([REGISTRO_POR_PAGINA, offset])
+
+    cursor.execute(query, parametros)
     datos = cursor.fetchall()
+
     return datos
 
 def obtener_operaciones_por_id(cursor:object, id:int)->list:
