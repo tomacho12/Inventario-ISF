@@ -13,7 +13,7 @@ export function configurar_filtros_movimientos(filtros, onCambio) {
     configurar_filtro_select({
         idSelect: "filtro-origen",
         obtenerOpciones: obtener_obras,
-        claveFiltro: "obra",
+        claveFiltro: "ubicacion_origen",
         campoTexto: "nombre",
         filtros,
         onCambio,
@@ -22,7 +22,7 @@ export function configurar_filtros_movimientos(filtros, onCambio) {
     configurar_filtro_select({
         idSelect: "filtro-destino",
         obtenerOpciones: obtener_obras,
-        claveFiltro: "obra",
+        claveFiltro: "ubicacion_destino",
         campoTexto: "nombre",
         filtros,
         onCambio,
@@ -31,7 +31,7 @@ export function configurar_filtros_movimientos(filtros, onCambio) {
     configurar_filtro_select({
         idSelect: "filtro-usuario",
         obtenerOpciones: obtener_usuarios,
-        claveFiltro: "estado",
+        claveFiltro: "colaborador",
         campoTexto: "nombre",
         filtros,
         onCambio,
