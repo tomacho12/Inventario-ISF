@@ -14,7 +14,7 @@ def obtener(cursor:object)->list:
     datos = cursor.fetchall()
     return datos
 
-def obtener_por_id(cursor, id):
+def obtener_por_id_loguado(cursor, id):
     """
     Obtiene todos los datos de la tabala estados del id especificado 
     """
