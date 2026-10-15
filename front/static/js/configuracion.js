@@ -32,3 +32,5 @@ export const TARJETAS = {
 };
 
 export const MESES = ["ENE", "FEB", "MAR", "ABR", "MAY", "JUN", "JUL", "AGO", "SEP", "OCT", "NOV", "DIC"];
+
+export const CLAVES_HERRAMIENTAS_MOVIMIENTOS = ["id","tipos", "serie", "comentarios"]
