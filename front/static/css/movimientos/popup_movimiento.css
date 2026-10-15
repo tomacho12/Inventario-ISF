@@ -1,0 +1,705 @@
+/* =========================================================
+   POPUP MOVIMIENTO
+   ========================================================= */
+
+.popup-movimiento {
+    position: fixed;
+
+    inset: 0;
+
+    width: 850px;
+    max-width: 92vw;
+    max-height: 90vh;
+
+    margin: auto;
+    padding: 0;
+
+    border: 1px solid var(--color-borde);
+    border-radius: 14px;
+
+    background-color: var(--color-panel);
+    color: var(--color-texto-principal);
+
+    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.55);
+
+    overflow: hidden;
+}
+
+/* Fondo detrás del popup */
+
+.popup-movimiento::backdrop {
+    background-color: rgba(0, 0, 0, 0.7);
+    backdrop-filter: blur(4px);
+}
+
+
+/* =========================================================
+   FORMULARIO
+   ========================================================= */
+
+.formulario-movimiento {
+    display: flex;
+    flex-direction: column;
+
+    max-height: 90vh;
+
+    overflow-y: auto;
+}
+
+
+/* =========================================================
+   ENCABEZADO
+   ========================================================= */
+
+.encabezado-popup {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+
+    padding: 24px 28px;
+
+    border-bottom: 1px solid var(--color-borde);
+
+    background-color: var(--color-panel);
+}
+
+
+.encabezado-popup h2 {
+    margin: 0 0 5px;
+
+    font-size: 22px;
+    font-weight: 600;
+
+    color: var(--color-texto-principal);
+}
+
+
+.encabezado-popup p {
+    margin: 0;
+
+    font-size: 13px;
+
+    color: var(--color-texto-secundario);
+}
+
+
+/* Botón X */
+
+.boton-cerrar-popup {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    width: 34px;
+    height: 34px;
+
+    border: none;
+    border-radius: 7px;
+
+    background-color: transparent;
+
+    color: var(--color-texto-secundario);
+
+    font-size: 25px;
+    line-height: 1;
+
+    cursor: pointer;
+
+    transition:
+        background-color 0.2s ease,
+        color 0.2s ease;
+}
+
+
+.boton-cerrar-popup:hover {
+    background-color: var(--color-panel-hover);
+    color: var(--color-texto-principal);
+}
+
+
+/* =========================================================
+   SECCIONES
+   ========================================================= */
+
+.seccion-movimiento {
+    padding: 22px 28px;
+
+    border-bottom: 1px solid var(--color-borde);
+}
+
+
+.titulo-seccion {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+
+    margin-bottom: 16px;
+}
+
+
+.titulo-seccion h3 {
+    margin: 0;
+
+    font-size: 15px;
+    font-weight: 600;
+
+    color: var(--color-texto-principal);
+}
+
+
+.titulo-seccion span {
+    font-size: 12px;
+
+    color: var(--color-texto-secundario);
+}
+
+
+/* =========================================================
+   CAMPOS
+   ========================================================= */
+
+.contenedor-campos {
+    display: grid;
+
+    grid-template-columns: repeat(2, 1fr);
+
+    gap: 16px;
+}
+
+
+.campo-formulario {
+    display: flex;
+    flex-direction: column;
+
+    gap: 7px;
+}
+
+
+.campo-formulario label {
+    font-size: 13px;
+    font-weight: 500;
+
+    color: var(--color-texto-secundario);
+}
+
+
+.campo-formulario input,
+.campo-formulario select,
+.campo-formulario textarea {
+    width: 100%;
+    box-sizing: border-box;
+
+    border: 1px solid var(--color-borde);
+    border-radius: 7px;
+
+    background-color: var(--color-fondo);
+
+    color: var(--color-texto-principal);
+
+    font-family: inherit;
+    font-size: 13px;
+
+    outline: none;
+
+    transition:
+        border-color 0.2s ease,
+        box-shadow 0.2s ease;
+}
+
+
+.campo-formulario input,
+.campo-formulario select {
+    height: 42px;
+
+    padding: 0 12px;
+}
+
+
+.campo-formulario textarea {
+    min-height: 80px;
+
+    padding: 11px 12px;
+
+    resize: vertical;
+}
+
+
+.campo-formulario input::placeholder,
+.campo-formulario textarea::placeholder {
+    color: #687482;
+}
+
+
+.campo-formulario input:focus,
+.campo-formulario select:focus,
+.campo-formulario textarea:focus {
+    border-color: var(--color-azul-principal);
+
+    box-shadow: 0 0 0 2px rgba(0, 174, 239, 0.12);
+}
+
+
+/* =========================================================
+   PESTAÑAS DE ELEMENTOS
+   ========================================================= */
+
+.pestanas-elementos {
+    display: flex;
+
+    gap: 8px;
+
+    margin-bottom: 16px;
+
+    padding-bottom: 1px;
+
+    border-bottom: 1px solid var(--color-borde);
+}
+
+
+.pestana-elemento {
+    padding: 10px 16px;
+
+    border: none;
+    border-bottom: 2px solid transparent;
+
+    background-color: transparent;
+
+    color: var(--color-texto-secundario);
+
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 500;
+
+    cursor: pointer;
+
+    transition:
+        color 0.2s ease,
+        background-color 0.2s ease,
+        border-color 0.2s ease;
+}
+
+
+.pestana-elemento:hover {
+    background-color: var(--color-panel-hover);
+
+    color: var(--color-texto-principal);
+}
+
+
+.pestana-elemento.activa {
+    border-bottom-color: var(--color-azul-principal);
+
+    color: var(--color-azul-principal);
+}
+
+
+/* =========================================================
+   BUSCADOR
+   ========================================================= */
+
+.contenedor-buscador-elementos {
+    margin-bottom: 14px;
+}
+
+
+/* =========================================================
+   LISTA DE ELEMENTOS DISPONIBLES
+   ========================================================= */
+
+.contenedor-elementos-disponibles {
+    border: 1px solid var(--color-borde);
+    border-radius: 8px;
+
+    background-color: var(--color-fondo);
+
+    overflow: hidden;
+}
+
+
+.encabezado-lista {
+    padding: 10px 14px;
+
+    border-bottom: 1px solid var(--color-borde);
+
+    background-color: var(--color-panel-hover);
+
+    font-size: 12px;
+    font-weight: 600;
+
+    color: var(--color-texto-secundario);
+
+    text-transform: uppercase;
+}
+
+
+.lista-elementos {
+    display: flex;
+    flex-direction: column;
+
+    max-height: 190px;
+
+    overflow-y: auto;
+}
+
+
+/* Elemento disponible */
+
+.elemento-disponible {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+
+    gap: 15px;
+
+    padding: 12px 14px;
+
+    border-bottom: 1px solid var(--color-borde);
+}
+
+
+.elemento-disponible:last-child {
+    border-bottom: none;
+}
+
+
+.informacion-elemento {
+    display: flex;
+    flex-direction: column;
+
+    gap: 4px;
+
+    min-width: 0;
+}
+
+
+.nombre-elemento {
+    font-size: 13px;
+    font-weight: 500;
+
+    color: var(--color-texto-principal);
+}
+
+
+.detalle-elemento {
+    font-size: 11px;
+
+    color: var(--color-texto-secundario);
+}
+
+
+.boton-agregar-elemento {
+    flex-shrink: 0;
+
+    padding: 7px 12px;
+
+    border: 1px solid var(--color-azul-principal);
+    border-radius: 6px;
+
+    background-color: transparent;
+
+    color: var(--color-azul-principal);
+
+    font-family: inherit;
+    font-size: 12px;
+    font-weight: 500;
+
+    cursor: pointer;
+
+    transition:
+        background-color 0.2s ease,
+        color 0.2s ease;
+}
+
+
+.boton-agregar-elemento:hover {
+    background-color: var(--color-azul-principal);
+
+    color: #ffffff;
+}
+
+
+/* =========================================================
+   ELEMENTOS AGREGADOS
+   ========================================================= */
+
+.lista-elementos-agregados {
+    display: flex;
+    flex-direction: column;
+
+    gap: 8px;
+
+    min-height: 55px;
+}
+
+
+/* Elemento agregado */
+
+.elemento-agregado {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+
+    gap: 15px;
+
+    padding: 11px 13px;
+
+    border: 1px solid var(--color-borde);
+    border-radius: 7px;
+
+    background-color: var(--color-fondo);
+}
+
+
+.informacion-elemento-agregado {
+    display: flex;
+    align-items: center;
+
+    gap: 10px;
+
+    min-width: 0;
+}
+
+
+.icono-elemento {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    width: 30px;
+    height: 30px;
+
+    border-radius: 6px;
+
+    background-color: var(--color-panel-hover);
+
+    font-size: 15px;
+}
+
+
+.datos-elemento-agregado {
+    display: flex;
+    flex-direction: column;
+
+    gap: 3px;
+}
+
+
+.datos-elemento-agregado .nombre-elemento {
+    font-size: 13px;
+}
+
+
+.datos-elemento-agregado .detalle-elemento {
+    font-size: 11px;
+}
+
+
+/* Botón eliminar */
+
+.boton-eliminar-elemento {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    width: 28px;
+    height: 28px;
+
+    border: none;
+    border-radius: 6px;
+
+    background-color: transparent;
+
+    color: #d9534f;
+
+    font-size: 17px;
+
+    cursor: pointer;
+
+    transition:
+        background-color 0.2s ease,
+        color 0.2s ease;
+}
+
+
+.boton-eliminar-elemento:hover {
+    background-color: rgba(217, 83, 79, 0.12);
+}
+
+
+/* =========================================================
+   MENSAJE SIN ELEMENTOS
+   ========================================================= */
+
+.mensaje-sin-elementos {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    min-height: 55px;
+
+    padding: 10px;
+
+    color: var(--color-texto-secundario);
+
+    font-size: 12px;
+
+    text-align: center;
+}
+
+
+/* =========================================================
+   BOTONES INFERIORES
+   ========================================================= */
+
+.contenedor-botones-popup {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+
+    gap: 10px;
+
+    padding: 18px 28px;
+
+    background-color: var(--color-panel);
+}
+
+
+/* Botón cancelar */
+
+.boton-cancelar {
+    height: 40px;
+
+    padding: 0 18px;
+
+    border: 1px solid var(--color-borde);
+    border-radius: 7px;
+
+    background-color: transparent;
+
+    color: var(--color-texto-secundario);
+
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 500;
+
+    cursor: pointer;
+
+    transition:
+        background-color 0.2s ease,
+        color 0.2s ease;
+}
+
+
+.boton-cancelar:hover {
+    background-color: var(--color-panel-hover);
+
+    color: var(--color-texto-principal);
+}
+
+
+/* Botón registrar */
+
+.boton-registrar {
+    height: 40px;
+
+    padding: 0 20px;
+
+    border: none;
+    border-radius: 7px;
+
+    background-color: var(--color-azul-principal);
+
+    color: #ffffff;
+
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 600;
+
+    cursor: pointer;
+
+    transition:
+        background-color 0.2s ease,
+        transform 0.1s ease;
+}
+
+
+.boton-registrar:hover {
+    background-color: #0096d1;
+}
+
+
+.boton-registrar:active {
+    transform: scale(0.98);
+}
+
+
+/* =========================================================
+   SCROLLBAR
+   ========================================================= */
+
+.formulario-movimiento::-webkit-scrollbar,
+.lista-elementos::-webkit-scrollbar {
+    width: 6px;
+}
+
+
+.formulario-movimiento::-webkit-scrollbar-track,
+.lista-elementos::-webkit-scrollbar-track {
+    background-color: var(--color-fondo);
+}
+
+
+.formulario-movimiento::-webkit-scrollbar-thumb,
+.lista-elementos::-webkit-scrollbar-thumb {
+    border-radius: 5px;
+
+    background-color: var(--color-borde);
+}
+
+
+/* =========================================================
+   RESPONSIVE
+   ========================================================= */
+
+@media (max-width: 700px) {
+
+    .popup-movimiento {
+        width: 95vw;
+        max-width: 95vw;
+    }
+
+
+    .encabezado-popup,
+    .seccion-movimiento,
+    .contenedor-botones-popup {
+        padding-left: 18px;
+        padding-right: 18px;
+    }
+
+
+    .contenedor-campos {
+        grid-template-columns: 1fr;
+    }
+
+
+    .pestanas-elementos {
+        overflow-x: auto;
+    }
+
+
+    .pestana-elemento {
+        flex-shrink: 0;
+    }
+
+
+    .contenedor-botones-popup {
+        flex-direction: column-reverse;
+    }
+
+
+    .boton-cancelar,
+    .boton-registrar {
+        width: 100%;
+    }
+
+}
