@@ -21,3 +21,32 @@ export async function obtener_herramientas_de_operaciones(id) {
     return herramientas_en_la_operacion
 }
 
+/**
+ * Registra una operación de movimiento.
+ *
+ * @param {Object} datos - Datos generales y elementos de la operación.
+ * @returns {Promise<Object>} Resultado del registro.
+ */
+export async function registrar_movimiento(datos) {
+    const respuesta = await fetch(
+        `${URL_API}/movimientos/operaciones`,
+        {
+            method: "POST",
+            credentials: "include",
+            headers: {
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify(datos)
+        }
+    );
+
+    const resultado = await respuesta.json().catch(() => ({}));
+
+    if (!respuesta.ok) {
+        throw new Error(
+            resultado.error || "No se pudo registrar el movimiento."
+        );
+    }
+
+    return resultado;
+}

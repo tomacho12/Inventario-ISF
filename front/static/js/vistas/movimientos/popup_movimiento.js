@@ -1,61 +1,140 @@
-import { abrir_ventana, agregar_datos, cerra_ventana, crear_cabecera } from "../../utilidades.js"
+import {abrir_ventana,cerra_ventana} from "../../utilidades.js";
 import { configurar_select_simple } from "../../componentes/filtro_select.js";
 import { obtener_obras } from "../../servicios/obras.js";
 import { obtener_usuario_logueado } from "../../servicios/usuario.js";
-import { obtener_herramientas } from "../../servicios/herramientas.js";
-import { COLUMNAS_HERRAMIENTAS, CLAVES_HERRAMIENTAS} from "../../configuracion.js";
-
-const DATOS_OPERACION = {}
-
-export async function filtros() {
-    configurar_select_simple({
+import {cargar_herramientas_obra,configurar_busqueda_herramientas} from "./selector_herramientas_movimiento.js";
+import { registrar_movimiento } from "../../servicios/movimientos.js";
+import {obtener_elementos_seleccionados} from "./selector_herramientas_movimiento.js";
+/**
+ * Configura los selectores de origen y destino.
+ */
+async function configurar_filtros() {
+    await configurar_select_simple({
         idSelect: "campo-origen",
         obtenerOpciones: obtener_obras,
         campoTexto: "nombre"
     });
 
-    configurar_select_simple({
+    await configurar_select_simple({
         idSelect: "campo-destino",
         obtenerOpciones: obtener_obras,
         campoTexto: "nombre"
     });
 }
+
 /**
- * Toma el usuario que se logeó y lo agrega al formulario de movimiento
+ * Completa el campo con el usuario que inició sesión.
  */
-export async function insertar_colaborador() {
-    const input_colaborador = document.getElementById("campo-colaborador")
-    const datos_usuario = await obtener_usuario_logueado()
-    input_colaborador.value = `${datos_usuario["nombre"]} ${datos_usuario["apellido"]}`
+async function insertar_colaborador() {
+    const input = document.getElementById("campo-colaborador");
+    const usuario = await obtener_usuario_logueado();
 
+    input.value = `${usuario.nombre} ${usuario.apellido}`;
 }
 
-export async function solapa_herramientas() {
-    const contenedor_elementos_disponibles = document.getElementById("contenedor-elementos-disponibles");
-    const herramientas = obtener_herramientas()
-}
-
-
+/**
+ * Configura los eventos y la apertura del popup.
+ */
 export async function configurar_popup_movimiento() {
+    const formulario = document.getElementById("formulario-movimiento");
+
+    formulario.addEventListener(
+        "submit",
+        registrar_formulario_movimiento
+    );
     
-    const boton_nuevo_movimiento = document.getElementById("boton-nuevo-movimiento")
-    const boton_cerrar_popup = document.getElementById("boton-cerrar-popup-movimiento")
-    const pop = document.getElementById("popup-crear-movimiento")
-    
-    abrir_ventana(boton_nuevo_movimiento,pop)
-    cerra_ventana(boton_cerrar_popup,pop)
+    const boton_nuevo = document.getElementById(
+        "boton-nuevo-movimiento"
+    );
 
-    await filtros()
-    await insertar_colaborador()
+    const boton_cerrar = document.getElementById(
+        "boton-cerrar-popup-movimiento"
+    );
 
-    const select_obra_origen = document.getElementById("campo-origen")
-    select_obra_origen.addEventListener("change", async function(){
-        DATOS_OPERACION["obra_origen"] = select_obra_origen.value
-    })
+    const boton_cancelar = document.getElementById(
+        "boton-cancelar-movimiento"
+    );
 
-    const select_obra_destino = document.getElementById("campo-destino")
-    select_obra_destino.addEventListener("change", async function () {
-        DATOS_OPERACION["obra_destino"] = select_obra_destino.value
-    })
+    const popup = document.getElementById("popup-crear-movimiento");
+    const select_origen = document.getElementById("campo-origen");
+
+    abrir_ventana(boton_nuevo, popup);
+    cerra_ventana(boton_cerrar, popup);
+    cerra_ventana(boton_cancelar, popup);
+
+    await configurar_filtros();
+    await insertar_colaborador();
+
+    configurar_busqueda_herramientas();
+
+    select_origen.addEventListener("change", async () => {
+        await cargar_herramientas_obra(select_origen.value);
+    });
 }
 
+/**
+ * Valida y registra la operación de movimiento.
+ */
+async function registrar_formulario_movimiento(evento) {
+    evento.preventDefault();
+
+    const formulario = evento.currentTarget;
+    const popup = document.getElementById("popup-crear-movimiento");
+    const boton_registrar = document.getElementById(
+        "boton-registrar-movimiento"
+    );
+
+    const origen = document.getElementById("campo-origen").value;
+    const destino = document.getElementById("campo-destino").value;
+    const motivo = document.getElementById("campo-motivo").value;
+    const comentario = document.getElementById("campo-comentario").value;
+
+    const herramientas = obtener_elementos_seleccionados();
+
+    if (!origen || !destino || !motivo) {
+        alert("Completá el origen, el destino y el motivo.");
+        return;
+    }
+
+    if (origen === destino) {
+        alert("El origen y el destino deben ser diferentes.");
+        return;
+    }
+
+    if (herramientas.length === 0) {
+        alert("Agregá al menos una herramienta al movimiento.");
+        return;
+    }
+
+    const datos = {
+        ubicacion_origen: Number(origen),
+        ubicacion_destino: Number(destino),
+        motivo,
+        comentario: comentario.trim(),
+        elementos: herramientas.map(herramienta => ({
+            tipo: "herramienta",
+            id: herramienta.id
+        }))
+    };
+
+    try {
+        boton_registrar.disabled = true;
+
+        await registrar_movimiento(datos);
+
+        alert("Movimiento registrado correctamente.");
+
+        formulario.reset();
+        popup.close();
+
+        // Avisa a la vista que debe actualizar las operaciones.
+        document.dispatchEvent(
+            new CustomEvent("movimientos:actualizar")
+        );
+    } catch (error) {
+        console.error("Error al registrar el movimiento:", error);
+        alert(error.message || "Ocurrió un error al registrar el movimiento.");
+    } finally {
+        boton_registrar.disabled = false;
+    }
+}

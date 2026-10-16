@@ -240,6 +240,149 @@ def insertar_dato(cursor, datos):
                         )
                     )    
 
+def registrar_operacion(
+    cursor,
+    datos: dict,
+    usuario_id: int,
+    nodo_id: int
+) -> int:
+    """
+    Registra una operación con varias herramientas.
+
+    Todos los movimientos comparten el mismo identificador de operación.
+    La transacción se administra desde la ruta.
+    """
+
+    origen = datos["ubicacion_origen"]
+    destino = datos["ubicacion_destino"]
+    herramientas = datos["elementos"]
+
+    # Verifica que origen y destino pertenezcan al nodo del usuario.
+    consulta_obras = """
+        SELECT id
+        FROM obras
+        WHERE id IN (%s, %s)
+          AND nodo_id = %s
+    """
+    cursor.execute(consulta_obras, (origen, destino, nodo_id))
+    obras_validas = cursor.fetchall()
+
+    if len(obras_validas) != 2:
+        raise ValueError("El origen o el destino no pertenecen a tu nodo.")
+
+    # Verifica que todas las herramientas estén en la obra de origen
+    # y pertenezcan al nodo del usuario.
+    placeholders = ", ".join(["%s"] * len(herramientas))
+
+    consulta_herramientas = f"""
+        SELECT id
+        FROM herramientas
+        WHERE id IN ({placeholders})
+          AND obras_id = %s
+          AND nodo_id = %s
+        FOR UPDATE
+    """
+
+    parametros = [
+        *herramientas,
+        origen,
+        nodo_id
+    ]
+
+    cursor.execute(consulta_herramientas, parametros)
+    herramientas_validas = cursor.fetchall()
+
+    if len(herramientas_validas) != len(herramientas):
+        raise ValueError(
+            "Alguna herramienta no pertenece a la obra de origen "
+            "o no está disponible en tu nodo."
+        )
+
+    # Inserta el primer movimiento para obtener un ID único.
+    consulta_insertar = """
+        INSERT INTO movimientos (
+            operacion,
+            herramientas_id,
+            fecha,
+            ubicacion_origen,
+            ubicacion_destino,
+            colaborador,
+            nodo_id,
+            motivo,
+            comentario
+        )
+        VALUES (%s, %s, CURRENT_DATE(), %s, %s, %s, %s, %s, %s)
+    """
+
+    comentario = datos.get("comentario") or ""
+    motivo = datos["motivo"]
+
+    cursor.execute(
+        consulta_insertar,
+        (
+            0,
+            herramientas[0],
+            origen,
+            destino,
+            usuario_id,
+            nodo_id,
+            motivo,
+            comentario
+        )
+    )
+
+    id_operacion = cursor.lastrowid
+
+    # El ID del primer registro pasa a ser el ID compartido de la operación.
+    cursor.execute(
+        """
+        UPDATE movimientos
+        SET operacion = %s
+        WHERE id = %s
+        """,
+        (id_operacion, id_operacion)
+    )
+
+    # Registra los demás elementos de la misma operación.
+    for id_herramienta in herramientas[1:]:
+        cursor.execute(
+            consulta_insertar,
+            (
+                id_operacion,
+                id_herramienta,
+                origen,
+                destino,
+                usuario_id,
+                nodo_id,
+                motivo,
+                comentario
+            )
+        )
+
+    # Actualiza la ubicación de todas las herramientas.
+    cursor.execute(
+        f"""
+        UPDATE herramientas
+        SET obras_id = %s
+        WHERE id IN ({placeholders})
+          AND obras_id = %s
+          AND nodo_id = %s
+        """,
+        [
+            destino,
+            *herramientas,
+            origen,
+            nodo_id
+        ]
+    )
+
+    if cursor.rowcount != len(herramientas):
+        raise ValueError(
+            "No se pudieron actualizar todas las herramientas."
+        )
+
+    return id_operacion
+
 def actualizar(cursor, datos, id):
     """
     Actualiza los datos insertados por el usuario de la tabla movimientos del id respectivamente indicado

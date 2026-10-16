@@ -68,6 +68,10 @@ export async function main() {
     );
 
     configurar_popup_movimiento();
+
+    document.addEventListener("movimientos:actualizar", async () => {
+    await cargar_movimientos();
+    });
 }
 
 
