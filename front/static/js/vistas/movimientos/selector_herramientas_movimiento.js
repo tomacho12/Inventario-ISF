@@ -123,3 +123,22 @@ export function configurar_busqueda_herramientas() {
         actualizar_vista_disponibles();
     });
 }
+
+/**
+ * Reinicia el selector para una nueva operación.
+ */
+export function reiniciar_selector_herramientas() {
+    herramientas_disponibles = [];
+    herramientas_seleccionadas = [];
+    texto_busqueda = "";
+
+    const buscador = document.getElementById("buscador-elementos");
+    buscador.value = "";
+
+    actualizar_vista_agregados();
+
+    mostrar_mensaje(
+        document.getElementById("lista-elementos-disponibles"),
+        "Seleccioná una obra de origen."
+    );
+}

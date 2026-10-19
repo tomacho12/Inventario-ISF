@@ -4,7 +4,7 @@ import { obtener_obras } from "../../servicios/obras.js";
 import { obtener_usuario_logueado } from "../../servicios/usuario.js";
 import {cargar_herramientas_obra,configurar_busqueda_herramientas} from "./selector_herramientas_movimiento.js";
 import { registrar_movimiento } from "../../servicios/movimientos.js";
-import {obtener_elementos_seleccionados} from "./selector_herramientas_movimiento.js";
+import {obtener_elementos_seleccionados,reiniciar_selector_herramientas} from "./selector_herramientas_movimiento.js";
 /**
  * Configura los selectores de origen y destino.
  */
@@ -70,6 +70,12 @@ export async function configurar_popup_movimiento() {
     select_origen.addEventListener("change", async () => {
         await cargar_herramientas_obra(select_origen.value);
     });
+
+    popup.addEventListener("close", () => {
+    document.getElementById("formulario-movimiento").reset();
+    reiniciar_selector_herramientas();
+    insertar_colaborador();
+    });
 }
 
 /**
@@ -124,7 +130,6 @@ async function registrar_formulario_movimiento(evento) {
 
         alert("Movimiento registrado correctamente.");
 
-        formulario.reset();
         popup.close();
 
         // Avisa a la vista que debe actualizar las operaciones.
