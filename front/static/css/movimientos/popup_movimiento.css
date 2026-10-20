@@ -703,3 +703,64 @@
     }
 
 }
+
+
+/* Paginación de herramientas */
+
+.paginacion-elementos {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+
+    padding: 10px 12px;
+
+    border-top: 1px solid var(--color-borde);
+    background-color: var(--color-panel);
+
+    font-size: 12px;
+    color: var(--color-texto-secundario);
+}
+
+.boton-paginacion {
+    padding: 7px 11px;
+
+    border: 1px solid var(--color-borde);
+    border-radius: 6px;
+
+    background-color: transparent;
+    color: var(--color-texto-principal);
+
+    font-family: inherit;
+    font-size: 12px;
+
+    cursor: pointer;
+}
+
+.boton-paginacion:hover:not(:disabled) {
+    border-color: var(--color-azul-principal);
+    color: var(--color-azul-principal);
+}
+
+.boton-paginacion:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+}
+
+
+/* Información de los elementos seleccionados */
+
+.elemento-agregado .informacion-elemento {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    min-width: 0;
+}
+
+.elemento-agregado .nombre-elemento {
+    margin: 0;
+}
+
+.elemento-agregado .detalle-elemento {
+    margin: 0;
+}

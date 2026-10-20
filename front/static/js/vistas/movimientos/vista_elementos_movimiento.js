@@ -10,8 +10,9 @@ export function mostrar_mensaje(contenedor, mensaje) {
     contenedor.replaceChildren(elemento);
 }
 
+
 /**
- * Renderiza las herramientas disponibles para agregar.
+ * Renderiza las herramientas disponibles para agregar al movimiento.
  */
 export function renderizar_herramientas_disponibles(
     contenedor,
@@ -52,8 +53,10 @@ export function renderizar_herramientas_disponibles(
         tarjeta.className = "elemento-disponible";
 
         const descripcion = document.createElement("div");
+        descripcion.className = "informacion-elemento";
 
         const nombre = document.createElement("p");
+        nombre.className = "nombre-elemento";
         nombre.textContent = [
             herramienta.tipos,
             herramienta.marca,
@@ -61,18 +64,26 @@ export function renderizar_herramientas_disponibles(
         ].filter(Boolean).join(" ");
 
         const serie = document.createElement("p");
+        serie.className = "detalle-elemento";
         serie.textContent = `Serie: ${herramienta.serie ?? "Sin serie"}`;
+
+        const estado = document.createElement("p");
+        estado.className = "detalle-elemento";
+        estado.textContent = `Estado: ${herramienta.estado ?? "Sin estado"}`;
 
         const boton = document.createElement("button");
         boton.type = "button";
+        boton.className = "boton-agregar-elemento";
         boton.textContent = "Agregar";
         boton.addEventListener("click", () => al_agregar(herramienta));
 
-        descripcion.append(nombre, serie);
+        descripcion.append(nombre, serie, estado);
         tarjeta.append(descripcion, boton);
         contenedor.appendChild(tarjeta);
     });
 }
+
+
 
 /**
  * Renderiza los elementos seleccionados para la operación.
@@ -98,16 +109,33 @@ export function renderizar_elementos_agregados(
         const tarjeta = document.createElement("div");
         tarjeta.className = "elemento-agregado";
 
-        const nombre = document.createElement("span");
-        nombre.textContent =
-            `${herramienta.tipos} - ${herramienta.serie ?? "Sin serie"}`;
+        const descripcion = document.createElement("div");
+        descripcion.className = "informacion-elemento";
+
+        const nombre = document.createElement("p");
+        nombre.className = "nombre-elemento";
+        nombre.textContent = [
+            herramienta.tipos,
+            herramienta.marca,
+            herramienta.modelo
+        ].filter(Boolean).join(" ");
+
+        const serie = document.createElement("p");
+        serie.className = "detalle-elemento";
+        serie.textContent = `Serie: ${herramienta.serie ?? "Sin serie"}`;
+
+        const estado = document.createElement("p");
+        estado.className = "detalle-elemento";
+        estado.textContent = `Estado: ${herramienta.estado ?? "Sin estado"}`;
 
         const boton = document.createElement("button");
         boton.type = "button";
+        boton.className = "boton-agregar-elemento";
         boton.textContent = "Quitar";
         boton.addEventListener("click", () => al_quitar(herramienta.id));
 
-        tarjeta.append(nombre, boton);
+        descripcion.append(nombre, serie, estado);
+        tarjeta.append(descripcion, boton);
         contenedor.appendChild(tarjeta);
     });
 }

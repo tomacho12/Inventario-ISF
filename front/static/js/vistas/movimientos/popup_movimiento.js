@@ -2,7 +2,7 @@ import {abrir_ventana,cerra_ventana} from "../../utilidades.js";
 import { configurar_select_simple } from "../../componentes/filtro_select.js";
 import { obtener_obras } from "../../servicios/obras.js";
 import { obtener_usuario_logueado } from "../../servicios/usuario.js";
-import {cargar_herramientas_obra,configurar_busqueda_herramientas} from "./selector_herramientas_movimiento.js";
+import {cargar_herramientas_obra,configurar_busqueda_herramientas,configurar_paginacion_herramientas} from "./selector_herramientas_movimiento.js";
 import { registrar_movimiento } from "../../servicios/movimientos.js";
 import {obtener_elementos_seleccionados,reiniciar_selector_herramientas} from "./selector_herramientas_movimiento.js";
 /**
@@ -66,6 +66,7 @@ export async function configurar_popup_movimiento() {
     await insertar_colaborador();
 
     configurar_busqueda_herramientas();
+    configurar_paginacion_herramientas()
 
     select_origen.addEventListener("change", async () => {
         await cargar_herramientas_obra(select_origen.value);

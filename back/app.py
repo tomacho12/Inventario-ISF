@@ -9,6 +9,7 @@ from rutas.usuarios import usuarios_db
 from rutas.login import auth_db
 from rutas.marca import marca_db
 from rutas.dashboard import dashboard_db
+from rutas.consumibles import consumibles_db
 
 app = Flask(__name__)
 CORS(app,
@@ -24,6 +25,7 @@ app.register_blueprint(usuarios_db, url_prefix="/usuarios")
 app.register_blueprint(auth_db, url_prefix="/")
 app.register_blueprint(marca_db, url_prefix="/marca")
 app.register_blueprint(dashboard_db, url_prefix="/dashboard")
+app.register_blueprint(consumibles_db, url_prefix="/consumibles")
 
 
 if __name__ == "__main__":
