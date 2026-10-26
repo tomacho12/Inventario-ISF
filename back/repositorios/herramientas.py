@@ -71,9 +71,12 @@ class HerramientaRepositorio:
         }
 
     def obtener_por_id(self, herramienta_id, nodo_id=None, es_admin=False):
+        """Obtiene una herramienta por ID respetando los permisos por nodo."""
         consulta = """
             SELECT
                 h.id,
+                h.nodo_id,
+                n.nombre AS nodo,
                 th.tipos,
                 m.nombre AS marca,
                 h.modelo,
@@ -90,16 +93,21 @@ class HerramientaRepositorio:
                 ON h.marca_id = m.id
             LEFT JOIN obras o
                 ON h.obras_id = o.id
+            LEFT JOIN nodos n
+                ON h.nodo_id = n.id
             WHERE h.id = %s
         """
+
         parametros = [herramienta_id]
 
+        # Los usuarios estándar solo pueden consultar su propio nodo.
         if not es_admin:
             consulta += " AND h.nodo_id = %s"
             parametros.append(nodo_id)
 
         self.cursor.execute(consulta, parametros)
         return self.cursor.fetchone()
+
 
     def registrar(self, datos, nodo_id):
         consulta = """
@@ -200,12 +208,12 @@ class HerramientaRepositorio:
         self.cursor.execute(consulta, (tipo_herramienta_id,))
         return self.cursor.fetchone()
 
-    def obtener_id_marca(self, nombre_marca):
+    def obtener_id_marca(self, marca_id):
         consulta = """
             SELECT id
             FROM marca
-            WHERE nombre = %s
+            WHERE id = %s
         """
 
-        self.cursor.execute(consulta, (nombre_marca,))
+        self.cursor.execute(consulta, (marca_id,))
         return self.cursor.fetchone()
