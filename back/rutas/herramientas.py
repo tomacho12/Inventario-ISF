@@ -29,13 +29,20 @@ def obtener_herramientas(datos_token):
         cerrar_conexion(conexion, cursor)
 
 @herramientas_db.route("/<int:id>", methods=["GET"])
-def obtener_herramientas_id(id):
+@verificar_token
+def obtener_herramientas_id(datos_token, id):
     conexion = None
     cursor = None
+    usuario = datos_token["usuario"]
+    nodo_id = usuario["nodo_id"]
+    es_admin = usuario["rol_id"] == 2
     try:
         conexion, cursor = abrir_conexion()
-        datos = herramientas_servicios.obtener_por_id(cursor, id)
-        
+        datos = datos = herramientas_servicios.obtener_por_id(cursor, id, nodo_id, es_admin)
+
+        if datos is None:
+            return jsonify({"error": "Request not found"}), 404
+
         return jsonify(datos), 200
 
     except mysql.connector.Error as error:
@@ -98,10 +105,13 @@ def crear_herramientas(datos_token):
         cerrar_conexion(conexion, cursor)
 
 @herramientas_db.route("/actualizar/<int:id>", methods=["PUT"])
-def actualizar_herramientas(id):
+@verificar_token
+def actualizar_herramientas(datos_token, id):
     conexion = None
     cursor = None
-
+    usuario = datos_token["usuario"]
+    nodo_id = usuario["nodo_id"]
+    es_admin = usuario["rol_id"] == 2
     try:
         conexion, cursor = abrir_conexion()
 
@@ -110,10 +120,14 @@ def actualizar_herramientas(id):
             return jsonify(error), 400
     
         datos = request.get_json(silent=True)
-        herramientas_servicios.actualizar(cursor, datos, id)
+        herramientas_servicios.actualizar(cursor, datos, id, nodo_id, es_admin)
+
+        if cursor.rowcount == 0:
+            return jsonify({"error": "Request not found"}), 404
+
         conexion.commit()
         
-        dato_actualizado = herramientas_servicios.obtener_por_id(cursor,id)
+        dato_actualizado = herramientas_servicios.obtener_por_id(cursor, id, nodo_id, es_admin)
         return jsonify(dato_actualizado), 200
     
     except mysql.connector.IntegrityError as error:
@@ -126,29 +140,36 @@ def actualizar_herramientas(id):
         cerrar_conexion(conexion, cursor)
     
 @herramientas_db.route("/eliminar/<int:id>", methods=["DELETE"])
-def eliminar_herramientas(id):
+@verificar_token
+def eliminar_herramientas(datos_token, id):
     conexion = None
     cursor = None
-
+    usuario = datos_token["usuario"]
+    nodo_id = usuario["nodo_id"]
+    es_admin = usuario["rol_id"] == 2
     try:
         conexion, cursor = abrir_conexion()
+        herramientas_servicios.eliminar(cursor, id, nodo_id, es_admin)
 
-        herramientas_servicios.eliminar(cursor, id)
         if cursor.rowcount == 0:
-            return jsonify({"error": "Request not found"}), 404
-    
+            return jsonify({"error": "Herramienta no encontrada"}), 404
+
         conexion.commit()
         return "", 204
 
-    except Exception as error:
-        print(error)
-        return jsonify({"error": "Server error"}), 500      
-    
-    finally:
-        cerrar_conexion(conexion, cursor)
+    except mysql.connector.IntegrityError as error:
+        conexion.rollback()
+
+        if error.errno == 1451:
+            return jsonify({
+                "error": "No se puede eliminar la herramienta porque tiene movimientos asociados."
+            }), 409
+
+        raise      
 
 @herramientas_db.route("/obtenerSerie/<int:id>", methods=["GET"])
-def obtener_ultimo_serie(id):
+@verificar_token
+def obtener_ultimo_serie(datos_token, id):
     conexion = None
     cursor = None
     try:
