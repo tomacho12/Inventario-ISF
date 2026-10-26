@@ -4,10 +4,9 @@ class HerramientaRepositorio:
 
     def __init__(self, cursor):
         self.cursor = cursor
-
-    def obtener(self, filtros, nodo_id):
-        """Obtiene las herramientas aplicando filtros y paginación."""
-
+    
+    def obtener(self, filtros, nodo_id, es_admin=False):
+        """Obtiene herramientas con filtros, permisos por nodo y paginación."""
         registro_por_pagina = 10
         pagina = max(1, int(filtros.get("pagina", 1)))
         offset = (pagina - 1) * registro_por_pagina
@@ -22,10 +21,22 @@ class HerramientaRepositorio:
                 ON h.marca_id = m.id
             LEFT JOIN obras o
                 ON h.obras_id = o.id
-            WHERE h.nodo_id = %s
+            LEFT JOIN nodos n
+                ON h.nodo_id = n.id
+            WHERE 1 = 1
         """
 
-        parametros = [nodo_id]
+        parametros = []
+
+        # El usuario estándar solo puede consultar su propio nodo.
+        if not es_admin:
+            consulta_base += " AND h.nodo_id = %s"
+            parametros.append(nodo_id)
+
+        # El administrador puede filtrar por un nodo específico.
+        elif filtros.get("nodo"):
+            consulta_base += " AND h.nodo_id = %s"
+            parametros.append(int(filtros["nodo"]))
 
         filtros_sql = {
             "estado": "h.estados_id",
@@ -36,17 +47,21 @@ class HerramientaRepositorio:
         }
 
         for nombre, columna in filtros_sql.items():
-            if nombre in filtros:
+            if filtros.get(nombre):
                 consulta_base += f" AND {columna} = %s"
                 parametros.append(filtros[nombre])
 
+        # Obtener la cantidad total de registros.
         consulta_cantidad = "SELECT COUNT(*) AS total " + consulta_base
         self.cursor.execute(consulta_cantidad, parametros)
         total_registros = self.cursor.fetchone()["total"]
 
+        # Obtener las herramientas de la página solicitada.
         consulta = f"""
             SELECT
                 h.id,
+                h.nodo_id,
+                n.nombre AS nodo,
                 th.tipos,
                 m.nombre AS marca,
                 h.modelo,

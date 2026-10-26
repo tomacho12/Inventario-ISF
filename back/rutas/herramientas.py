@@ -8,25 +8,47 @@ herramientas_db = Blueprint("herramientas", __name__)
 
 listado_columnas = ["tipos_herramientas_id","marca_id","modelo","serie", "fecha_compra", "valor", "estados_id", "obras_id", "comentarios"]
 
+
 @herramientas_db.route("/", methods=["GET"])
 @verificar_token
 def obtener_herramientas(datos_token):
     conexion = None
     cursor = None
 
+    usuario = datos_token["usuario"]
+    nodo_id = usuario["nodo_id"]
+    es_admin = usuario["rol_id"] == 2
+    filtros = request.args
+
+    # Validar el filtro de nodo enviado por el administrador.
+    nodo_filtro = filtros.get("nodo")
+
+    if es_admin and nodo_filtro:
+        try:
+            if int(nodo_filtro) <= 0:
+                raise ValueError
+        except ValueError:
+            return jsonify({"error": "Nodo inválido"}), 400
+
     try:
         conexion, cursor = abrir_conexion()
-        filtros = request.args
-        datos = herramientas_servicios.obtener(cursor, filtros,datos_token["usuario"]["nodo_id"])
-        
+
+        datos = herramientas_servicios.obtener(
+            cursor,
+            filtros,
+            nodo_id,
+            es_admin
+        )
+
         return jsonify(datos), 200
 
     except mysql.connector.Error as error:
         print(error)
-        return jsonify({'Error': 'Server error'}), 500
+        return jsonify({"Error": "Server error"}), 500
 
     finally:
         cerrar_conexion(conexion, cursor)
+
 
 @herramientas_db.route("/<int:id>", methods=["GET"])
 @verificar_token
