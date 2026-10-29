@@ -23,7 +23,10 @@ function main() {
 
     configurar_filtros_herramientas(FILTROS, recargar_tabla);
     recargar_tabla();
-    configurar_popup_crear_herramienta();
+    configurar_popup_crear_herramienta(() => {
+        FILTROS.pagina = 1;
+        recargar_tabla();
+    });
 }
 
 main();
