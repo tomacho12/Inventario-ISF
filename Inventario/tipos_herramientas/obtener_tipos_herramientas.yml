@@ -1,11 +1,11 @@
 info:
-  name: Obtener_usuarios
+  name: obtener_tipos_herramientas
   type: http
   seq: 1
 
 http:
   method: GET
-  url: http://127.0.0.1:5001/usuarios
+  url: http://127.0.0.1:5001/tiposherramientas
   auth: inherit
 
 settings:
@@ -13,4 +13,3 @@ settings:
   timeout: 0
   followRedirects: true
   maxRedirects: 5
-  forwardAuthorizationHeader: false

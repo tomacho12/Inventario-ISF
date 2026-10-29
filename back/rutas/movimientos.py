@@ -319,4 +319,4 @@ def obtener_movimientos_resumen(datos_token):
         return jsonify({'Error': 'Server error'}), 500
     
     finally:
-        cerrar_conexion(conexion, cursor)
+        cerrar_conexion(conexion, cursor)

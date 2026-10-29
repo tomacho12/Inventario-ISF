@@ -106,4 +106,4 @@ def actualizar_marca(datos_token, id):
         return jsonify({"error": "Server error"}), 500
     
     finally:
-        cerrar_conexion(conexion, cursor)
+        cerrar_conexion(conexion, cursor)

@@ -1,5 +1,5 @@
 info:
-  name: obtener_previsualizacion
+  name: obtener_previsualizacion_obras
   type: http
   seq: 6
 

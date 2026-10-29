@@ -1,11 +1,11 @@
 info:
-  name: eliminar_tipos_herramientas
+  name: eliminar_herramienta
   type: http
   seq: 5
 
 http:
   method: DELETE
-  url: http://127.0.0.1:5001/tiposherramientas/eliminar/7
+  url: http://127.0.0.1:5001/herramientas/eliminar/12
   auth: inherit
 
 settings:
