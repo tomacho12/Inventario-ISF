@@ -10,8 +10,7 @@ movimientos_db = Blueprint("movimientos", __name__)
 listado_columnas = ["operacion","herramientas_id","fecha", "ubicacion_origen", "ubicacion_destino", "colaborador", "motivo", "comentario"]
 
 @movimientos_db.route("/", methods=["GET"])
-@verificar_token
-def obtener_movimientos(datos_token):
+def obtener_movimientos():
     conexion = None
     cursor  = None
 
@@ -30,8 +29,7 @@ def obtener_movimientos(datos_token):
         cerrar_conexion(conexion, cursor)
 
 @movimientos_db.route("/<int:id>", methods=["GET"])
-@verificar_token
-def obtener_movimiento_id(datos_token, id):
+def obtener_movimiento_id(id):
     conexion = None
     cursor  = None
 
@@ -49,8 +47,7 @@ def obtener_movimiento_id(datos_token, id):
         cerrar_conexion(conexion, cursor)
 
 @movimientos_db.route("/crear", methods=["POST"])
-@verificar_token
-def crear_movimiento(datos_token):
+def crear_movimiento():
     conexion = None
     cursor = None
 
@@ -82,8 +79,7 @@ def crear_movimiento(datos_token):
         cerrar_conexion(conexion,cursor)
 
 @movimientos_db.route("/actualizar/<int:id>", methods=["PUT"])
-@verificar_token
-def actualizar_movimiento(datos_token, id):
+def actualizar_movimiento(id):
     conexion = None
     cursor = None
 
@@ -110,8 +106,7 @@ def actualizar_movimiento(datos_token, id):
         cerrar_conexion(conexion, cursor)
 
 @movimientos_db.route("/eliminar/<int:id>", methods=["DELETE"])
-@verificar_token
-def eliminar_movimiento(datos_token, id):
+def eliminar_movimiento(id):
     conexion = None
     cursor = None
 

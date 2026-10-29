@@ -56,7 +56,7 @@ export async function agregar_herramienta(datos) {
 *@returns {estatus} -- Devuelve el  ultimo numero de serie realacionado con el tipo de herramieta
 */
 export async function obtener_serie_herramienta(id) {
-    const respuesta = await fetch(`${URL_API}/herramientas/obtenerSerie/${id}`, {credentials: "include"});
+    const respuesta = await fetch(`${URL_API}/herramientas/obtenerSerie/${id}`);
     const serie = await respuesta.json()
     if (!respuesta.ok){
         return 
