@@ -1,11 +1,10 @@
-
 import { URL_API } from "../configuracion.js";
 
 /**
  * Obtiene las herramientas aplicando los filtros indicados.
  *
  * @param {Object} filtros - Parámetros de búsqueda.
- * @returns {Promise<Object|Array>} Resultado de la consulta.
+ * @returns {Promise<Object>} Resultado de la consulta.
  */
 export async function obtener_herramientas(filtros = {}) {
     const parametros = new URLSearchParams(filtros);
@@ -24,45 +23,63 @@ export async function obtener_herramientas(filtros = {}) {
     return await respuesta.json();
 }
 
-/** 
-*Le pega al endpoint correspondiente a la creacion de herramienta en la db
-*@param {object} -- Debe pasarse el objeto relacionado con el body que es requerido por el back
-*
-*@returns {estatus} -- Devuelve el estado de la consulta
-*/
+/**
+ * Registra una herramienta.
+ *
+ * @param {Object} datos - Datos de la herramienta.
+ * @returns {Promise<Object>} Estado HTTP y respuesta del backend.
+ */
 export async function agregar_herramienta(datos) {
     const respuesta = await fetch(`${URL_API}/herramientas/crear`, {
-                method: 'POST',
-                credentials: "include",
-                headers: {
-                    'Content-Type': 'application/json'
-                },
-                body: JSON.stringify(datos)
-            }
-        );
+        method: "POST",
+        credentials: "include",
+        headers: {
+            "Content-Type": "application/json"
+        },
+        body: JSON.stringify(datos)
+    });
 
-    const resultado = await respuesta.json();
-    alert("Este es el resultado"+ JSON.stringify(resultado)) // Esto debe ser eliminado
-    return {
-        "status": respuesta.status,
-        "resultado": resultado};
-    
-}
+    let resultado;
 
-/** 
-*Le pega al endpoint correspondiente a la obtencion del serial segun el tipo de  herramienta seleccionao
-*@param {int} -- Debe pasarse un numero que haga referencia a un tipo de herramienta
-*
-*@returns {estatus} -- Devuelve el  ultimo numero de serie realacionado con el tipo de herramieta
-*/
-export async function obtener_serie_herramienta(id) {
-    const respuesta = await fetch(`${URL_API}/herramientas/obtenerSerie/${id}`);
-    const serie = await respuesta.json()
-    if (!respuesta.ok){
-        return 
+    try {
+        resultado = await respuesta.json();
+    } catch {
+        resultado = {
+            error: "El servidor devolvió una respuesta no válida."
+        };
     }
-    console.log(serie)
-    return serie
+
+    return {
+        status: respuesta.status,
+        resultado
+    };
 }
 
+/**
+ * Obtiene el último número de serie para un tipo de herramienta.
+ *
+ * @param {number|string} id - ID del tipo de herramienta.
+ * @returns {Promise<Object>} Última serie registrada.
+ */
+export async function obtener_serie_herramienta(id) {
+    const respuesta = await fetch(
+        `${URL_API}/herramientas/obtenerSerie/${id}`,
+        { credentials: "include" }
+    );
 
+    let serie;
+
+    try {
+        serie = await respuesta.json();
+    } catch {
+        throw new Error("El servidor devolvió una respuesta no válida.");
+    }
+
+    if (!respuesta.ok) {
+        throw new Error(
+            serie.error || `Error al obtener la serie: HTTP ${respuesta.status}`
+        );
+    }
+
+    return serie;
+}
