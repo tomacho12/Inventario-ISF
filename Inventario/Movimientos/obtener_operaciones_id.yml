@@ -1,5 +1,5 @@
 info:
-  name: obtener_opreaciones_id
+  name: obtener_operaciones_id
   type: http
   seq: 8
 

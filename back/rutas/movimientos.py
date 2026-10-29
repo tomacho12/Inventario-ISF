@@ -10,7 +10,8 @@ movimientos_db = Blueprint("movimientos", __name__)
 listado_columnas = ["operacion","herramientas_id","fecha", "ubicacion_origen", "ubicacion_destino", "colaborador", "motivo", "comentario"]
 
 @movimientos_db.route("/", methods=["GET"])
-def obtener_movimientos():
+@verificar_token
+def obtener_movimientos(datos_token):
     conexion = None
     cursor  = None
 
@@ -29,7 +30,8 @@ def obtener_movimientos():
         cerrar_conexion(conexion, cursor)
 
 @movimientos_db.route("/<int:id>", methods=["GET"])
-def obtener_movimiento_id(id):
+@verificar_token
+def obtener_movimiento_id(datos_token, id):
     conexion = None
     cursor  = None
 
@@ -47,7 +49,8 @@ def obtener_movimiento_id(id):
         cerrar_conexion(conexion, cursor)
 
 @movimientos_db.route("/crear", methods=["POST"])
-def crear_movimiento():
+@verificar_token
+def crear_movimiento(datos_token):
     conexion = None
     cursor = None
 
@@ -79,7 +82,8 @@ def crear_movimiento():
         cerrar_conexion(conexion,cursor)
 
 @movimientos_db.route("/actualizar/<int:id>", methods=["PUT"])
-def actualizar_movimiento(id):
+@verificar_token
+def actualizar_movimiento(datos_token, id):
     conexion = None
     cursor = None
 
@@ -106,7 +110,8 @@ def actualizar_movimiento(id):
         cerrar_conexion(conexion, cursor)
 
 @movimientos_db.route("/eliminar/<int:id>", methods=["DELETE"])
-def eliminar_movimiento(id):
+@verificar_token
+def eliminar_movimiento(datos_token, id):
     conexion = None
     cursor = None
 
@@ -314,4 +319,4 @@ def obtener_movimientos_resumen(datos_token):
         return jsonify({'Error': 'Server error'}), 500
     
     finally:
-        cerrar_conexion(conexion, cursor)
+        cerrar_conexion(conexion, cursor)

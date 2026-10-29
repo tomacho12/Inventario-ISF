@@ -1,6 +1,6 @@
 from flask import Blueprint ,request, jsonify
 from conexion import conectar_deb, abrir_conexion, cerrar_conexion
-from utilidades import verificar_json
+from utilidades import verificar_json, verificar_token
 from servicios import tipos_herramientas as tipo_herramientas_servicios
 import mysql.connector
 
@@ -8,7 +8,8 @@ tipo_herramientas_db = Blueprint("tipos_herramientas", __name__)
 listado_columnas = ["tipos"]
 
 @tipo_herramientas_db.route("/", methods=["GET"])
-def obtener_estados():
+@verificar_token
+def obtener_estados(datos_token):
     conexion = None
     cursor = None
 
@@ -27,7 +28,8 @@ def obtener_estados():
         cerrar_conexion(conexion, cursor)
 
 @tipo_herramientas_db.route("/<int:id>", methods=["GET"])
-def obtener_obras_id(id):
+@verificar_token
+def obtener_obras_id(datos_token, id):
     conexion = None
     cursor = None
 
@@ -46,7 +48,8 @@ def obtener_obras_id(id):
         cerrar_conexion(conexion, cursor)
 
 @tipo_herramientas_db.route("/crear", methods=["POST"])
-def crear_obra():
+@verificar_token
+def crear_obra(datos_token):
     conexion = None
     cursor = None
 
@@ -74,7 +77,8 @@ def crear_obra():
         cerrar_conexion(conexion, cursor)
 
 @tipo_herramientas_db.route("/actualizar/<int:id>", methods=["PUT"])
-def actualizar_obra(id):
+@verificar_token
+def actualizar_obra(datos_token, id):
     conexion = None
     cursor = None
 
@@ -102,7 +106,8 @@ def actualizar_obra(id):
         cerrar_conexion(conexion, cursor)
 
 @tipo_herramientas_db.route("/eliminar/<int:id>", methods=["DELETE"])
-def eliminar_obra(id):
+@verificar_token
+def eliminar_obra(datos_token, id):
     conexion = None
     cursor = None
 
@@ -123,4 +128,4 @@ def eliminar_obra(id):
         return jsonify({"error": "Server error"}), 500      
     
     finally:
-        cerrar_conexion(conexion, cursor)
+        cerrar_conexion(conexion, cursor)

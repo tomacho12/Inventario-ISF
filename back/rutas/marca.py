@@ -1,6 +1,6 @@
 from flask import Blueprint, request, jsonify
 from conexion import abrir_conexion, cerrar_conexion
-from utilidades import verificar_json
+from utilidades import verificar_json, verificar_token
 from servicios import marca as marca_servicios
 import mysql.connector
 
@@ -10,7 +10,8 @@ marca_db = Blueprint("marca", __name__)
 listado_columnas = ["nombre"]
 
 @marca_db.route("/", methods=["GET"])
-def obtener_marca():
+@verificar_token
+def obtener_marca(datos_token):
     conexion = None
     cursor = None
 
@@ -29,7 +30,8 @@ def obtener_marca():
         cerrar_conexion(conexion, cursor)   
 
 @marca_db.route("/<int:id>", methods=["GET"])
-def obtener_marca_id(id):
+@verificar_token
+def obtener_marca_id(datos_token, id):
     conexion = None
     cursor = None
     try:
@@ -46,7 +48,8 @@ def obtener_marca_id(id):
         cerrar_conexion(conexion, cursor)
 
 @marca_db.route("/crear", methods=["POST"])
-def crear_marca():
+@verificar_token
+def crear_marca(datos_token):
     conexion = None
     cursor = None
     try:
@@ -77,7 +80,8 @@ def crear_marca():
         cerrar_conexion(conexion, cursor)
 
 @marca_db.route("/actualizar/<int:id>", methods=["PUT"])
-def actualizar_marca(id):
+@verificar_token
+def actualizar_marca(datos_token, id):
     conexion = None
     cursor = None
 
@@ -102,4 +106,4 @@ def actualizar_marca(id):
         return jsonify({"error": "Server error"}), 500
     
     finally:
-        cerrar_conexion(conexion, cursor)
+        cerrar_conexion(conexion, cursor)
