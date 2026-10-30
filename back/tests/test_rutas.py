@@ -1,0 +1,111 @@
+'''Tests de como responden las rutas ante los distintos errores'''
+from errores_mysql import ERROR_CLAVE_FORANEA, ERROR_DUPLICADO, ERROR_EN_USO
+
+HERRAMIENTA = {
+    "tipos_herramientas_id": 1,
+    "marca_id": 1,
+    "modelo": "GSB13RE",
+    "serie": "TAL-001",
+    "fecha_compra": "2025-01-15",
+    "valor": 180000,
+    "estados_id": 1,
+    "obras_id": 99,
+    "comentarios": ""
+}
+
+OBRA = {"nombre": "Obra test", "ubicacion": "CABA", "fecha_inicio": None, "fecha_fin": None}
+
+
+# Obtener / actualizar / eliminar por id
+
+def test_obtener_obra_existente(cliente, base):
+    base(resultado={"id": 1, "nombre": "Obra test"})
+    respuesta = cliente.get("/obras/1")
+    assert respuesta.status_code == 200
+    assert respuesta.get_json()["nombre"] == "Obra test"
+
+
+def test_obtener_obra_inexistente_responde_404(cliente, base):
+    base(resultado=None)
+    respuesta = cliente.get("/obras/99")
+    assert respuesta.status_code == 404
+    assert respuesta.get_json() == {"error": "Request not found"}
+
+
+def test_actualizar_obra_inexistente_responde_404(cliente, base):
+    base(resultado=None)
+    respuesta = cliente.put("/obras/actualizar/99", json=OBRA)
+    assert respuesta.status_code == 404
+
+
+def test_eliminar_obra_inexistente_responde_404(cliente, base):
+    base(rowcount=0)
+    respuesta = cliente.delete("/obras/eliminar/99")
+    assert respuesta.status_code == 404
+
+
+def test_eliminar_obra_en_uso_responde_409(cliente, base):
+    base(error=ERROR_EN_USO)
+    respuesta = cliente.delete("/obras/eliminar/1")
+    assert respuesta.status_code == 409
+    assert respuesta.get_json() == {
+        "error": "No se puede eliminar porque tiene registros asociados en la tabla herramientas"
+    }
+
+
+def test_eliminar_herramienta_en_uso_responde_409(logueado, base):
+    base(error=ERROR_EN_USO)
+    respuesta = logueado.delete("/herramientas/eliminar/1")
+    assert respuesta.status_code == 409
+
+
+# Crear herramienta
+
+def test_crear_herramienta_sin_login_responde_401(cliente, base):
+    base()
+    respuesta = cliente.post("/herramientas/crear", json=HERRAMIENTA)
+    assert respuesta.status_code == 401
+
+
+def test_crear_herramienta_con_obra_inexistente_responde_400(logueado, base):
+    base(error=ERROR_CLAVE_FORANEA)
+    respuesta = logueado.post("/herramientas/crear", json=HERRAMIENTA)
+    assert respuesta.status_code == 400
+    assert respuesta.get_json() == {"error": "No existe el valor indicado en obras_id"}
+
+
+def test_crear_herramienta_con_serie_repetida_responde_400(logueado, base):
+    base(error=ERROR_DUPLICADO)
+    respuesta = logueado.post("/herramientas/crear", json=HERRAMIENTA)
+    assert respuesta.status_code == 400
+    assert respuesta.get_json() == {"error": "El valor TAL-001 ya existe"}
+
+
+def test_crear_herramienta_con_marca_como_texto_responde_400(logueado, base):
+    base()
+    respuesta = logueado.post("/herramientas/crear", json={**HERRAMIENTA, "marca_id": "Bosch"})
+    assert respuesta.status_code == 400
+    assert respuesta.get_json() == {"error": "Tipo de datos incorrecto"}
+
+
+def test_crear_herramienta_sin_campos_responde_400(logueado, base):
+    base()
+    respuesta = logueado.post("/herramientas/crear", json={"modelo": "GSB13RE"})
+    assert respuesta.status_code == 400
+    assert "error" in respuesta.get_json()
+
+
+# Login
+
+def test_login_sin_password_responde_400(cliente, base):
+    base()
+    respuesta = cliente.post("/", json={"email": "test@isf.org"})
+    assert respuesta.status_code == 400
+    assert respuesta.get_json() == {"error": "Missing field: password"}
+
+
+def test_login_con_email_inexistente_responde_401(cliente, base):
+    base(resultado=None)
+    respuesta = cliente.post("/", json={"email": "nadie@isf.org", "password": "1234"})
+    assert respuesta.status_code == 401
+    assert respuesta.get_json() == {"error": "Email o Contraseña incorrectos."}
