@@ -32,7 +32,3 @@ def eliminar(cursor, herramienta_id, nodo_id=None, es_admin=False):
 def obtener_ultimo_serial(cursor, tipo_herramienta_id):
     repositorio = HerramientaRepositorio(cursor)
     return repositorio.obtener_ultimo_serial(tipo_herramienta_id)
-
-def obtener_id_marca(cursor, nombre_marca):
-    repositorio = HerramientaRepositorio(cursor)
-    return repositorio.obtener_id_marca(nombre_marca)

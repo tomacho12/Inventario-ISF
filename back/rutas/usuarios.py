@@ -22,8 +22,8 @@ def obtener_usuarios(datos_token):
 
     except mysql.connector.Error as error:
         print(error)
-        return jsonify({'Error': 'Server error'}), 500
-    
+        return jsonify({"error": "Server error"}), 500
+
     finally:
         cerrar_conexion(conexion, cursor)
 
@@ -42,8 +42,8 @@ def obtener_datos_usuario_logeado(datos_token):
 
     except mysql.connector.Error as error:
         print(error)
-        return jsonify({'Error': 'Server error'}), 500
-    
+        return jsonify({"error": "Server error"}), 500
+
     finally:
         cerrar_conexion(conexion, cursor)
 

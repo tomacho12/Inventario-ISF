@@ -1,5 +1,6 @@
 from flask import Flask
 from flask_cors import CORS
+from errores import registrar_manejadores
 from rutas.herramientas import herramientas_db
 from rutas.movimientos import movimientos_db
 from rutas.obras import obras_db
@@ -26,6 +27,8 @@ app.register_blueprint(auth_db, url_prefix="/")
 app.register_blueprint(marca_db, url_prefix="/marca")
 app.register_blueprint(dashboard_db, url_prefix="/dashboard")
 app.register_blueprint(consumibles_db, url_prefix="/consumibles")
+
+registrar_manejadores(app)
 
 
 if __name__ == "__main__":
