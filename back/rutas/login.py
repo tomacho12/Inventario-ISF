@@ -2,7 +2,7 @@ from flask import Blueprint ,request, jsonify
 from dotenv import load_dotenv
 from conexion import abrir_conexion, cerrar_conexion
 from servicios import login as servcios_login
-from utilidades import hasher_config, verify_password
+from utilidades import hasher_config, verify_password, verificar_json
 import jwt
 from datetime import datetime, timedelta
 import mysql.connector
@@ -20,18 +20,22 @@ def ingresar():
     try:
         conexion, cursor = abrir_conexion()
 
+        error = verificar_json(request, ["email", "password"])
+        if error:
+            return jsonify(error), 400
+
         datos = request.get_json(silent=True)
         print(datos)
         # Verificar que este el email regstrado
         usuario = servcios_login.obtener_por_email(cursor, datos["email"])
         if usuario is None:
-            return jsonify({"message":"Email o Contraseña incorrectos."}), 400
-        
+            return jsonify({"error":"Email o Contraseña incorrectos."}), 401
+
         # Verico que la contraseña sea correcta
         ph = hasher_config()
         contrasenia_hasheada =  verify_password(usuario["password_hash"], datos["password"], ph)
         if contrasenia_hasheada is False:
-            return jsonify({"mensaje":"Email o Contraseña incorrectos."}), 400
+            return jsonify({"error":"Email o Contraseña incorrectos."}), 401
 
 
         token = jwt.encode({
@@ -70,7 +74,7 @@ def ingresar():
 
     except mysql.connector.Error as error:
         print(error)
-        return jsonify({'Error': 'Server error'}), 500
-    
+        return jsonify({"error": "Server error"}), 500
+
     finally:
         cerrar_conexion(conexion, cursor)

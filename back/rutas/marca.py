@@ -18,15 +18,15 @@ def obtener_marca():
         conexion, cursor = abrir_conexion()
         filtros = request.args
         datos = marca_servicios.obtener(cursor)
-        
+
         return jsonify(datos), 200
 
     except mysql.connector.Error as error:
         print(error)
-        return jsonify({'Error': 'Server error'}), 500
+        return jsonify({"error": "Server error"}), 500
 
     finally:
-        cerrar_conexion(conexion, cursor)   
+        cerrar_conexion(conexion, cursor)
 
 @marca_db.route("/<int:id>", methods=["GET"])
 def obtener_marca_id(id):
@@ -35,12 +35,14 @@ def obtener_marca_id(id):
     try:
         conexion, cursor = abrir_conexion()
         datos = marca_servicios.obtener_por_id(cursor, id)
-        
+        if datos is None:
+            return jsonify({"error": "Request not found"}), 404
+
         return jsonify(datos), 200
 
     except mysql.connector.Error as error:
         print(error)
-        return jsonify({'Error': 'Server error'}), 500
+        return jsonify({"error": "Server error"}), 500
 
     finally:
         cerrar_conexion(conexion, cursor)
@@ -58,18 +60,15 @@ def crear_marca():
             return jsonify(error), 400
 
         datos = request.get_json(silent=True)
-        marca_servicios.registrar(cursor, datos)    
+        marca_servicios.registrar(cursor, datos)
         conexion.commit()
 
         id_creado = cursor.lastrowid
         dato_creado = marca_servicios.obtener_por_id(cursor, id_creado)
-        
+
         return jsonify(dato_creado), 200
 
-    except mysql.connector.IntegrityError as error:
-        # El 1062 es el codigo de error asociado a una request invalida
-        if error.errno == 1062:
-            return jsonify({"error": "Bad request"}), 400
+    except mysql.connector.Error as error:
         print(error)
         return jsonify({"error": "Server error"}), 500
 
@@ -87,19 +86,19 @@ def actualizar_marca(id):
         error = verificar_json(request, listado_columnas)
         if error:
             return jsonify(error), 400
-    
+
         datos = request.get_json(silent=True)
         marca_servicios.actualizar(cursor, datos, id)
         conexion.commit()
-        
+
         dato_actualizado = marca_servicios.obtener_por_id(cursor,id)
+        if dato_actualizado is None:
+            return jsonify({"error": "Request not found"}), 404
         return jsonify(dato_actualizado), 200
-    
-    except mysql.connector.IntegrityError as error:
-        if error.errno == 1062:
-            return jsonify({"error": "Bad request"}), 400 
+
+    except mysql.connector.Error as error:
         print(error)
         return jsonify({"error": "Server error"}), 500
-    
+
     finally:
         cerrar_conexion(conexion, cursor)

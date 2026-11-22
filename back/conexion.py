@@ -1,6 +1,7 @@
 import mysql.connector
 import os
 from dotenv import load_dotenv
+from errores import BaseNoDisponible
 
 load_dotenv()
 
@@ -19,12 +20,10 @@ def conectar_deb():
 
 def abrir_conexion():
     '''Se encarga de abrir la conexion con la base de datos'''
-    try:
-        conexion = conectar_deb()
-        cursor = conexion.cursor(dictionary=True)
-    except Exception as error:
-        conexion = None
-        cursor = None
+    conexion = conectar_deb()
+    if conexion is None:
+        raise BaseNoDisponible("No se pudo conectar con la base de datos")
+    cursor = conexion.cursor(dictionary=True)
     return conexion, cursor
 
 def cerrar_conexion(conexion, cursor):

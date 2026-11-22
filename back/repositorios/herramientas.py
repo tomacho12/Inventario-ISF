@@ -207,13 +207,3 @@ class HerramientaRepositorio:
 
         self.cursor.execute(consulta, (tipo_herramienta_id,))
         return self.cursor.fetchone()
-
-    def obtener_id_marca(self, marca_id):
-        consulta = """
-            SELECT id
-            FROM marca
-            WHERE id = %s
-        """
-
-        self.cursor.execute(consulta, (marca_id,))
-        return self.cursor.fetchone()

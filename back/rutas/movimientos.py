@@ -1,6 +1,7 @@
 from flask import Blueprint, request, jsonify
 from conexion import abrir_conexion, cerrar_conexion
 from utilidades import verificar_json, verificar_token
+from errores import mensaje_clave_foranea
 from servicios import movimientos as movimientos_service
 from servicios import herramientas  as herramientas_service
 import mysql.connector
@@ -23,8 +24,8 @@ def obtener_movimientos():
 
     except mysql.connector.Error as error:
         print(error)
-        return jsonify({'Error': 'Server error'}), 500
-    
+        return jsonify({"error": "Server error"}), 500
+
     finally:
         cerrar_conexion(conexion, cursor)
 
@@ -36,13 +37,15 @@ def obtener_movimiento_id(id):
     try:
         conexion, cursor = abrir_conexion()
         datos = movimientos_service.obtener_datos_por_id(cursor, id)
+        if datos is None:
+            return jsonify({"error": "Request not found"}), 404
 
         return jsonify(datos), 200
 
     except mysql.connector.Error as error:
         print(error)
-        return jsonify({'Error': 'Server error'}), 500
-    
+        return jsonify({"error": "Server error"}), 500
+
     finally:
         cerrar_conexion(conexion, cursor)
 
@@ -63,15 +66,15 @@ def crear_movimiento():
         id_creado = cursor.lastrowid
 
         herramientas_service.actualizar_ubicacion(cursor, datos["ubicacion_destino"], datos["herramientas_id"])
-        conexion.commit() 
+        conexion.commit()
 
         dato_creado = movimientos_service.obtener_datos_por_id(cursor, id_creado)
 
         return dato_creado
-        
-    except mysql.connector.IntegrityError as error:
+
+    except mysql.connector.Error as error:
         if error.errno == 1452:
-            return jsonify({"error": "Bad request"}), 400
+            return jsonify({"error": mensaje_clave_foranea(error)}), 400
         print(error)
         return jsonify({"error": "Server error"}), 500
 
@@ -89,16 +92,18 @@ def actualizar_movimiento(id):
         error = verificar_json(request, listado_columnas)
         if error:
             return jsonify(error), 400
-        
+
         datos = request.get_json(silent=True)
         movimientos_service.actualizar(cursor, datos, id)
         datos_actualizados = movimientos_service.obtener_datos_por_id(cursor, id)
+        if datos_actualizados is None:
+            return jsonify({"error": "Request not found"}), 404
         conexion.commit()
         return jsonify(datos_actualizados), 200
 
-    except mysql.connector.IntegrityError as error:
-        if error.errno == 1062:
-            return jsonify({"error": "Bad request"}), 400
+    except mysql.connector.Error as error:
+        if error.errno == 1452:
+            return jsonify({"error": mensaje_clave_foranea(error)}), 400
         print(error)
         return jsonify({"error": "Server error"}), 500
 
@@ -112,18 +117,16 @@ def eliminar_movimiento(id):
 
     try:
         conexion, cursor= abrir_conexion()
-    
+
         movimientos_service.eliminar(cursor, id)
-        
+
         if cursor.rowcount == 0:
             return jsonify({"error": "Request not found"}), 404
-    
+
         conexion.commit()
         return "", 204
-    
-    except mysql.connector.IntegrityError as error:
-        if error.errno == 1451:
-            return jsonify({"error": "Bad request"}), 400
+
+    except mysql.connector.Error as error:
         print(error)
         return jsonify({"error": "Server error"}), 500
 
@@ -146,8 +149,8 @@ def obtener_operaciones(datos_token):
 
     except mysql.connector.Error as error:
         print(error)
-        return jsonify({'Error': 'Server error'}), 500
-    
+        return jsonify({"error": "Server error"}), 500
+
     finally:
         cerrar_conexion(conexion, cursor)
 
@@ -292,8 +295,8 @@ def obtener_operaciones_id(datos_token,id):
 
     except mysql.connector.Error as error:
         print(error)
-        return jsonify({'Error': 'Server error'}), 500
-    
+        return jsonify({"error": "Server error"}), 500
+
     finally:
         cerrar_conexion(conexion, cursor)
 
@@ -311,7 +314,7 @@ def obtener_movimientos_resumen(datos_token):
 
     except mysql.connector.Error as error:
         print(error)
-        return jsonify({'Error': 'Server error'}), 500
-    
+        return jsonify({"error": "Server error"}), 500
+
     finally:
         cerrar_conexion(conexion, cursor)

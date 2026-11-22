@@ -1,6 +1,7 @@
 from flask import Blueprint, request, jsonify
 from conexion import abrir_conexion, cerrar_conexion
 from utilidades import verificar_json, verificar_token
+from errores import mensaje_clave_foranea, mensaje_duplicado, mensaje_registro_en_uso
 from servicios import herramientas as herramientas_servicios
 import mysql.connector
 
@@ -18,12 +19,12 @@ def obtener_herramientas(datos_token):
         conexion, cursor = abrir_conexion()
         filtros = request.args
         datos = herramientas_servicios.obtener(cursor, filtros,datos_token["usuario"]["nodo_id"])
-        
+
         return jsonify(datos), 200
 
     except mysql.connector.Error as error:
         print(error)
-        return jsonify({'Error': 'Server error'}), 500
+        return jsonify({"error": "Server error"}), 500
 
     finally:
         cerrar_conexion(conexion, cursor)
@@ -68,7 +69,7 @@ def crear_herramientas(datos_token):
 
     try:
         conexion, cursor = abrir_conexion()
-    
+
         error = verificar_json(request, listado_columnas)
         print(error)
         if error:
@@ -79,14 +80,6 @@ def crear_herramientas(datos_token):
         if not isinstance(datos["marca_id"], int) or isinstance(datos["marca_id"], bool):
             return jsonify({"error": "Tipo de datos incorrecto"}), 400
 
-        marca = herramientas_servicios.obtener_id_marca(
-            cursor,
-            datos["marca_id"]
-        )
-
-        if marca is None:
-            return jsonify({"error": "Marca no encontrada"}), 400
-
         for campo in ("estados_id", "obras_id"):
             if (
                 not isinstance(datos[campo], int)
@@ -96,9 +89,9 @@ def crear_herramientas(datos_token):
                     "error": f"El campo {campo} debe ser un entero"
                 }), 400
 
-        herramientas_servicios.registrar(cursor, datos, datos_token["usuario"]["nodo_id"])    
+        herramientas_servicios.registrar(cursor, datos, datos_token["usuario"]["nodo_id"])
         conexion.commit()
-        
+
         id_creado = cursor.lastrowid
 
         usuario = datos_token["usuario"]
@@ -106,14 +99,15 @@ def crear_herramientas(datos_token):
         es_admin = usuario["rol_id"] == 2
 
         dato_creado = herramientas_servicios.obtener_por_id(cursor,id_creado,nodo_id,es_admin)
-        
+
         return jsonify(dato_creado), 200
 
-    except mysql.connector.IntegrityError as error:
-        # El 1062 es el codigo de error asociado a una request invalida
+    except mysql.connector.Error as error:
         if error.errno == 1062:
-            return jsonify({"error": "Bad request"}), 400
-
+            return jsonify({"error": mensaje_duplicado(error)}), 400
+        if error.errno == 1452:
+            return jsonify({"error": mensaje_clave_foranea(error)}), 400
+        print(error)
         return jsonify({"error": "Server error"}), 500
 
     finally:
@@ -133,7 +127,7 @@ def actualizar_herramientas(datos_token, id):
         error = verificar_json(request, listado_columnas)
         if error:
             return jsonify(error), 400
-    
+
         datos = request.get_json(silent=True)
         herramienta = herramientas_servicios.obtener_por_id(cursor,id,nodo_id,es_admin)
 
@@ -146,16 +140,18 @@ def actualizar_herramientas(datos_token, id):
 
         dato_actualizado = herramientas_servicios.obtener_por_id(cursor, id, nodo_id, es_admin)
         return jsonify(dato_actualizado), 200
-    
-    except mysql.connector.IntegrityError as error:
+
+    except mysql.connector.Error as error:
         if error.errno == 1062:
-            return jsonify({"error": "Bad request"}), 400 
+            return jsonify({"error": mensaje_duplicado(error)}), 400
+        if error.errno == 1452:
+            return jsonify({"error": mensaje_clave_foranea(error)}), 400
         print(error)
         return jsonify({"error": "Server error"}), 500
-    
+
     finally:
         cerrar_conexion(conexion, cursor)
-    
+
 @herramientas_db.route("/eliminar/<int:id>", methods=["DELETE"])
 @verificar_token
 def eliminar_herramientas(datos_token, id):
@@ -178,11 +174,9 @@ def eliminar_herramientas(datos_token, id):
         conexion.rollback()
 
         if error.errno == 1451:
-            return jsonify({
-                "error": "No se puede eliminar la herramienta porque tiene movimientos asociados."
-            }), 409
+            return jsonify({"error": mensaje_registro_en_uso(error)}), 409
 
-        raise      
+        raise
 
 @herramientas_db.route("/obtenerSerie/<int:id>", methods=["GET"])
 @verificar_token
@@ -192,12 +186,12 @@ def obtener_ultimo_serie(datos_token, id):
     try:
         conexion, cursor = abrir_conexion()
         datos = herramientas_servicios.obtener_ultimo_serial(cursor, id)
-        
+
         return jsonify(datos), 200
 
     except mysql.connector.Error as error:
         print(error)
-        return jsonify({'Error': 'Server error'}), 500
+        return jsonify({"error": "Server error"}), 500
 
     finally:
         cerrar_conexion(conexion, cursor)
