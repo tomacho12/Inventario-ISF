@@ -1,5 +1,5 @@
 info:
-  name: eliminar_tipos_herramientas
+  name: eliminar_tipo_herramienta
   type: http
   seq: 5
 
