@@ -183,18 +183,6 @@ VALUES
 (6, 1, 'GLL30', 'LAS-007','2025-07-15', 195000, 3, 2, 1,'Calibración pendiente'),
 (6, 2, 'GLL50', 'LAS-008','2025-08-05', 360000, 2, 3, 2, '');
 
-INSERT INTO zapatillas (marca_id,modelo,talle,cantidad,estados_id,obras_id,nodo_id,comentarios)
-VALUES
-(1, 'Work Pro', '40', 5, 1, 1, 1, ''),
-(1, 'Work Pro', '41', 8, 1, 1, 1, ''),
-(1, 'Work Pro', '42', 10, 1, 2, 1, ''),
-(2, 'Safety Max', '41', 6, 1, 3, 2, ''),
-(2, 'Safety Max', '42', 9, 1, 3, 2, ''),
-(3, 'Industrial X', '43', 4, 1, 5, 2, ''),
-(5, 'Steel Pro', '40', 7, 1, 6, 3, ''),
-(5, 'Steel Pro', '42', 6, 1, 6, 3, ''),
-(4, 'Worker Plus', '44', 5, 1, 6, 3, '');
-
 INSERT INTO consumibles (
     tipos_consumibles_id,
     marca_id,
@@ -228,7 +216,31 @@ VALUES
 (14, NULL, 'Electrodo 2.5mm', NULL, 500, 'unidad', 3, 2, ''),
 (15, NULL, 'Pincel 2 pulgadas', NULL, 30, 'unidad', 6, 3, ''),
 (16, NULL, 'Rodillo 22cm', NULL, 20, 'unidad', 6, 3, ''),
-(17, NULL, 'Guantes de trabajo', NULL, 100, 'unidad', 1, 1, '');
+(17, NULL, 'Guantes de trabajo', NULL, 100, 'unidad', 1, 1, ''),
+-- Elementos de proteccion con talle (ids 23 a 32, ver elementos_proteccion)
+(17, 1, 'Botín de seguridad', 'Work Pro', 5, 'par', 1, 1, ''),
+(17, 1, 'Botín de seguridad', 'Work Pro', 8, 'par', 1, 1, ''),
+(17, 1, 'Botín de seguridad', 'Work Pro', 10, 'par', 2, 1, ''),
+(17, 2, 'Botín de seguridad', 'Safety Max', 6, 'par', 3, 2, ''),
+(17, 2, 'Botín de seguridad', 'Safety Max', 9, 'par', 3, 2, ''),
+(17, 3, 'Botín de seguridad', 'Industrial X', 4, 'par', 5, 2, ''),
+(17, 5, 'Botín de seguridad', 'Steel Pro', 7, 'par', 6, 3, ''),
+(17, 5, 'Botín de seguridad', 'Steel Pro', 6, 'par', 6, 3, ''),
+(17, 4, 'Botín de seguridad', 'Worker Plus', 5, 'par', 6, 3, ''),
+(17, NULL, 'Casco de seguridad', NULL, 20, 'unidad', 1, 1, '');
+
+INSERT INTO elementos_proteccion (consumible_id, talle)
+VALUES
+(23, '40'),
+(24, '41'),
+(25, '42'),
+(26, '41'),
+(27, '42'),
+(28, '43'),
+(29, '40'),
+(30, '42'),
+(31, '44'),
+(32, NULL);
 
 INSERT INTO movimientos
     (operacion, herramientas_id, fecha, ubicacion_origen, ubicacion_destino, colaborador, nodo_id, motivo, comentario)
