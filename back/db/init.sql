@@ -128,31 +128,6 @@ CREATE TABLE tipos_consumibles (
     tipo VARCHAR(45) NOT NULL UNIQUE
 );
 
-CREATE TABLE zapatillas (
-    id INT AUTO_INCREMENT PRIMARY KEY,
-    marca_id INT NOT NULL,
-    modelo VARCHAR(45),
-    talle VARCHAR(10),
-    cantidad INT NOT NULL DEFAULT 1,
-    estados_id INT,
-    obras_id INT,
-    nodo_id INT NOT NULL,
-    comentarios TEXT,
-
-    FOREIGN KEY (marca_id)
-        REFERENCES marca(id),
-
-    FOREIGN KEY (estados_id)
-        REFERENCES estados(id),
-
-    FOREIGN KEY (obras_id)
-        REFERENCES obras(id),
-
-    FOREIGN KEY (nodo_id)
-        REFERENCES nodos(id)
-);
-
-
 CREATE TABLE consumibles (
     id INT AUTO_INCREMENT PRIMARY KEY,
     tipos_consumibles_id INT NOT NULL,
@@ -176,4 +151,16 @@ CREATE TABLE consumibles (
 
     FOREIGN KEY (nodo_id)
         REFERENCES nodos(id)
+);
+
+
+-- Subtipo de consumibles: elementos de proteccion personal (botas, cascos, guantes...).
+-- Cada fila extiende un consumible con los datos propios del EPP.
+CREATE TABLE elementos_proteccion (
+    consumible_id INT PRIMARY KEY,
+    talle VARCHAR(10),
+
+    FOREIGN KEY (consumible_id)
+        REFERENCES consumibles(id)
+        ON DELETE CASCADE
 );
