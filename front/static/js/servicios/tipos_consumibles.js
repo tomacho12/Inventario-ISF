@@ -1,0 +1,26 @@
+import { URL_API } from "../configuracion.js";
+
+export const TIPO_CALZADO = "Calzado de Seguridad";
+
+export async function obtener_tipos_consumibles() {
+    const respuesta = await fetch(`${URL_API}/tiposconsumibles/`);
+
+    if (!respuesta.ok) {
+        throw new Error(
+            `Error al obtener tipos de consumibles: HTTP ${respuesta.status}`
+        );
+    }
+
+    return await respuesta.json();
+}
+
+/**
+ * Busca el id del tipo de consumible de las botas.
+ *
+ * @returns {Promise<number|null>} Id del tipo, o null si no existe.
+ */
+export async function obtener_id_tipo_calzado() {
+    const tipos = await obtener_tipos_consumibles();
+    const calzado = tipos.find(tipo => tipo.tipo === TIPO_CALZADO);
+    return calzado ? calzado.id : null;
+}

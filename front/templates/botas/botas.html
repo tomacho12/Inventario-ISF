@@ -1,0 +1,279 @@
+{% extends "base.html" %}
+
+{% block title %}Botas{% endblock %}
+
+{% block stylesheet %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/botas/botas.css') }}">
+{% endblock %}
+
+{% block content %}
+
+<div class="encabezado-pagina">
+
+    <div>
+        <h1>Botas</h1>
+        <p>Gestión del stock de calzado de seguridad</p>
+    </div>
+
+    <button class="boton-agregar" id="boton-agregar-bota">
+        + Agregar botas
+    </button>
+
+</div>
+
+
+<div class="contenedor-filtros">
+
+    <div class="campo-filtro">
+        <label for="buscar">Buscar</label>
+
+        <input
+            type="text"
+            id="buscar"
+            name="buscar"
+            placeholder="Buscar por modelo o marca..."
+        >
+    </div>
+
+
+    <div class="campo-filtro">
+        <label for="obra">Obra</label>
+
+        <select id="obra" name="obra">
+            <option value="">Todas</option>
+        </select>
+    </div>
+
+
+    <div class="campo-filtro">
+        <label for="filtro-talle">Talle</label>
+
+        <select id="filtro-talle" name="filtro-talle">
+            <option value="">Todos</option>
+        </select>
+    </div>
+
+
+    <button class="boton-filtrar" id="boton-filtrar">
+        Filtrar
+    </button>
+
+</div>
+
+
+<div class="contenedor-tabla">
+
+    <div class="encabezado-tabla">
+
+        <div>
+            <h2>Stock de botas</h2>
+
+            <span id="cantidad-registros">
+                0 registros
+            </span>
+        </div>
+
+    </div>
+
+
+    <div class="tabla-scroll">
+
+        <table>
+
+            <thead>
+
+                <tr>
+                    <th>ID</th>
+                    <th>Modelo</th>
+                    <th>Marca</th>
+                    <th>Talle</th>
+                    <th>Cantidad</th>
+                    <th>Obra</th>
+                    <th>Acciones</th>
+                </tr>
+
+            </thead>
+
+
+            <tbody id="tabla-botas">
+                <!-- Registros cargados mediante JS -->
+            </tbody>
+
+        </table>
+
+    </div>
+
+</div>
+
+
+<div class="paginacion">
+
+    <button
+        id="pagina-anterior"
+        class="boton-paginacion"
+        disabled
+    >
+        ‹
+    </button>
+
+    <span id="pagina-actual">
+        Página 1
+    </span>
+
+    <button
+        id="pagina-siguiente"
+        class="boton-paginacion"
+    >
+        ›
+    </button>
+
+</div>
+
+
+<!-- POPUP AGREGAR BOTAS -->
+
+<div id="popup-bota" class="popup oculto">
+
+    <div class="popup-contenido">
+
+        <div class="popup-encabezado">
+
+            <div>
+                <h2>Agregar botas</h2>
+
+                <p>
+                    Registrar calzado de seguridad en el inventario
+                </p>
+            </div>
+
+            <button
+                type="button"
+                class="boton-cerrar"
+                id="cerrar-popup"
+            >
+                ×
+            </button>
+
+        </div>
+
+
+        <form id="formulario-bota">
+
+            <div class="formulario-grid">
+
+                <div class="campo-formulario">
+
+                    <label for="marca_id">
+                        Marca
+                    </label>
+
+                    <select
+                        id="marca_id"
+                        name="marca_id"
+                    >
+                        <option value="">
+                            Seleccionar marca
+                        </option>
+                    </select>
+
+                </div>
+
+
+                <div class="campo-formulario">
+
+                    <label for="modelo">
+                        Modelo
+                    </label>
+
+                    <input
+                        type="text"
+                        id="modelo"
+                        name="modelo"
+                        placeholder="Ej. Francés"
+                    >
+
+                </div>
+
+
+                <div class="campo-formulario">
+
+                    <label for="talle">
+                        Talle
+                    </label>
+
+                    <input
+                        type="text"
+                        id="talle"
+                        name="talle"
+                        placeholder="Ej. 42"
+                        required
+                    >
+
+                </div>
+
+
+                <div class="campo-formulario">
+
+                    <label for="cantidad">
+                        Cantidad (pares)
+                    </label>
+
+                    <input
+                        type="number"
+                        id="cantidad"
+                        name="cantidad"
+                        min="1"
+                        required
+                    >
+
+                </div>
+
+
+                <div class="campo-formulario">
+
+                    <label for="obra_id">
+                        Obra
+                    </label>
+
+                    <select
+                        id="obra_id"
+                        name="obra_id"
+                        required
+                    >
+                        <option value="">
+                            Seleccionar obra
+                        </option>
+                    </select>
+
+                </div>
+
+            </div>
+
+
+            <div class="acciones-formulario">
+
+                <button
+                    type="button"
+                    class="boton-cancelar"
+                    id="boton-cancelar"
+                >
+                    Cancelar
+                </button>
+
+
+                <button
+                    type="submit"
+                    class="boton-guardar"
+                >
+                    Guardar
+                </button>
+
+            </div>
+
+        </form>
+
+    </div>
+
+</div>
+
+{% endblock %}

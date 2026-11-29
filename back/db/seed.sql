@@ -39,7 +39,10 @@ INSERT INTO marca (nombre) VALUES
 ('Tramontina'),
 ('Wera'),
 ('Klein Tools'),
-('Ingco');
+('Ingco'),
+-- Calzado de seguridad
+('Ombú'),
+('Pampero');
 
 INSERT INTO tipos_herramientas(tipos)
 VALUES
@@ -104,7 +107,8 @@ VALUES
 ('Electrodo'),
 ('Pincel'),
 ('Rodillo'),
-('Elemento de Proteccion');
+('Elemento de Proteccion'),
+('Calzado de Seguridad');
 
 INSERT INTO usuarios (nombre,apellido,telefono,email,password_hash,rol_id,nodo_id)
 VALUES
@@ -217,16 +221,15 @@ VALUES
 (15, NULL, 'Pincel 2 pulgadas', NULL, 30, 'unidad', 6, 3, ''),
 (16, NULL, 'Rodillo 22cm', NULL, 20, 'unidad', 6, 3, ''),
 (17, NULL, 'Guantes de trabajo', NULL, 100, 'unidad', 1, 1, ''),
--- Elementos de proteccion con talle (ids 23 a 32, ver elementos_proteccion)
-(17, 1, 'Botín de seguridad', 'Work Pro', 5, 'par', 1, 1, ''),
-(17, 1, 'Botín de seguridad', 'Work Pro', 8, 'par', 1, 1, ''),
-(17, 1, 'Botín de seguridad', 'Work Pro', 10, 'par', 2, 1, ''),
-(17, 2, 'Botín de seguridad', 'Safety Max', 6, 'par', 3, 2, ''),
-(17, 2, 'Botín de seguridad', 'Safety Max', 9, 'par', 3, 2, ''),
-(17, 3, 'Botín de seguridad', 'Industrial X', 4, 'par', 5, 2, ''),
-(17, 5, 'Botín de seguridad', 'Steel Pro', 7, 'par', 6, 3, ''),
-(17, 5, 'Botín de seguridad', 'Steel Pro', 6, 'par', 6, 3, ''),
-(17, 4, 'Botín de seguridad', 'Worker Plus', 5, 'par', 6, 3, ''),
+(18, 21, 'Bota de seguridad', 'Francés', 5, 'par', 1, 1, ''),
+(18, 21, 'Bota de seguridad', 'Francés', 8, 'par', 1, 1, ''),
+(18, 21, 'Bota de seguridad', 'Francés', 10, 'par', 2, 1, ''),
+(18, 22, 'Bota de seguridad', 'P41', 6, 'par', 3, 2, ''),
+(18, 22, 'Bota de seguridad', 'P41', 9, 'par', 3, 2, ''),
+(18, 21, 'Bota de seguridad', 'Cobalto', 4, 'par', 5, 2, ''),
+(18, 22, 'Bota de seguridad', 'P91', 7, 'par', 6, 3, ''),
+(18, 22, 'Bota de seguridad', 'P91', 6, 'par', 6, 3, ''),
+(18, 21, 'Bota de seguridad', 'Krypton', 5, 'par', 6, 3, ''),
 (17, NULL, 'Casco de seguridad', NULL, 20, 'unidad', 1, 1, '');
 
 INSERT INTO elementos_proteccion (consumible_id, talle)

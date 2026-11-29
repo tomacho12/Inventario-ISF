@@ -1,4 +1,3 @@
-
 from flask import Blueprint, request, jsonify
 from conexion import abrir_conexion, cerrar_conexion
 from utilidades import verificar_token
@@ -8,28 +7,56 @@ import mysql.connector
 consumibles_db = Blueprint("consumibles", __name__)
 
 
-@consumibles_db.route("/para-movimiento", methods=["GET"])
+def leer_id_opcional(nombre):
+    '''
+    Lee un parametro de la query que debe ser un id positivo.
+    Devuelve (valor, error): valor es None si no vino el parametro.
+    '''
+    valor = request.args.get(nombre)
+    if valor is None or valor == "":
+        return None, None
+    if not valor.isdigit() or int(valor) <= 0:
+        return None, f"El parámetro {nombre} es inválido."
+    return int(valor), None
+
+
+@consumibles_db.route("/", methods=["GET"])
 @verificar_token
-def obtener_consumibles_para_movimiento(datos_token):
+def obtener_consumibles(datos_token):
+    '''
+    Lista los consumibles del nodo del usuario.
+
+    Parametros opcionales de la query:
+        tipo: id del tipo de consumible (ej. el de calzado de seguridad).
+        obra: id de la obra donde estan.
+        con_stock: "true" para excluir los que tienen cantidad 0.
+    '''
     conexion = None
     cursor = None
 
     try:
-        obra = request.args.get("obra")
+        tipo_id, error = leer_id_opcional("tipo")
+        if error:
+            return jsonify({"error": error}), 400
 
-        if not obra or not obra.isdigit() or int(obra) <= 0:
+        obra_id, error = leer_id_opcional("obra")
+        if error:
+            return jsonify({"error": error}), 400
+
+        con_stock = request.args.get("con_stock", "false").lower()
+        if con_stock not in ("true", "false"):
             return jsonify({
-                "error": "La obra de origen es inválida."
+                "error": "El parámetro con_stock debe ser true o false."
             }), 400
 
         conexion, cursor = abrir_conexion()
 
-        usuario = datos_token["usuario"]
-
-        datos = consumibles_service.obtener_para_movimiento(
+        datos = consumibles_service.obtener(
             cursor,
-            int(obra),
-            usuario["nodo_id"]
+            datos_token["usuario"]["nodo_id"],
+            tipo_id=tipo_id,
+            obra_id=obra_id,
+            con_stock=con_stock == "true"
         )
 
         return jsonify({"datos": datos}), 200

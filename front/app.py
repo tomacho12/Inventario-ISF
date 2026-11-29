@@ -22,6 +22,10 @@ def herramientas():
 def consumibles():
     return render_template("consumibles/consumibles.html")
 
+@app.route("/botas")
+def botas():
+    return render_template("botas/botas.html")
+
 @app.route("/movimientos")
 def movimientos():
     return render_template("movimientos/movimientos.html")
