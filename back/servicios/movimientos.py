@@ -1,4 +1,7 @@
-REGISTRO_POR_PAGINA = 3
+from paginacion import paginar
+
+# Operaciones por pagina en la vista de movimientos (se muestran como tarjetas)
+OPERACIONES_POR_PAGINA = 3
 def obtener_datos(cursor, filtros):
     """
     Obtiene todos los movimientos registrados junto con la
@@ -90,7 +93,7 @@ def obtener_datos_por_id(cursor, id):
 
     return datos
 
-def obtener_operaciones(cursor: object, filtros: dict, nodo_id: int) -> list:
+def obtener_operaciones(cursor: object, filtros: dict, nodo_id: int, pagina: int = 1) -> dict:
     """
     Obtiene las operaciones realizadas correspondientes al nodo,
     aplicando los filtros y la paginación recibida.
@@ -100,8 +103,8 @@ def obtener_operaciones(cursor: object, filtros: dict, nodo_id: int) -> list:
         - Es necesario que se envie el nodo_id.
 
     Pos-condicion:
-        - Devuelve las operaciones correspondientes al nodo,
-          filtros y página solicitados.
+        - Devuelve las operaciones correspondientes al nodo y filtros,
+          paginadas: {datos, total_registros, pagina, registros_por_pagina}.
     """
 
     query = """
@@ -120,7 +123,6 @@ def obtener_operaciones(cursor: object, filtros: dict, nodo_id: int) -> list:
     LEFT JOIN obras ob ON m.ubicacion_destino = ob.id
     WHERE m.nodo_id = %s
     """
-    print( filtros.get("ubicacion_destino"))
     parametros = [nodo_id]
 
     if filtros.get("colaborador"):
@@ -139,9 +141,6 @@ def obtener_operaciones(cursor: object, filtros: dict, nodo_id: int) -> list:
         query += " AND m.operacion LIKE %s"
         parametros.append(f"%{filtros['operacion']}%")
 
-    pagina = int(filtros.get("pagina", 1))
-    offset = (pagina - 1) * REGISTRO_POR_PAGINA
-
     query += """
     GROUP BY
         m.operacion,
@@ -151,16 +150,10 @@ def obtener_operaciones(cursor: object, filtros: dict, nodo_id: int) -> list:
         u.nombre,
         m.motivo,
         m.comentario
-    ORDER BY m.fecha DESC
-    LIMIT %s OFFSET %s;
+    ORDER BY m.fecha DESC, m.operacion DESC
     """
 
-    parametros.extend([REGISTRO_POR_PAGINA, offset])
-
-    cursor.execute(query, parametros)
-    datos = cursor.fetchall()
-
-    return datos
+    return paginar(cursor, query, parametros, pagina, OPERACIONES_POR_PAGINA)
 
 def obtener_operaciones_por_id(cursor:object, id:int)->list:
     """
@@ -210,7 +203,7 @@ def obtener_resumen(cursor:object, nodo_id:int)->list:
                     AND YEAR(fecha) = YEAR(CURRENT_DATE())
                 ) AS obras
             ) AS total_obras
-        FROM MOVIMIENTOS m
+        FROM movimientos m
         WHERE MONTH(m.fecha) = MONTH(CURRENT_DATE()) and m.nodo_id = %s
         AND YEAR(m.fecha) = YEAR(CURRENT_DATE());
     """

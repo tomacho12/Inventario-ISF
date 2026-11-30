@@ -1,6 +1,7 @@
 from flask import Blueprint, request, jsonify
 from conexion import abrir_conexion, cerrar_conexion
 from utilidades import verificar_json, verificar_token
+from paginacion import leer_pagina
 from errores import mensaje_clave_foranea
 from servicios import movimientos as movimientos_service
 from servicios import herramientas  as herramientas_service
@@ -140,10 +141,13 @@ def obtener_operaciones(datos_token):
     cursor  = None
 
     try:
+        pagina, error = leer_pagina(request.args)
+        if error:
+            return jsonify({"error": error}), 400
+
         conexion, cursor = abrir_conexion()
         filtros = request.args
-        print(filtros)
-        datos = movimientos_service.obtener_operaciones(cursor, filtros, datos_token["usuario"]["nodo_id"])
+        datos = movimientos_service.obtener_operaciones(cursor, filtros, datos_token["usuario"]["nodo_id"], pagina)
 
         return jsonify(datos), 200
 

@@ -219,38 +219,7 @@ tbody tr:hover {
 }
 
 
-/* PAGINACIÓN */
-
-.paginacion {
-    display: flex;
-    justify-content: center;
-    align-items: center;
-
-    gap: 15px;
-    margin-top: 20px;
-}
-
-.boton-paginacion {
-    width: 34px;
-    height: 34px;
-
-    border: none;
-    border-radius: 5px;
-
-    background: #1b2935;
-    color: #ffffff;
-
-    cursor: pointer;
-}
-
-.boton-paginacion:hover:not(:disabled) {
-    background: #263846;
-}
-
-.boton-paginacion:disabled {
-    opacity: 0.4;
-    cursor: not-allowed;
-}
+/* PAGINACIÓN: estilos comunes en base.css */
 
 #pagina-actual {
     color: #aab4bd;

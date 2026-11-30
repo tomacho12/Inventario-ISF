@@ -1,6 +1,7 @@
 from flask import Blueprint, request, jsonify
 from conexion import abrir_conexion, cerrar_conexion
 from utilidades import verificar_json, verificar_token
+from paginacion import leer_pagina
 from errores import mensaje_clave_foranea, mensaje_duplicado, mensaje_registro_en_uso
 from servicios import herramientas as herramientas_servicios
 import mysql.connector
@@ -16,9 +17,13 @@ def obtener_herramientas(datos_token):
     cursor = None
 
     try:
+        pagina, error = leer_pagina(request.args)
+        if error:
+            return jsonify({"error": error}), 400
+
         conexion, cursor = abrir_conexion()
         filtros = request.args
-        datos = herramientas_servicios.obtener(cursor, filtros,datos_token["usuario"]["nodo_id"])
+        datos = herramientas_servicios.obtener(cursor, filtros, datos_token["usuario"]["nodo_id"], pagina)
 
         return jsonify(datos), 200
 

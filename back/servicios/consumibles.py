@@ -1,11 +1,17 @@
-def obtener(cursor, nodo_id, tipo_id=None, obra_id=None, con_stock=False):
+from paginacion import paginar
+
+
+def obtener(cursor, nodo_id, pagina=1, tipo_id=None, obra_id=None,
+            con_stock=False, talle=None, buscar=None):
     """
-    Obtiene los consumibles del nodo del usuario.
+    Obtiene los consumibles del nodo del usuario, paginados.
 
     Filtros opcionales:
         tipo_id: solo los consumibles de ese tipo (ej. calzado de seguridad).
         obra_id: solo los consumibles que estan en esa obra.
         con_stock: si es True, excluye los que tienen cantidad 0.
+        talle: solo los elementos de proteccion de ese talle.
+        buscar: texto que aparece en el nombre, el modelo o la marca.
 
     Si el consumible es un elemento de proteccion, incluye su talle
     (None en el resto).
@@ -49,7 +55,15 @@ def obtener(cursor, nodo_id, tipo_id=None, obra_id=None, con_stock=False):
     if con_stock:
         consulta += " AND c.cantidad > 0"
 
+    if talle is not None:
+        consulta += " AND ep.talle = %s"
+        parametros.append(talle)
+
+    if buscar is not None:
+        consulta += " AND (c.nombre LIKE %s OR c.modelo LIKE %s OR m.nombre LIKE %s)"
+        patron = f"%{buscar}%"
+        parametros.extend([patron, patron, patron])
+
     consulta += " ORDER BY c.nombre, ep.talle, c.id"
 
-    cursor.execute(consulta, parametros)
-    return cursor.fetchall()
+    return paginar(cursor, consulta, parametros, pagina)

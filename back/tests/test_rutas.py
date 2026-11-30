@@ -124,7 +124,9 @@ def test_listar_consumibles_sin_filtros_solo_filtra_por_nodo(logueado, base):
     cursor = base(resultado=[])
     respuesta = logueado.get("/consumibles/")
     assert respuesta.status_code == 200
-    assert respuesta.get_json() == {"datos": []}
+    assert respuesta.get_json() == {
+        "datos": [], "total_registros": 0, "pagina": 1, "registros_por_pagina": 10
+    }
     consulta, parametros = cursor.consultas[0]
     assert parametros == [1]
     assert "c.cantidad > 0" not in consulta
@@ -132,15 +134,47 @@ def test_listar_consumibles_sin_filtros_solo_filtra_por_nodo(logueado, base):
 
 def test_listar_consumibles_aplica_los_filtros(logueado, base):
     cursor = base(resultado=[])
-    respuesta = logueado.get("/consumibles/?tipo=18&obra=2&con_stock=true")
+    respuesta = logueado.get(
+        "/consumibles/?tipo=18&obra=2&con_stock=true&talle=42&buscar=ombu&pagina=3"
+    )
     assert respuesta.status_code == 200
-    consulta, parametros = cursor.consultas[0]
-    assert parametros == [1, 18, 2]
+    consulta, parametros = cursor.consultas[1]
+    assert parametros == [1, 18, 2, "42", "%ombu%", "%ombu%", "%ombu%", 10, 20]
     assert "c.cantidad > 0" in consulta
 
 
-@pytest.mark.parametrize("query", ["tipo=abc", "tipo=0", "obra=-1", "con_stock=si"])
+@pytest.mark.parametrize("query", ["tipo=abc", "tipo=0", "obra=-1", "con_stock=si", "talle=12345678901"])
 def test_listar_consumibles_con_filtro_invalido_responde_400(logueado, base, query):
     base(resultado=[])
     respuesta = logueado.get(f"/consumibles/?{query}")
     assert respuesta.status_code == 400
+
+
+# Paginacion de los listados
+
+@pytest.mark.parametrize("ruta", ["/herramientas/", "/consumibles/", "/movimientos/operaciones"])
+@pytest.mark.parametrize("pagina", ["abc", "0", "-1"])
+def test_listado_con_pagina_invalida_responde_400(logueado, base, ruta, pagina):
+    base(resultado=[])
+    respuesta = logueado.get(f"{ruta}?pagina={pagina}")
+    assert respuesta.status_code == 400
+
+
+@pytest.mark.parametrize("ruta,por_pagina", [
+    ("/herramientas/", 10),
+    ("/consumibles/", 10),
+    ("/movimientos/operaciones", 3),
+])
+def test_listado_devuelve_la_pagina_pedida_y_el_total(logueado, base, ruta, por_pagina):
+    cursor = base(resultado=[{"id": 1}], total=25)
+    respuesta = logueado.get(f"{ruta}?pagina=2")
+    assert respuesta.status_code == 200
+    assert respuesta.get_json() == {
+        "datos": [{"id": 1}],
+        "total_registros": 25,
+        "pagina": 2,
+        "registros_por_pagina": por_pagina,
+    }
+    consulta, parametros = cursor.consultas[1]
+    assert consulta.rstrip().endswith("LIMIT %s OFFSET %s")
+    assert parametros[-2:] == [por_pagina, por_pagina]
