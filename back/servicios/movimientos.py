@@ -184,7 +184,7 @@ def obtener_resumen(cursor:object, nodo_id:int)->list:
     """
     query = """
         SELECT 
-            DISTINCT(SELECT count(distinct operacion) as total_mes FROM inventario.movimientos
+            DISTINCT(SELECT count(distinct operacion) as total_mes FROM movimientos
             where nodo_id = 1) as total_mes,
             COUNT(m.herramientas_id) as total_herramientas,
             (

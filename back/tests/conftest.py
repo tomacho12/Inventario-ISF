@@ -14,6 +14,19 @@ import pytest
 from app import app as aplicacion
 
 
+def pytest_collection_modifyitems(items):
+    '''
+    Marca cada test segun su carpeta, para poder correrlos por separado:
+        pytest -m unit         -> tests/*.py (base simulada, no necesitan MySQL)
+        pytest -m integracion  -> tests/integracion/ (MySQL real)
+    '''
+    for item in items:
+        if "integracion" in item.path.parts:
+            item.add_marker(pytest.mark.integracion)
+        else:
+            item.add_marker(pytest.mark.unit)
+
+
 class CursorFalso:
     '''
     Imita al cursor de mysql.connector: devuelve "resultado" o lanza "error" al ejecutar.
