@@ -51,6 +51,11 @@
                         Consumibles
                     </a>
 
+                    <a href="{{ url_for('botas') }}" class="enlace-navegacion {% if request.endpoint == 'botas' %}activo{% endif %}">
+                        <span>👢</span>
+                        Botas
+                    </a>
+
                     <a href="{{url_for('obras')}}" class="enlace-navegacion {% if request.endpoint == 'obras' %}activo{% endif %}">
                         <span>🏗</span>
                         Obras

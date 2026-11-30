@@ -1,4 +1,5 @@
 '''Tests de como responden las rutas ante los distintos errores'''
+import pytest
 from errores_mysql import ERROR_CLAVE_FORANEA, ERROR_DUPLICADO, ERROR_EN_USO
 
 HERRAMIENTA = {
@@ -109,3 +110,37 @@ def test_login_con_email_inexistente_responde_401(cliente, base):
     respuesta = cliente.post("/", json={"email": "nadie@isf.org", "password": "1234"})
     assert respuesta.status_code == 401
     assert respuesta.get_json() == {"error": "Email o Contraseña incorrectos."}
+
+
+# Listar consumibles
+
+def test_listar_consumibles_sin_login_responde_401(cliente, base):
+    base()
+    respuesta = cliente.get("/consumibles/")
+    assert respuesta.status_code == 401
+
+
+def test_listar_consumibles_sin_filtros_solo_filtra_por_nodo(logueado, base):
+    cursor = base(resultado=[])
+    respuesta = logueado.get("/consumibles/")
+    assert respuesta.status_code == 200
+    assert respuesta.get_json() == {"datos": []}
+    consulta, parametros = cursor.consultas[0]
+    assert parametros == [1]
+    assert "c.cantidad > 0" not in consulta
+
+
+def test_listar_consumibles_aplica_los_filtros(logueado, base):
+    cursor = base(resultado=[])
+    respuesta = logueado.get("/consumibles/?tipo=18&obra=2&con_stock=true")
+    assert respuesta.status_code == 200
+    consulta, parametros = cursor.consultas[0]
+    assert parametros == [1, 18, 2]
+    assert "c.cantidad > 0" in consulta
+
+
+@pytest.mark.parametrize("query", ["tipo=abc", "tipo=0", "obra=-1", "con_stock=si"])
+def test_listar_consumibles_con_filtro_invalido_responde_400(logueado, base, query):
+    base(resultado=[])
+    respuesta = logueado.get(f"/consumibles/?{query}")
+    assert respuesta.status_code == 400

@@ -1,20 +1,30 @@
-
 import { URL_API } from "../configuracion.js";
 
 /**
- * Obtiene los consumibles disponibles para un movimiento
- * desde la obra de origen indicada.
+ * Obtiene los consumibles del nodo del usuario.
  *
- * @param {number} id_obra - Identificador de la obra de origen.
- * @returns {Promise<Object>} Consumibles disponibles.
+ * Ejemplos:
+ *   obtener_consumibles()                                   → todos
+ *   obtener_consumibles({ tipo: id_botas })                 → página Botas
+ *   obtener_consumibles({ obra: 1, con_stock: true })       → popup de movimientos
+ *
+ * @param {Object} [filtros]
+ * @param {number} [filtros.tipo] - Id del tipo de consumible.
+ * @param {number} [filtros.obra] - Id de la obra donde están.
+ * @param {boolean} [filtros.con_stock] - true para excluir los que tienen cantidad 0.
+ * @returns {Promise<Object>} Respuesta con los consumibles en "datos".
  */
-export async function obtener_consumibles_para_movimiento(id_obra) {
-    const parametros = new URLSearchParams({
-        obra: id_obra
-    });
+export async function obtener_consumibles(filtros = {}) {
+    const parametros = new URLSearchParams();
+
+    for (const [clave, valor] of Object.entries(filtros)) {
+        if (valor !== undefined && valor !== null && valor !== "") {
+            parametros.append(clave, valor);
+        }
+    }
 
     const respuesta = await fetch(
-        `${URL_API}/consumibles/para-movimiento?${parametros.toString()}`,
+        `${URL_API}/consumibles/?${parametros.toString()}`,
         {
             credentials: "include"
         }
