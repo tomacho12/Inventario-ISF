@@ -1,90 +1,55 @@
-/**
- * Filtros de la página Botas.
- *
- * Por ahora se filtra en el navegador sobre todas las botas del nodo,
- * porque el listado no está paginado. Cuando se agregue la paginación
- * en el back, estos filtros deberían pasar a ser parámetros de la consulta.
- */
+import { configurar_filtro_select } from "../../componentes/filtro_select.js";
+import { obtener_obras } from "../../servicios/obras.js";
+
+// Talles de calzado que se ofrecen en el filtro
+const TALLE_MINIMO = 35;
+const TALLE_MAXIMO = 46;
 
 /**
- * Agrega opciones a un select sin repetir valores.
+ * Configura los filtros de la página Botas (búsqueda, obra y talle).
+ * Los filtros se aplican en el back: cada cambio vuelve a la página 1
+ * y recarga la tabla.
  *
- * @param {HTMLSelectElement} select
- * @param {Array<{valor: string, texto: string}>} opciones
+ * @param {Object} filtros - Objeto compartido de filtros de la vista.
+ * @param {Function} al_filtrar - Recarga la tabla con los filtros actuales.
  */
-function agregar_opciones(select, opciones) {
-    opciones.forEach(function ({ valor, texto }) {
+export function configurar_filtros_botas(filtros, al_filtrar) {
+    const aplicar = () => {
+        filtros.pagina = 1;
+        al_filtrar();
+    };
+
+    configurar_filtro_select({
+        idSelect: "obra",
+        obtenerOpciones: obtener_obras,
+        claveFiltro: "obra",
+        campoTexto: "nombre",
+        filtros,
+        onCambio: aplicar,
+    });
+
+    const select_talle = document.getElementById("filtro-talle");
+    for (let talle = TALLE_MINIMO; talle <= TALLE_MAXIMO; talle++) {
         const opcion = document.createElement("option");
-        opcion.value = valor;
-        opcion.textContent = texto;
-        select.append(opcion);
-    });
-}
-
-/**
- * Llena los selects de obra y talle con los valores presentes en las botas.
- *
- * @param {Array<Object>} botas
- */
-export function cargar_opciones_filtros(botas) {
-    const obras = new Map();
-    const talles = new Set();
-
-    botas.forEach(function (bota) {
-        if (bota.obras_id !== null) {
-            obras.set(String(bota.obras_id), bota.obra);
-        }
-        if (bota.talle !== null) {
-            talles.add(bota.talle);
-        }
+        opcion.value = talle;
+        opcion.textContent = talle;
+        select_talle.append(opcion);
+    }
+    select_talle.addEventListener("change", () => {
+        filtros.talle = select_talle.value;
+        aplicar();
     });
 
-    agregar_opciones(
-        document.getElementById("obra"),
-        [...obras].map(([valor, texto]) => ({ valor, texto }))
-    );
+    const buscar = document.getElementById("buscar");
+    const aplicar_busqueda = () => {
+        filtros.buscar = buscar.value.trim();
+        aplicar();
+    };
 
-    agregar_opciones(
-        document.getElementById("filtro-talle"),
-        [...talles]
-            .sort((a, b) => a.localeCompare(b, "es", { numeric: true }))
-            .map(talle => ({ valor: talle, texto: talle }))
-    );
-}
-
-/**
- * Devuelve las botas que cumplen con los filtros elegidos en la página.
- *
- * @param {Array<Object>} botas
- * @returns {Array<Object>}
- */
-export function aplicar_filtros(botas) {
-    const texto = document.getElementById("buscar").value.trim().toLowerCase();
-    const obra = document.getElementById("obra").value;
-    const talle = document.getElementById("filtro-talle").value;
-
-    return botas.filter(function (bota) {
-        const coincide_texto = !texto
-            || (bota.modelo || "").toLowerCase().includes(texto)
-            || (bota.marca || "").toLowerCase().includes(texto);
-        const coincide_obra = !obra || String(bota.obras_id) === obra;
-        const coincide_talle = !talle || bota.talle === talle;
-
-        return coincide_texto && coincide_obra && coincide_talle;
-    });
-}
-
-/**
- * Conecta el botón Filtrar y la tecla Enter del buscador.
- *
- * @param {Function} al_filtrar - Se llama cada vez que cambian los filtros.
- */
-export function configurar_filtros(al_filtrar) {
-    document.getElementById("boton-filtrar").addEventListener("click", al_filtrar);
-
-    document.getElementById("buscar").addEventListener("keydown", function (evento) {
+    document.getElementById("boton-filtrar").addEventListener("click", aplicar_busqueda);
+    buscar.addEventListener("keydown", (evento) => {
         if (evento.key === "Enter") {
-            al_filtrar();
+            aplicar_busqueda();
         }
     });
 }

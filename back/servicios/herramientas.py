@@ -2,9 +2,9 @@
 from repositorios.herramientas import HerramientaRepositorio
 
 
-def obtener(cursor, filtros, nodo_id):
+def obtener(cursor, filtros, nodo_id, pagina=1):
     repositorio = HerramientaRepositorio(cursor)
-    return repositorio.obtener(filtros, nodo_id)
+    return repositorio.obtener(filtros, nodo_id, pagina)
 
 def obtener_por_id(cursor, herramienta_id, nodo_id=None, es_admin=False):
     repositorio = HerramientaRepositorio(cursor)

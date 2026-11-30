@@ -1,3 +1,6 @@
+from paginacion import paginar
+
+
 
 class HerramientaRepositorio:
     """Centraliza las consultas SQL relacionadas con las herramientas."""
@@ -5,14 +8,20 @@ class HerramientaRepositorio:
     def __init__(self, cursor):
         self.cursor = cursor
 
-    def obtener(self, filtros, nodo_id):
+    def obtener(self, filtros, nodo_id, pagina=1):
         """Obtiene las herramientas aplicando filtros y paginación."""
 
-        registro_por_pagina = 10
-        pagina = max(1, int(filtros.get("pagina", 1)))
-        offset = (pagina - 1) * registro_por_pagina
-
-        consulta_base = """
+        consulta = """
+            SELECT
+                h.id,
+                th.tipos,
+                m.nombre AS marca,
+                h.modelo,
+                h.serie,
+                h.fecha_compra,
+                e.estado,
+                o.nombre AS ubicacion,
+                h.comentarios
             FROM herramientas h
             LEFT JOIN tipos_herramientas th
                 ON h.tipos_herramientas_id = th.id
@@ -37,38 +46,12 @@ class HerramientaRepositorio:
 
         for nombre, columna in filtros_sql.items():
             if nombre in filtros:
-                consulta_base += f" AND {columna} = %s"
+                consulta += f" AND {columna} = %s"
                 parametros.append(filtros[nombre])
 
-        consulta_cantidad = "SELECT COUNT(*) AS total " + consulta_base
-        self.cursor.execute(consulta_cantidad, parametros)
-        total_registros = self.cursor.fetchone()["total"]
+        consulta += " ORDER BY h.id"
 
-        consulta = f"""
-            SELECT
-                h.id,
-                th.tipos,
-                m.nombre AS marca,
-                h.modelo,
-                h.serie,
-                h.fecha_compra,
-                e.estado,
-                o.nombre AS ubicacion,
-                h.comentarios
-            {consulta_base}
-            ORDER BY h.id
-            LIMIT %s OFFSET %s
-        """
-
-        self.cursor.execute(
-            consulta,
-            parametros + [registro_por_pagina, offset]
-        )
-
-        return {
-            "datos": self.cursor.fetchall(),
-            "total_registros": total_registros,
-        }
+        return paginar(self.cursor, consulta, parametros, pagina)
 
     def obtener_por_id(self, herramienta_id, nodo_id=None, es_admin=False):
         """Obtiene una herramienta por ID respetando los permisos por nodo."""

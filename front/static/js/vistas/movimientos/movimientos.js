@@ -4,6 +4,7 @@ import { crear_resumen } from "./resumen_movimiento.js";
 import { configurar_filtros_movimientos } from "./filtros.js";
 import { configurar_boton_limpiar_filtros } from "../../componentes/boton_limpiar_filtros.js";
 import { configurar_popup_movimiento } from "./popup_movimiento.js";
+import { paginacion } from "../../utilidades.js";
 
 const FILTROS = {pagina: 1};
 const CLAVES_FILTROS = [ "ubicacion_origen", "ubicacion_destino", "colaborador", "operacion"];
@@ -35,9 +36,16 @@ async function cargar_movimientos() {
     const lista_movimientos = document.getElementById("lista-movimientos");
     lista_movimientos.innerHTML = "";
 
-    for (const dato of operaciones) {
+    for (const dato of operaciones.datos) {
         crear_tarjeta(dato);
     }
+
+    paginacion(
+        operaciones.total_registros,
+        operaciones.registros_por_pagina,
+        cargar_movimientos,
+        FILTROS
+    );
     const resumen_movimientos = await obtener_resumen_movimientos(FILTROS);
     crear_resumen(resumen_movimientos);
 }

@@ -15,12 +15,18 @@ from app import app as aplicacion
 
 
 class CursorFalso:
-    '''Imita al cursor de mysql.connector: devuelve "resultado" o lanza "error" al ejecutar'''
+    '''
+    Imita al cursor de mysql.connector: devuelve "resultado" o lanza "error" al ejecutar.
 
-    def __init__(self, resultado=None, error=None, rowcount=1):
+    Para los listados paginados, la consulta que cuenta registros devuelve
+    {"total": total} y la de la pagina devuelve "resultado".
+    '''
+
+    def __init__(self, resultado=None, error=None, rowcount=1, total=0):
         self.resultado = resultado
         self.error = error
         self.rowcount = rowcount
+        self.total = total
         self.lastrowid = 1
         self.consultas = []
 
@@ -30,6 +36,9 @@ class CursorFalso:
             raise self.error
 
     def fetchone(self):
+        ultima_consulta = self.consultas[-1][0] if self.consultas else ""
+        if "AS consulta_paginada" in ultima_consulta:
+            return {"total": self.total}
         return self.resultado
 
     def fetchall(self):
@@ -69,9 +78,10 @@ def base(monkeypatch):
     Reemplaza la base de datos en todas las rutas.
 
     Uso: cursor = base(resultado={...}) o base(error=IntegrityError(...))
+    Listados paginados: base(resultado=[...], total=25)
     '''
-    def configurar(resultado=None, error=None, rowcount=1):
-        cursor = CursorFalso(resultado, error, rowcount)
+    def configurar(resultado=None, error=None, rowcount=1, total=0):
+        cursor = CursorFalso(resultado, error, rowcount, total)
         conexion = ConexionFalsa()
         for nombre, modulo in list(sys.modules.items()):
             if nombre.startswith("rutas.") and hasattr(modulo, "abrir_conexion"):

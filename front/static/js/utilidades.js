@@ -63,25 +63,39 @@ export async function agregar_datos(tabla, datos,claves) {
 }
 
 /*
-Esta funcion se encarga de crear la paginacion de la tabla de herramientas.
+Esta funcion se encarga de crear la paginacion de un listado.
+La usan todas las vistas paginadas (herramientas, botas, movimientos).
 
 Pre-condicion:
     Se debe pasar
         - El total de registros obtenidos desde el back
         - el registro por pagina especificando la cantidad de registros que queremos que figuren en la vista
+        - la funcion que vuelve a cargar el listado
+        - el objeto de filtros de la vista (se usa filtros.pagina)
+    En la vista tiene que existir un contenedor con id "paginacion".
 
 Pos-condicion:
-    Crea botones conformando la paginacion de la vista.
+    Crea un boton por pagina dentro de #paginacion y marca la pagina actual.
+    Si hay una sola pagina (o ninguna) no muestra botones.
 */
 export function paginacion(total, registros_por_pagina, cargar_tabla, filtros){
     const paginas = document.getElementById("paginacion");
 
     paginas.innerHTML = "";
     const cantidad_de_paginas = Math.ceil(total / registros_por_pagina);
-    
+    const pagina_actual = Number(filtros.pagina) || 1;
+
+    if (cantidad_de_paginas <= 1) {
+        return;
+    }
+
     for (let numero=1; numero <= cantidad_de_paginas; numero ++){
         const boton = document.createElement("button");
+        boton.type = "button";
         boton.innerText = numero;
+        if (numero === pagina_actual) {
+            boton.classList.add("pagina-activa");
+        }
         boton.addEventListener("click", function(){
             filtros.pagina = numero;
             cargar_tabla();

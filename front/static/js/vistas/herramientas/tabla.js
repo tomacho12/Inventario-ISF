@@ -1,5 +1,5 @@
 import { obtener_herramientas } from "../../servicios/herramientas.js";
-import { CLAVES_HERRAMIENTAS, COLUMNAS_HERRAMIENTAS, REGISTRO_POR_PAGINA } from "../../configuracion.js";
+import { CLAVES_HERRAMIENTAS, COLUMNAS_HERRAMIENTAS } from "../../configuracion.js";
 import { crear_cabecera, agregar_datos, paginacion } from "../../utilidades.js";
 
 /**
@@ -21,7 +21,7 @@ export async function cargar_tabla_herramientas(filtros) {
     agregar_datos(tabla, herramientas.datos, CLAVES_HERRAMIENTAS);
     paginacion(
         herramientas.total_registros,
-        REGISTRO_POR_PAGINA,
+        herramientas.registros_por_pagina,
         () => cargar_tabla_herramientas(filtros),
         filtros
     );
