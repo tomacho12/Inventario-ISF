@@ -1,4 +1,5 @@
 from flask import jsonify
+import mysql.connector
 from werkzeug.exceptions import HTTPException
 import traceback
 import re
@@ -38,6 +39,24 @@ def registrar_manejadores(app):
     def base_no_disponible(error):
         '''Responde 503 en cualquier ruta cuando la base de datos no esta disponible'''
         return jsonify({"error": "La base de datos no está disponible"}), 503
+
+    @app.errorhandler(mysql.connector.Error)
+    def error_mysql(error):
+        '''
+        Responde los errores de MySQL que no atrapo la ruta:
+            1062 (valor repetido)                 -> 400
+            1452 (clave foranea inexistente)      -> 400
+            1451 (registro usado por otra tabla)  -> 409
+            cualquier otro                        -> 500
+        '''
+        if error.errno == 1062:
+            return jsonify({"error": mensaje_duplicado(error)}), 400
+        if error.errno == 1452:
+            return jsonify({"error": mensaje_clave_foranea(error)}), 400
+        if error.errno == 1451:
+            return jsonify({"error": mensaje_registro_en_uso(error)}), 409
+        traceback.print_exc()
+        return jsonify({"error": "Server error"}), 500
 
     @app.errorhandler(HTTPException)
     def error_http(error):

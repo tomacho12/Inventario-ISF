@@ -96,9 +96,12 @@ def base(monkeypatch):
     def configurar(resultado=None, error=None, rowcount=1, total=0):
         cursor = CursorFalso(resultado, error, rowcount, total)
         conexion = ConexionFalsa()
+        abrir_falsa = lambda: (conexion, cursor)
+        # conexion_base() la busca en el modulo conexion
+        monkeypatch.setattr(sys.modules["conexion"], "abrir_conexion", abrir_falsa)
         for nombre, modulo in list(sys.modules.items()):
             if nombre.startswith("rutas.") and hasattr(modulo, "abrir_conexion"):
-                monkeypatch.setattr(modulo, "abrir_conexion", lambda: (conexion, cursor))
+                monkeypatch.setattr(modulo, "abrir_conexion", abrir_falsa)
         return cursor
 
     return configurar

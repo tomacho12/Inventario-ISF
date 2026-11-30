@@ -68,3 +68,27 @@ def test_no_se_puede_mover_a_una_obra_de_otro_nodo(admin, consultar):
     respuesta = admin.post("/movimientos/operaciones", json=operacion(ids, destino=obra_otro_nodo))
 
     assert respuesta.status_code == 400
+
+
+# Resumen del mes (panel derecho de la pagina Movimientos)
+
+def test_resumen_solo_cuenta_el_mes_actual(admin, consultar):
+    # Las operaciones del seed son de meses anteriores
+    del_mes = consultar("""
+        SELECT COUNT(*) AS total FROM movimientos
+        WHERE nodo_id = 1 AND YEAR(fecha) = YEAR(CURRENT_DATE()) AND MONTH(fecha) = MONTH(CURRENT_DATE())
+    """)[0]["total"]
+    assert del_mes == 0
+
+    resumen = admin.get("/movimientos/operaciones/resumen").get_json()
+
+    assert resumen == {"total_mes": 0, "total_herramientas": 0, "total_obras": 0}
+
+
+def test_resumen_cuenta_la_operacion_registrada_hoy(admin, consultar, base_limpia):
+    ids = herramientas_en_obra(consultar, ORIGEN, 2)
+    admin.post("/movimientos/operaciones", json=operacion(ids))
+
+    resumen = admin.get("/movimientos/operaciones/resumen").get_json()
+
+    assert resumen == {"total_mes": 1, "total_herramientas": 2, "total_obras": 2}

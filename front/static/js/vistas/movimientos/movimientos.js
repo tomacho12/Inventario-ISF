@@ -47,7 +47,7 @@ async function cargar_movimientos() {
         FILTROS
     );
     const resumen_movimientos = await obtener_resumen_movimientos(FILTROS);
-    crear_resumen(resumen_movimientos);
+    crear_resumen(resumen_movimientos, operaciones.total_registros);
 }
 /**
  * Reestablece filtro a defaoult

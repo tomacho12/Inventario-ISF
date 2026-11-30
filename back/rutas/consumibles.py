@@ -1,9 +1,8 @@
 from flask import Blueprint, request, jsonify
-from conexion import abrir_conexion, cerrar_conexion
+from conexion import conexion_base
 from utilidades import verificar_token
 from paginacion import leer_pagina
 from servicios import consumibles as consumibles_service
-import mysql.connector
 
 consumibles_db = Blueprint("consumibles", __name__)
 
@@ -35,36 +34,31 @@ def obtener_consumibles(datos_token):
         talle: talle exacto (solo elementos de proteccion).
         buscar: texto a buscar en el nombre, el modelo o la marca.
     '''
-    conexion = None
-    cursor = None
+    pagina, error = leer_pagina(request.args)
+    if error:
+        return jsonify({"error": error}), 400
 
-    try:
-        pagina, error = leer_pagina(request.args)
-        if error:
-            return jsonify({"error": error}), 400
+    tipo_id, error = leer_id_opcional("tipo")
+    if error:
+        return jsonify({"error": error}), 400
 
-        tipo_id, error = leer_id_opcional("tipo")
-        if error:
-            return jsonify({"error": error}), 400
+    obra_id, error = leer_id_opcional("obra")
+    if error:
+        return jsonify({"error": error}), 400
 
-        obra_id, error = leer_id_opcional("obra")
-        if error:
-            return jsonify({"error": error}), 400
+    con_stock = request.args.get("con_stock", "false").lower()
+    if con_stock not in ("true", "false"):
+        return jsonify({
+            "error": "El parámetro con_stock debe ser true o false."
+        }), 400
 
-        con_stock = request.args.get("con_stock", "false").lower()
-        if con_stock not in ("true", "false"):
-            return jsonify({
-                "error": "El parámetro con_stock debe ser true o false."
-            }), 400
+    talle = request.args.get("talle", "").strip() or None
+    if talle is not None and len(talle) > 10:
+        return jsonify({"error": "El parámetro talle es inválido."}), 400
 
-        talle = request.args.get("talle", "").strip() or None
-        if talle is not None and len(talle) > 10:
-            return jsonify({"error": "El parámetro talle es inválido."}), 400
+    buscar = request.args.get("buscar", "").strip() or None
 
-        buscar = request.args.get("buscar", "").strip() or None
-
-        conexion, cursor = abrir_conexion()
-
+    with conexion_base() as (conexion, cursor):
         datos = consumibles_service.obtener(
             cursor,
             datos_token["usuario"]["nodo_id"],
@@ -75,14 +69,4 @@ def obtener_consumibles(datos_token):
             talle=talle,
             buscar=buscar
         )
-
         return jsonify(datos), 200
-
-    except mysql.connector.Error as error:
-        print(error)
-        return jsonify({
-            "error": "No se pudieron obtener los consumibles."
-        }), 500
-
-    finally:
-        cerrar_conexion(conexion, cursor)

@@ -32,12 +32,18 @@ function crear_enlace_historial() {
 }
 
 
-export async function crear_resumen(datos_resumen) {
+/**
+ * Arma el resumen del mes (panel derecho) y el contador del listado.
+ *
+ * @param {Object} datos_resumen - Totales del mes (total_mes, total_herramientas, total_obras).
+ * @param {number} total_operaciones - Operaciones del listado con los filtros actuales.
+ */
+export async function crear_resumen(datos_resumen, total_operaciones) {
 
     const div_total_mov = document.getElementById("informacion-movimientos");
     div_total_mov.innerText = ""
     const strong = document.createElement("strong")
-    strong.innerText = `Mostrando ${datos_resumen["total_mes"]} movimientos`
+    strong.innerText = `Mostrando ${total_operaciones} movimientos`
 
     div_total_mov.append(strong)
 

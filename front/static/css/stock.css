@@ -1,3 +1,15 @@
+/* ==========================================================
+   Estilos comunes de las páginas de stock (Consumibles y Botas):
+   encabezado, filtros, tabla, popup y formulario.
+   Cada página carga este archivo y después el suyo, que solo
+   tiene lo propio de esa página.
+   La paginación común está en base.css.
+========================================================== */
+
+/* ================================
+   ENCABEZADO
+================================ */
+
 .encabezado-pagina {
     display: flex;
     justify-content: space-between;
@@ -18,16 +30,22 @@
 }
 
 
-/* BOTÓN AGREGAR */
+/* ================================
+   BOTÓN AGREGAR
+================================ */
 
 .boton-agregar {
     padding: 10px 18px;
     border: none;
     border-radius: 6px;
+
     background: #00AEEF;
     color: #ffffff;
+
     font-size: 14px;
     cursor: pointer;
+
+    transition: background 0.2s;
 }
 
 .boton-agregar:hover {
@@ -35,7 +53,9 @@
 }
 
 
-/* FILTROS */
+/* ================================
+   FILTROS
+================================ */
 
 .contenedor-filtros {
     display: flex;
@@ -99,7 +119,9 @@
 }
 
 
-/* TABLA */
+/* ================================
+   TABLA
+================================ */
 
 .contenedor-tabla {
     padding: 20px;
@@ -125,6 +147,7 @@
 
 .encabezado-tabla span {
     display: block;
+
     margin-top: 5px;
 
     color: #7f8b97;
@@ -132,7 +155,9 @@
 }
 
 
-/* SCROLL TABLA */
+/* ================================
+   SCROLL TABLA
+================================ */
 
 .tabla-scroll {
     width: 100%;
@@ -144,7 +169,9 @@
 }
 
 
-/* TABLA */
+/* ================================
+   TABLA
+================================ */
 
 table {
     width: 100%;
@@ -185,7 +212,9 @@ tbody tr:hover {
 }
 
 
-/* ACCIONES */
+/* ================================
+   ACCIONES
+================================ */
 
 .acciones-tabla {
     display: flex;
@@ -219,15 +248,9 @@ tbody tr:hover {
 }
 
 
-/* PAGINACIÓN: estilos comunes en base.css */
-
-#pagina-actual {
-    color: #aab4bd;
-    font-size: 13px;
-}
-
-
-/* POPUP */
+/* ================================
+   POPUP
+================================ */
 
 .popup {
     position: fixed;
@@ -261,7 +284,9 @@ tbody tr:hover {
 }
 
 
-/* ENCABEZADO POPUP */
+/* ================================
+   ENCABEZADO POPUP
+================================ */
 
 .popup-encabezado {
     display: flex;
@@ -302,11 +327,14 @@ tbody tr:hover {
 }
 
 
-/* FORMULARIO */
+/* ================================
+   FORMULARIO
+================================ */
 
 .formulario-grid {
     display: grid;
     grid-template-columns: repeat(2, 1fr);
+
     gap: 18px;
 }
 
@@ -342,7 +370,9 @@ tbody tr:hover {
 }
 
 
-/* ACCIONES FORMULARIO */
+/* ================================
+   ACCIONES FORMULARIO
+================================ */
 
 .acciones-formulario {
     display: flex;
@@ -390,8 +420,9 @@ tbody tr:hover {
 }
 
 
-
-/* RESPONSIVE */
+/* ================================
+   RESPONSIVE
+================================ */
 
 @media (max-width: 900px) {
 
