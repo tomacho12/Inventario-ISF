@@ -78,27 +78,8 @@
 
     <div class="tabla-scroll">
 
-        <table>
-
-            <thead>
-
-                <tr>
-                    <th>ID</th>
-                    <th>Modelo</th>
-                    <th>Marca</th>
-                    <th>Talle</th>
-                    <th>Cantidad</th>
-                    <th>Obra</th>
-                    <th>Acciones</th>
-                </tr>
-
-            </thead>
-
-
-            <tbody id="tabla-botas">
-                <!-- Registros cargados mediante JS -->
-            </tbody>
-
+        <!-- Cabecera y registros cargados mediante JS (vistas/botas/tabla.js) -->
+        <table id="tabla-botas">
         </table>
 
     </div>
@@ -120,9 +101,11 @@
         Página 1
     </span>
 
+    <!-- Paginación deshabilitada hasta que el back pagine los consumibles -->
     <button
         id="pagina-siguiente"
         class="boton-paginacion"
+        disabled
     >
         ›
     </button>
@@ -261,9 +244,12 @@
                 </button>
 
 
+                <!-- Deshabilitado hasta que exista POST /consumibles/ -->
                 <button
                     type="submit"
                     class="boton-guardar"
+                    disabled
+                    title="Todavía no disponible"
                 >
                     Guardar
                 </button>
@@ -276,4 +262,8 @@
 
 </div>
 
+{% endblock %}
+
+{% block scripts %}
+<script type="module" src="{{ url_for('static', filename='js/vistas/botas/botas_vistas.js') }}"></script>
 {% endblock %}

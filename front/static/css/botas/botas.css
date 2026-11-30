@@ -415,6 +415,12 @@ tbody tr:hover {
     background: #0098d1;
 }
 
+.boton-guardar:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+}
+
+
 
 /* RESPONSIVE */
 
