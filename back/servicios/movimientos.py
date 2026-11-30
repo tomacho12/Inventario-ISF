@@ -170,46 +170,41 @@ def obtener_operaciones_por_id(cursor:object, id:int)->list:
     datos = cursor.fetchall()
     return datos
 
-def obtener_resumen(cursor:object, nodo_id:int)->list:
+def obtener_resumen(cursor:object, nodo_id:int)->dict:
     """
-    Obtiene los datos que constituyen el resumen del esquema movimientos.
-    cantidad de movimientos
-    herramientas trasladadas
-    cantidad de obras
+    Obtiene el resumen del mes actual de los movimientos del nodo:
+        total_mes: cantidad de operaciones
+        total_herramientas: cantidad de herramientas trasladadas
+        total_obras: cantidad de obras distintas involucradas (origen o destino)
 
     Pre-condicion:
         - Es necesario pasar el cursor previamente creado
     Pos-condicion:
-        - Devuelve los datos del resumen 
+        - Devuelve un diccionario con los tres totales
     """
-    query = """
-        SELECT 
-            DISTINCT(SELECT count(distinct operacion) as total_mes FROM movimientos
-            where nodo_id = 1) as total_mes,
-            COUNT(m.herramientas_id) as total_herramientas,
+    del_mes_y_nodo = """
+        nodo_id = %s
+        AND YEAR(fecha) = YEAR(CURRENT_DATE())
+        AND MONTH(fecha) = MONTH(CURRENT_DATE())
+    """
+    query = f"""
+        SELECT
+            COUNT(DISTINCT operacion) AS total_mes,
+            COUNT(herramientas_id) AS total_herramientas,
             (
-                SELECT COUNT(*)
+                SELECT COUNT(DISTINCT obra)
                 FROM (
-                    SELECT ubicacion_origen AS obra
-                    FROM movimientos
-                    WHERE MONTH(fecha) = MONTH(CURRENT_DATE())
-                    AND YEAR(fecha) = YEAR(CURRENT_DATE())
-
+                    SELECT ubicacion_origen AS obra FROM movimientos WHERE {del_mes_y_nodo}
                     UNION
-
-                    SELECT ubicacion_destino AS obra
-                    FROM movimientos
-                    WHERE MONTH(fecha) = MONTH(CURRENT_DATE())
-                    AND YEAR(fecha) = YEAR(CURRENT_DATE())
+                    SELECT ubicacion_destino AS obra FROM movimientos WHERE {del_mes_y_nodo}
                 ) AS obras
+                WHERE obra IS NOT NULL
             ) AS total_obras
-        FROM movimientos m
-        WHERE MONTH(m.fecha) = MONTH(CURRENT_DATE()) and m.nodo_id = %s
-        AND YEAR(m.fecha) = YEAR(CURRENT_DATE());
+        FROM movimientos
+        WHERE {del_mes_y_nodo}
     """
-    cursor.execute(query, (nodo_id, ))
-    datos = cursor.fetchone()
-    return datos
+    cursor.execute(query, (nodo_id, nodo_id, nodo_id))
+    return cursor.fetchone()
 
 def insertar_dato(cursor, datos):
     """

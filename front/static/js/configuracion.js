@@ -8,9 +8,6 @@ export const CLAVES_HERRAMIENTAS = ["id","tipos","marca", "modelo", "serie", "es
 export const COLUMNAS_BOTAS = ["ID", "Modelo", "Marca", "Talle", "Cantidad", "Obra"]
 export const CLAVES_BOTAS = ["id", "modelo", "marca", "talle", "cantidad", "obra"]
 
-// Paginacion
-export const REGISTRO_POR_PAGINA = 10
-
 // DashBoard
 export const TARJETAS = {
     'Total Herramientas': {

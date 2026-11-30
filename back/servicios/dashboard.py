@@ -55,25 +55,31 @@ def obtener_ultimos_movimientos(cursor:object, nodo_id:int)->list:
     Pre-condicion:
         - Es necesario que se envie el cursor previamente creado
     Pos-condicion:
-        - Devuelve una lista con los datos correspondientes a los ultimos 5 movimientos
+        - Devuelve una lista con los ultimos 5 movimientos del nodo (el mas reciente primero),
+          con el tipo de cada herramienta y el nombre de las obras de origen y destino
     """
     query = """
-    SELECT 
-        TH.TIPOS AS herramientas,
-        M.fecha,
-        O.ubicacion AS ubicacion_origen,
-        OD.ubicacion AS ubicacion_destino,
-        U.NOMBRE as usuario
-    FROM movimientos M
-    INNER JOIN tipos_herramientas TH 
-        ON M.herramientas_id = TH.ID
-    INNER JOIN obras O 
-        ON M.ubicacion_origen = O.ID
-    INNER JOIN obras OD 
-        ON M.ubicacion_destino = OD.ID
-    INNER JOIN usuarios U 
-        ON M.colaborador = U.ID
-    WHERE M.nodo_id = %s LIMIT 5;
+    SELECT
+        th.tipos AS herramientas,
+        m.fecha,
+        o.nombre AS ubicacion_origen,
+        od.nombre AS ubicacion_destino,
+        u.nombre AS usuario
+    FROM movimientos m
+    INNER JOIN herramientas h
+        ON m.herramientas_id = h.id
+    INNER JOIN tipos_herramientas th
+        ON h.tipos_herramientas_id = th.id
+    -- LEFT JOIN: los ingresos no tienen origen y las devoluciones no tienen destino
+    LEFT JOIN obras o
+        ON m.ubicacion_origen = o.id
+    LEFT JOIN obras od
+        ON m.ubicacion_destino = od.id
+    INNER JOIN usuarios u
+        ON m.colaborador = u.id
+    WHERE m.nodo_id = %s
+    ORDER BY m.fecha DESC, m.id DESC
+    LIMIT 5
     """
     cursor.execute(query, (nodo_id, ))
     datos = cursor.fetchall()

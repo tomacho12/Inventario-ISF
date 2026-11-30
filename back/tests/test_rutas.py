@@ -19,35 +19,50 @@ OBRA = {"nombre": "Obra test", "ubicacion": "CABA", "fecha_inicio": None, "fecha
 
 # Obtener / actualizar / eliminar por id
 
-def test_obtener_obra_existente(cliente, base):
+def test_obras_sin_login_responde_401(cliente, base):
+    base()
+    assert cliente.get("/obras/").status_code == 401
+    assert cliente.post("/obras/crear", json=OBRA).status_code == 401
+
+
+def test_crear_obra_la_guarda_en_el_nodo_del_usuario(logueado, base):
+    cursor = base(resultado={"id": 1, **OBRA})
+    respuesta = logueado.post("/obras/crear", json=OBRA)
+    assert respuesta.status_code == 200
+    consulta, parametros = cursor.consultas[0]
+    assert "nodo_id" in consulta
+    assert parametros[-1] == 1
+
+
+def test_obtener_obra_existente(logueado, base):
     base(resultado={"id": 1, "nombre": "Obra test"})
-    respuesta = cliente.get("/obras/1")
+    respuesta = logueado.get("/obras/1")
     assert respuesta.status_code == 200
     assert respuesta.get_json()["nombre"] == "Obra test"
 
 
-def test_obtener_obra_inexistente_responde_404(cliente, base):
+def test_obtener_obra_inexistente_responde_404(logueado, base):
     base(resultado=None)
-    respuesta = cliente.get("/obras/99")
+    respuesta = logueado.get("/obras/99")
     assert respuesta.status_code == 404
     assert respuesta.get_json() == {"error": "Request not found"}
 
 
-def test_actualizar_obra_inexistente_responde_404(cliente, base):
+def test_actualizar_obra_inexistente_responde_404(logueado, base):
     base(resultado=None)
-    respuesta = cliente.put("/obras/actualizar/99", json=OBRA)
+    respuesta = logueado.put("/obras/actualizar/99", json=OBRA)
     assert respuesta.status_code == 404
 
 
-def test_eliminar_obra_inexistente_responde_404(cliente, base):
+def test_eliminar_obra_inexistente_responde_404(logueado, base):
     base(rowcount=0)
-    respuesta = cliente.delete("/obras/eliminar/99")
+    respuesta = logueado.delete("/obras/eliminar/99")
     assert respuesta.status_code == 404
 
 
-def test_eliminar_obra_en_uso_responde_409(cliente, base):
+def test_eliminar_obra_en_uso_responde_409(logueado, base):
     base(error=ERROR_EN_USO)
-    respuesta = cliente.delete("/obras/eliminar/1")
+    respuesta = logueado.delete("/obras/eliminar/1")
     assert respuesta.status_code == 409
     assert respuesta.get_json() == {
         "error": "No se puede eliminar porque tiene registros asociados en la tabla herramientas"

@@ -1,6 +1,6 @@
-from flask import Blueprint ,request, jsonify
-from conexion import conectar_deb, abrir_conexion, cerrar_conexion
-from utilidades import verificar_json
+from flask import Blueprint, request, jsonify
+from conexion import abrir_conexion, cerrar_conexion
+from utilidades import verificar_json, verificar_token
 from errores import mensaje_registro_en_uso
 from servicios import obras as obras_servicios
 import mysql.connector
@@ -8,15 +8,24 @@ import mysql.connector
 obras_db = Blueprint("obras", __name__)
 listado_columnas = ["nombre", "ubicacion", "fecha_inicio", "fecha_fin"]
 
+
+def datos_usuario(datos_token):
+    '''Devuelve (nodo_id, es_admin) del usuario logueado'''
+    usuario = datos_token["usuario"]
+    return usuario["nodo_id"], usuario["rol_id"] == 2
+
+
 @obras_db.route("/", methods=["GET"])
-def obtener_obras():
+@verificar_token
+def obtener_obras(datos_token):
     conexion = None
     cursor = None
 
     try:
         conexion, cursor = abrir_conexion()
+        nodo_id, _ = datos_usuario(datos_token)
 
-        datos = obras_servicios.obtener(cursor)
+        datos = obras_servicios.obtener(cursor, nodo_id)
 
         return jsonify(datos), 200
 
@@ -27,15 +36,18 @@ def obtener_obras():
     finally:
         cerrar_conexion(conexion, cursor)
 
+
 @obras_db.route("/<int:id>", methods=["GET"])
-def obtener_obras_id(id):
+@verificar_token
+def obtener_obras_id(datos_token, id):
     conexion = None
     cursor = None
 
     try:
         conexion, cursor = abrir_conexion()
+        nodo_id, es_admin = datos_usuario(datos_token)
 
-        dato = obras_servicios.obtener_por_id(cursor, id)
+        dato = obras_servicios.obtener_por_id(cursor, id, nodo_id, es_admin)
         if dato is None:
             return jsonify({"error": "Request not found"}), 404
 
@@ -48,8 +60,10 @@ def obtener_obras_id(id):
     finally:
         cerrar_conexion(conexion, cursor)
 
+
 @obras_db.route("/crear", methods=["POST"])
-def crear_obra():
+@verificar_token
+def crear_obra(datos_token):
     conexion = None
     cursor = None
 
@@ -61,10 +75,13 @@ def crear_obra():
             return jsonify(error), 400
 
         datos = request.get_json(silent=True)
-        obras_servicios.crear(cursor, datos)
+        nodo_id, es_admin = datos_usuario(datos_token)
+
+        obras_servicios.crear(cursor, datos, nodo_id)
         conexion.commit()
+
         id_creado = cursor.lastrowid
-        dato_creado = obras_servicios.obtener_por_id(cursor, id_creado)
+        dato_creado = obras_servicios.obtener_por_id(cursor, id_creado, nodo_id, es_admin)
         return jsonify(dato_creado), 200
 
     except mysql.connector.Error as error:
@@ -74,8 +91,10 @@ def crear_obra():
     finally:
         cerrar_conexion(conexion, cursor)
 
+
 @obras_db.route("/actualizar/<int:id>", methods=["PUT"])
-def actualizar_obra(id):
+@verificar_token
+def actualizar_obra(datos_token, id):
     conexion = None
     cursor = None
 
@@ -87,12 +106,15 @@ def actualizar_obra(id):
             return jsonify(error), 400
 
         datos = request.get_json(silent=True)
-        obras_servicios.actualizar(cursor, datos, id)
+        nodo_id, es_admin = datos_usuario(datos_token)
+
+        obras_servicios.actualizar(cursor, datos, id, nodo_id, es_admin)
         conexion.commit()
 
-        dato_actualizado = obras_servicios.obtener_por_id(cursor,id)
+        dato_actualizado = obras_servicios.obtener_por_id(cursor, id, nodo_id, es_admin)
         if dato_actualizado is None:
             return jsonify({"error": "Request not found"}), 404
+
         return jsonify(dato_actualizado), 200
 
     except mysql.connector.Error as error:
@@ -102,15 +124,18 @@ def actualizar_obra(id):
     finally:
         cerrar_conexion(conexion, cursor)
 
+
 @obras_db.route("/eliminar/<int:id>", methods=["DELETE"])
-def eliminar_obra(id):
+@verificar_token
+def eliminar_obra(datos_token, id):
     conexion = None
     cursor = None
 
     try:
         conexion, cursor = abrir_conexion()
+        nodo_id, es_admin = datos_usuario(datos_token)
 
-        obras_servicios.eliminar(cursor, id)
+        obras_servicios.eliminar(cursor, id, nodo_id, es_admin)
         if cursor.rowcount == 0:
             return jsonify({"error": "Request not found"}), 404
 

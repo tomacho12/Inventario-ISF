@@ -25,7 +25,6 @@ def ingresar():
             return jsonify(error), 400
 
         datos = request.get_json(silent=True)
-        print(datos)
         # Verificar que este el email regstrado
         usuario = servcios_login.obtener_por_email(cursor, datos["email"])
         if usuario is None:
