@@ -91,3 +91,84 @@ def test_con_stock_excluye_los_que_tienen_cantidad_cero(admin, consultar, base_l
 def test_borrar_un_consumible_borra_su_fila_de_proteccion(consultar, base_limpia):
     consultar("DELETE FROM consumibles WHERE id = 23")
     assert consultar("SELECT * FROM elementos_proteccion WHERE consumible_id = 23") == []
+
+
+# Alta de consumibles
+
+def nueva_bota(admin, **cambios):
+    return {
+        "tipos_consumibles_id": id_tipo(admin, "Calzado de Seguridad"),
+        "marca_id": 21,            # Ombú
+        "nombre": "Bota de seguridad",
+        "modelo": "Francés",
+        "talle": "39",
+        "cantidad": 4,
+        "unidad_medida": "par",
+        "obras_id": 1,
+        **cambios,
+    }
+
+
+def test_crear_bota_guarda_el_talle_en_el_nodo_del_usuario(admin, consultar, base_limpia):
+    respuesta = admin.post("/consumibles/", json=nueva_bota(admin))
+
+    assert respuesta.status_code == 201, respuesta.get_json()
+    creada = respuesta.get_json()
+    assert (creada["talle"], creada["marca"], creada["obra"], creada["cantidad"]) == ("39", "Ombú", "Deposito Central", 4)
+    assert consultar("SELECT nodo_id FROM consumibles WHERE id = %s", (creada["id"],))[0]["nodo_id"] == 1
+    assert consultar("SELECT talle FROM elementos_proteccion WHERE consumible_id = %s", (creada["id"],)) == [{"talle": "39"}]
+
+
+def test_la_bota_creada_aparece_en_el_listado_de_botas(admin, base_limpia):
+    tipo_calzado = id_tipo(admin, "Calzado de Seguridad")
+    antes = admin.get(f"/consumibles/?tipo={tipo_calzado}").get_json()["total_registros"]
+
+    admin.post("/consumibles/", json=nueva_bota(admin))
+
+    despues = admin.get(f"/consumibles/?tipo={tipo_calzado}&talle=39").get_json()
+    assert despues["total_registros"] == 1
+    assert admin.get(f"/consumibles/?tipo={tipo_calzado}").get_json()["total_registros"] == antes + 1
+
+
+def test_crear_casco_sin_talle(admin, consultar, base_limpia):
+    respuesta = admin.post("/consumibles/", json={
+        "tipos_consumibles_id": id_tipo(admin, "Casco"), "nombre": "Casco blanco", "cantidad": 10,
+    })
+
+    assert respuesta.status_code == 201, respuesta.get_json()
+    creado = respuesta.get_json()
+    assert creado["talle"] is None
+    assert consultar("SELECT talle FROM elementos_proteccion WHERE consumible_id = %s", (creado["id"],)) == [{"talle": None}]
+
+
+def test_crear_consumible_comun_no_crea_fila_de_proteccion(admin, consultar, base_limpia):
+    respuesta = admin.post("/consumibles/", json={
+        "tipos_consumibles_id": id_tipo(admin, "Cable"), "nombre": "Cable 6mm", "cantidad": 100, "unidad_medida": "metros",
+    })
+
+    assert respuesta.status_code == 201, respuesta.get_json()
+    assert consultar("SELECT * FROM elementos_proteccion WHERE consumible_id = %s", (respuesta.get_json()["id"],)) == []
+
+
+def test_talle_en_consumible_comun_responde_400_y_no_guarda(admin, consultar):
+    antes = consultar("SELECT COUNT(*) AS total FROM consumibles")[0]["total"]
+
+    respuesta = admin.post("/consumibles/", json={
+        "tipos_consumibles_id": id_tipo(admin, "Cable"), "nombre": "Cable", "cantidad": 1, "talle": "42",
+    })
+
+    assert respuesta.status_code == 400
+    assert consultar("SELECT COUNT(*) AS total FROM consumibles")[0]["total"] == antes
+
+
+def test_obra_de_otro_nodo_responde_400(admin, consultar):
+    obra_otro_nodo = consultar("SELECT id FROM obras WHERE nodo_id <> 1 LIMIT 1")[0]["id"]
+    respuesta = admin.post("/consumibles/", json=nueva_bota(admin, obras_id=obra_otro_nodo))
+    assert respuesta.status_code == 400
+    assert respuesta.get_json() == {"error": "La obra no existe en tu nodo."}
+
+
+def test_marca_inexistente_responde_400(admin):
+    respuesta = admin.post("/consumibles/", json=nueva_bota(admin, marca_id=9999))
+    assert respuesta.status_code == 400
+    assert "marca_id" in respuesta.get_json()["error"]

@@ -193,3 +193,47 @@ def test_listado_devuelve_la_pagina_pedida_y_el_total(logueado, base, ruta, por_
     consulta, parametros = cursor.consultas[1]
     assert consulta.rstrip().endswith("LIMIT %s OFFSET %s")
     assert parametros[-2:] == [por_pagina, por_pagina]
+
+
+# Alta de consumibles (validaciones, sin base real)
+
+CONSUMIBLE = {"tipos_consumibles_id": 2, "nombre": "Cable 2.5mm", "cantidad": 10}
+
+
+def test_crear_consumible_sin_login_responde_401(cliente, base):
+    base()
+    assert cliente.post("/consumibles/", json=CONSUMIBLE).status_code == 401
+
+
+@pytest.mark.parametrize("cambio", [
+    {"tipos_consumibles_id": None},
+    {"tipos_consumibles_id": "2"},
+    {"nombre": ""},
+    {"nombre": "   "},
+    {"cantidad": -1},
+    {"cantidad": "10"},
+    {"cantidad": True},
+    {"marca_id": 0},
+    {"obras_id": "1"},
+    {"talle": 42},
+    {"talle": "12345678901"},
+])
+def test_crear_consumible_con_datos_invalidos_responde_400(logueado, base, cambio):
+    cursor = base()
+    respuesta = logueado.post("/consumibles/", json={**CONSUMIBLE, **cambio})
+    assert respuesta.status_code == 400
+    assert cursor.consultas == []
+
+
+def test_crear_consumible_con_tipo_inexistente_responde_400(logueado, base):
+    base(resultado=None)
+    respuesta = logueado.post("/consumibles/", json=CONSUMIBLE)
+    assert respuesta.status_code == 400
+    assert respuesta.get_json() == {"error": "El tipo de consumible no existe."}
+
+
+def test_talle_en_consumible_comun_responde_400(logueado, base):
+    base(resultado={"id": 2, "tipo": "Cable", "es_proteccion": 0})
+    respuesta = logueado.post("/consumibles/", json={**CONSUMIBLE, "talle": "42"})
+    assert respuesta.status_code == 400
+    assert respuesta.get_json() == {"error": "Solo los elementos de protección llevan talle."}

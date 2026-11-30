@@ -38,3 +38,36 @@ export async function obtener_consumibles(filtros = {}) {
 
     return await respuesta.json();
 }
+
+/**
+ * Crea un consumible en el nodo del usuario.
+ *
+ * @param {Object} datos - tipos_consumibles_id, nombre y cantidad (obligatorios);
+ * marca_id, modelo, unidad_medida, obras_id, comentarios y talle (opcionales).
+ * @returns {Promise<Object>} Estado HTTP y respuesta del backend.
+ */
+export async function crear_consumible(datos) {
+    const respuesta = await fetch(`${URL_API}/consumibles/`, {
+        method: "POST",
+        credentials: "include",
+        headers: {
+            "Content-Type": "application/json"
+        },
+        body: JSON.stringify(datos)
+    });
+
+    let resultado;
+
+    try {
+        resultado = await respuesta.json();
+    } catch {
+        resultado = {
+            error: "El servidor devolvió una respuesta no válida."
+        };
+    }
+
+    return {
+        status: respuesta.status,
+        resultado
+    };
+}

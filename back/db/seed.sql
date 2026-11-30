@@ -116,19 +116,21 @@ UPDATE tipos_consumibles
 SET es_proteccion = TRUE
 WHERE tipo IN ('Guantes', 'Calzado de Seguridad', 'Casco');
 
+-- Usuarios de prueba: todos tienen la contraseña "admin123" (hash argon2 generado
+-- con hasher_config() de utilidades.py). Solo para desarrollo y tests.
 INSERT INTO usuarios (nombre,apellido,telefono,email,password_hash,rol_id,nodo_id)
 VALUES
-('Tomas', 'Gomez', '+54 9 11 2345-6789','tomas.gomez@example.com','HASH_ARGON',1,1),
-('Juan', 'Perez', '+54 9 11 3456-7890','juan.perez@example.com','HASH_ARGON',1,1),
-('Maria', 'Lopez', '+54 9 11 4567-8901','maria.lopez@example.com','HASH_ARGON',1,2),
-('Lucia', 'Fernandez', '+54 9 11 5678-9012','lucia.fernandez@example.com','HASH_ARGON', 1,2),
-('Carlos', 'Rodriguez', '+54 9 11 6789-0123','carlos.rodriguez@example.com','HASH_ARGON',1,3),
-('Ana', 'Martinez', '+54 9 11 7890-1234','ana.martinez@example.com', 'HASH_ARGON',1, 3),
-('Javier', 'Sanchez', '+54 9 11 8901-2345','javier.sanchez@example.com','HASH_ARGON',1,1),
-('Sofia', 'Diaz', '+54 9 11 9012-3456','sofia.diaz@example.com','HASH_ARGON', 1,2),
-('Martin', 'Ruiz', '+54 9 11 0123-4567','martin.ruiz@example.com','HASH_ARGON',1,3),
-('Valentina', 'Torres', '+54 9 11 1234-5678', 'valentina.torres@example.com','HASH_ARGON',1,1),
-('Administrador', 'Sistema', NULL,'admin@example.com','HASH_ARGON',2,1);
+('Tomas', 'Gomez', '+54 9 11 2345-6789','tomas.gomez@example.com','$argon2id$v=19$m=65536,t=3,p=2$n5vJer3mV9XJd2ZmSrDR3A$zLfRUxRDRDmhr7CKwnU63va/5XTy9w4EZ2dJHmY8B7w',1,1),
+('Juan', 'Perez', '+54 9 11 3456-7890','juan.perez@example.com','$argon2id$v=19$m=65536,t=3,p=2$n5vJer3mV9XJd2ZmSrDR3A$zLfRUxRDRDmhr7CKwnU63va/5XTy9w4EZ2dJHmY8B7w',1,1),
+('Maria', 'Lopez', '+54 9 11 4567-8901','maria.lopez@example.com','$argon2id$v=19$m=65536,t=3,p=2$n5vJer3mV9XJd2ZmSrDR3A$zLfRUxRDRDmhr7CKwnU63va/5XTy9w4EZ2dJHmY8B7w',1,2),
+('Lucia', 'Fernandez', '+54 9 11 5678-9012','lucia.fernandez@example.com','$argon2id$v=19$m=65536,t=3,p=2$n5vJer3mV9XJd2ZmSrDR3A$zLfRUxRDRDmhr7CKwnU63va/5XTy9w4EZ2dJHmY8B7w', 1,2),
+('Carlos', 'Rodriguez', '+54 9 11 6789-0123','carlos.rodriguez@example.com','$argon2id$v=19$m=65536,t=3,p=2$n5vJer3mV9XJd2ZmSrDR3A$zLfRUxRDRDmhr7CKwnU63va/5XTy9w4EZ2dJHmY8B7w',1,3),
+('Ana', 'Martinez', '+54 9 11 7890-1234','ana.martinez@example.com', '$argon2id$v=19$m=65536,t=3,p=2$n5vJer3mV9XJd2ZmSrDR3A$zLfRUxRDRDmhr7CKwnU63va/5XTy9w4EZ2dJHmY8B7w',1, 3),
+('Javier', 'Sanchez', '+54 9 11 8901-2345','javier.sanchez@example.com','$argon2id$v=19$m=65536,t=3,p=2$n5vJer3mV9XJd2ZmSrDR3A$zLfRUxRDRDmhr7CKwnU63va/5XTy9w4EZ2dJHmY8B7w',1,1),
+('Sofia', 'Diaz', '+54 9 11 9012-3456','sofia.diaz@example.com','$argon2id$v=19$m=65536,t=3,p=2$n5vJer3mV9XJd2ZmSrDR3A$zLfRUxRDRDmhr7CKwnU63va/5XTy9w4EZ2dJHmY8B7w', 1,2),
+('Martin', 'Ruiz', '+54 9 11 0123-4567','martin.ruiz@example.com','$argon2id$v=19$m=65536,t=3,p=2$n5vJer3mV9XJd2ZmSrDR3A$zLfRUxRDRDmhr7CKwnU63va/5XTy9w4EZ2dJHmY8B7w',1,3),
+('Valentina', 'Torres', '+54 9 11 1234-5678', 'valentina.torres@example.com','$argon2id$v=19$m=65536,t=3,p=2$n5vJer3mV9XJd2ZmSrDR3A$zLfRUxRDRDmhr7CKwnU63va/5XTy9w4EZ2dJHmY8B7w',1,1),
+('Administrador', 'Sistema', NULL,'admin@example.com','$argon2id$v=19$m=65536,t=3,p=2$n5vJer3mV9XJd2ZmSrDR3A$zLfRUxRDRDmhr7CKwnU63va/5XTy9w4EZ2dJHmY8B7w',2,1);
 
 INSERT INTO obras(nombre,ubicacion,fecha_inicio,fecha_fin,nodo_id)
 VALUES

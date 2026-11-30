@@ -24,7 +24,7 @@ load_dotenv()
 
 CARPETA_DB = Path(__file__).resolve().parents[2] / "db"
 BASE_TEST = os.getenv("BBDD_TEST", "inventario_test")
-CONTRASENIA_PRUEBA = "admin123"
+CONTRASENIA_PRUEBA = "admin123"  # la de todos los usuarios del seed
 
 ADMIN = {"email": "admin@example.com", "password": CONTRASENIA_PRUEBA}        # rol ADMINISTRADOR, nodo 1
 ESTANDAR = {"email": "tomas.gomez@example.com", "password": CONTRASENIA_PRUEBA}  # rol ESTANDAR, nodo 1
@@ -72,28 +72,12 @@ def sentencias_sql(archivo):
 
 def recrear_base():
     '''Borra y vuelve a crear la base de pruebas con init.sql y seed.sql'''
-    from utilidades import hasher_config
-
     conexion = conectar_servidor()
     cursor = conexion.cursor()
     try:
         for archivo in ("init.sql", "seed.sql"):
             for sentencia in sentencias_sql(archivo):
                 cursor.execute(sentencia)
-        conexion.commit()
-    finally:
-        cursor.close()
-        conexion.close()
-
-    # El seed trae contraseñas de ejemplo ('HASH_ARGON'): se reemplazan por
-    # un hash real para poder loguearse en los tests.
-    conexion = conectar_base_de_pruebas()
-    cursor = conexion.cursor()
-    try:
-        cursor.execute(
-            "UPDATE usuarios SET password_hash = %s WHERE email IN (%s, %s)",
-            (hasher_config().hash(CONTRASENIA_PRUEBA), ADMIN["email"], ESTANDAR["email"]),
-        )
         conexion.commit()
     finally:
         cursor.close()

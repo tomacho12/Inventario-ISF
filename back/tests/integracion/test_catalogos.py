@@ -27,6 +27,16 @@ def test_crear_y_actualizar(admin, base_limpia, ruta, campo):
 
 
 @pytest.mark.parametrize("ruta,campo", CATALOGOS)
+def test_valor_repetido_responde_400(admin, ruta, campo):
+    existente = admin.get(f"{ruta}/").get_json()[0][campo]
+
+    respuesta = admin.post(f"{ruta}/crear", json={campo: existente})
+
+    assert respuesta.status_code == 400
+    assert existente in respuesta.get_json()["error"]
+
+
+@pytest.mark.parametrize("ruta,campo", CATALOGOS)
 def test_inexistente_responde_404(admin, ruta, campo):
     assert admin.get(f"{ruta}/9999").status_code == 404
     assert admin.put(f"{ruta}/actualizar/9999", json={campo: "x"}).status_code == 404
