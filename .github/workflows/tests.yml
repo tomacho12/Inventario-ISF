@@ -1,0 +1,70 @@
+# Corre los tests del back (unitarios + integracion contra MySQL real).
+#
+# - En cada pull request hacia desarrollo: avisa en el PR si algo se rompe
+#   ANTES de mergear.
+# - En cada push a desarrollo (incluye los merges): confirma que la rama
+#   quedo bien despues de integrar.
+name: Tests
+
+on:
+  pull_request:
+    branches: [desarrollo]
+  push:
+    branches: [desarrollo]
+
+jobs:
+  tests:
+    runs-on: ubuntu-latest
+
+    services:
+      mysql:
+        image: mysql:8.0
+        env:
+          MYSQL_ROOT_PASSWORD: root
+        ports:
+          - 3306:3306
+        options: >-
+          --health-cmd="mysqladmin ping -h 127.0.0.1 -uroot -proot"
+          --health-interval=5s
+          --health-timeout=5s
+          --health-retries=30
+
+    env:
+      HOST: 127.0.0.1
+      USER_DB: root
+      PASSWORD_DB: root
+      BBDD: inventario
+      BBDD_TEST: inventario_test
+      SECRET_KEY: clave-solo-para-la-ci
+      # Si MySQL no esta disponible, que los tests de integracion fallen en vez de saltearse
+      INTEGRACION_OBLIGATORIA: "1"
+
+    defaults:
+      run:
+        working-directory: back
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: requerimientos.txt
+
+      # requerimientos.txt esta guardado en UTF-16 (pip freeze desde PowerShell),
+      # que pip no lee: se convierte a UTF-8 antes de instalar.
+      - name: Instalar dependencias
+        run: |
+          python -c "
+          d = open('../requerimientos.txt', 'rb').read()
+          codificacion = 'utf-16' if d[:2] in (b'\xff\xfe', b'\xfe\xff') else 'utf-8'
+          open('/tmp/requerimientos.txt', 'w', encoding='utf-8').write(d.decode(codificacion))
+          "
+          pip install -r /tmp/requerimientos.txt
+
+      - name: Tests unitarios
+        run: python -m pytest -m unit -v
+
+      - name: Tests de integracion
+        run: python -m pytest -m integracion -v

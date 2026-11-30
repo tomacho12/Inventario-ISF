@@ -12,15 +12,15 @@ def obtener_resumen(cursor:object,nodo_id:int)->list:
     SELECT 
         count(*) as 'Total Herramientas', 
         (select count(*) 
-        from inventario.herramientas
+        from herramientas
         where estados_id = 1) as Disponibles,
         (select count(*) 
-        from inventario.herramientas
+        from herramientas
         where estados_id = 2) as 'En Obras',
         (select count(*) 
-        from inventario.herramientas
+        from herramientas
         where estados_id = 3) as 'Para Reparar'
-    FROM inventario.herramientas where nodo_id = %s;
+    FROM herramientas where nodo_id = %s;
     """
 
     cursor.execute(query, ((nodo_id), ))
@@ -40,10 +40,10 @@ def obtener_previsualizacion_obras(cursor:object,nodo_id:int)->list:
     SELECT 
         O.nombre AS 'Obra',
         count(H.id) AS total
-    FROM inventario.obras O
-    LEFT JOIN inventario.herramientas H 
+    FROM obras O
+    LEFT JOIN herramientas H 
         ON H.obras_id = O.id
-    where o.nodo_id = %s GROUP BY O.id, O.nombre  limit 3;
+    where O.nodo_id = %s GROUP BY O.id, O.nombre  limit 3;
     """
     cursor.execute(query, (nodo_id, ))
     datos = cursor.fetchall()
@@ -64,14 +64,14 @@ def obtener_ultimos_movimientos(cursor:object, nodo_id:int)->list:
         O.ubicacion AS ubicacion_origen,
         OD.ubicacion AS ubicacion_destino,
         U.NOMBRE as usuario
-    FROM inventario.movimientos M
-    INNER JOIN inventario.tipos_herramientas TH 
+    FROM movimientos M
+    INNER JOIN tipos_herramientas TH 
         ON M.herramientas_id = TH.ID
-    INNER JOIN inventario.obras O 
+    INNER JOIN obras O 
         ON M.ubicacion_origen = O.ID
-    INNER JOIN inventario.obras OD 
+    INNER JOIN obras OD 
         ON M.ubicacion_destino = OD.ID
-    INNER JOIN inventario.usuarios U 
+    INNER JOIN usuarios U 
         ON M.colaborador = U.ID
     WHERE M.nodo_id = %s LIMIT 5;
     """
