@@ -1,17 +1,6 @@
 import { obtener_obras } from "../../servicios/obras.js";
 import { obtener_marca } from "../../servicios/marca.js";
-
-/**
- * Llena un select con una lista de objetos del back.
- */
-function llenar_select(select, datos, clave_texto) {
-    datos.forEach(function (dato) {
-        const opcion = document.createElement("option");
-        opcion.value = dato.id;
-        opcion.textContent = dato[clave_texto];
-        select.append(opcion);
-    });
-}
+import { configurar_select_simple } from "../../componentes/filtro_select.js";
 
 /**
  * Configura el popup "Agregar botas": abrirlo, cerrarlo y llenar
@@ -38,7 +27,8 @@ export async function configurar_popup_botas() {
         evento.preventDefault();
     });
 
-    const [marcas, obras] = await Promise.all([obtener_marca(), obtener_obras()]);
-    llenar_select(document.getElementById("marca_id"), marcas, "nombre");
-    llenar_select(document.getElementById("obra_id"), obras, "nombre");
+    await Promise.all([
+        configurar_select_simple({ idSelect: "marca_id", obtenerOpciones: obtener_marca, campoTexto: "nombre" }),
+        configurar_select_simple({ idSelect: "obra_id", obtenerOpciones: obtener_obras, campoTexto: "nombre" }),
+    ]);
 }
