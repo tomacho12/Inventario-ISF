@@ -10,8 +10,6 @@ function recargar_tabla() {
 }
 
 async function main() {
-    configurar_popup_botas();
-
     const id_tipo_calzado = await obtener_id_tipo_calzado();
     if (id_tipo_calzado === null) {
         console.error("No existe el tipo de consumible de calzado de seguridad.");
@@ -19,6 +17,10 @@ async function main() {
     }
     FILTROS.tipo = id_tipo_calzado;
 
+    configurar_popup_botas(id_tipo_calzado, () => {
+        FILTROS.pagina = 1;
+        recargar_tabla();
+    });
     configurar_filtros_botas(FILTROS, recargar_tabla);
     recargar_tabla();
 }

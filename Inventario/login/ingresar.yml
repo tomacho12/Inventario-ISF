@@ -4,14 +4,14 @@ info:
   seq: 1
 
 http:
-  method: GET
+  method: POST
   url: http://127.0.0.1:5001/
   body:
     type: json
     data: |-
       {
         "email": "tomas.gomez@example.com",
-        "password": "HASH_ARGON"
+        "password": "admin123"
       }
   auth: inherit
 

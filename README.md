@@ -7,6 +7,14 @@ La aplicación trata de brindar una solución el problema al momento de relevar 
 
 Esto permitirá tener un mayor control sobre los elementos que se encunetren en las distintas obas y/o despositos; Registrar los movimietos de cada una de ellas por parte de la asociación civil.
 
+## Usuarios de prueba
+
+`back/db/seed.sql` crea usuarios de ejemplo. **Todos tienen la contraseña `admin123`** (solo para desarrollo y tests):
+
+- `admin@example.com`: administrador, nodo 1
+- `tomas.gomez@example.com`: usuario estándar, nodo 1
+- el resto de los usuarios del seed son estándar, de los nodos 1, 2 y 3
+
 ## Tests
 
 Los tests del back están en `back/tests/`:

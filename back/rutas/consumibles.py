@@ -70,3 +70,76 @@ def obtener_consumibles(datos_token):
             buscar=buscar
         )
         return jsonify(datos), 200
+
+
+def validar_consumible(datos):
+    '''
+    Valida el cuerpo del alta de un consumible.
+    Devuelve un mensaje de error, o None si los datos son validos.
+    '''
+    if not isinstance(datos, dict):
+        return "El cuerpo debe ser un JSON válido."
+
+    def es_id(valor):
+        return isinstance(valor, int) and not isinstance(valor, bool) and valor > 0
+
+    if not es_id(datos.get("tipos_consumibles_id")):
+        return "El campo tipos_consumibles_id es obligatorio y debe ser un id válido."
+
+    nombre = datos.get("nombre")
+    if not isinstance(nombre, str) or not nombre.strip() or len(nombre) > 100:
+        return "El nombre es obligatorio (hasta 100 caracteres)."
+
+    cantidad = datos.get("cantidad")
+    if not isinstance(cantidad, int) or isinstance(cantidad, bool) or cantidad < 0:
+        return "La cantidad es obligatoria y debe ser un entero mayor o igual a 0."
+
+    for campo in ("marca_id", "obras_id"):
+        if datos.get(campo) is not None and not es_id(datos[campo]):
+            return f"El campo {campo} debe ser un id válido."
+
+    for campo, largo in (("modelo", 45), ("unidad_medida", 20), ("talle", 10), ("comentarios", 1000)):
+        valor = datos.get(campo)
+        if valor is not None and (not isinstance(valor, str) or len(valor) > largo):
+            return f"El campo {campo} debe ser texto (hasta {largo} caracteres)."
+
+    return None
+
+
+@consumibles_db.route("/", methods=["POST"])
+@verificar_token
+def crear_consumible(datos_token):
+    '''
+    Crea un consumible en el nodo del usuario.
+
+    Campos: tipos_consumibles_id, nombre y cantidad (obligatorios); marca_id,
+    modelo, unidad_medida, obras_id, comentarios y talle (opcionales).
+    El talle solo se acepta en tipos de proteccion personal (es_proteccion).
+    '''
+    datos = request.get_json(silent=True)
+
+    error = validar_consumible(datos)
+    if error:
+        return jsonify({"error": error}), 400
+
+    datos["nombre"] = datos["nombre"].strip()
+    if isinstance(datos.get("talle"), str):
+        datos["talle"] = datos["talle"].strip() or None
+
+    nodo_id = datos_token["usuario"]["nodo_id"]
+
+    with conexion_base() as (conexion, cursor):
+        tipo = consumibles_service.obtener_tipo(cursor, datos["tipos_consumibles_id"])
+        if tipo is None:
+            return jsonify({"error": "El tipo de consumible no existe."}), 400
+
+        if datos.get("talle") and not tipo["es_proteccion"]:
+            return jsonify({"error": "Solo los elementos de protección llevan talle."}), 400
+
+        if datos.get("obras_id") and not consumibles_service.obra_es_del_nodo(cursor, datos["obras_id"], nodo_id):
+            return jsonify({"error": "La obra no existe en tu nodo."}), 400
+
+        consumible_id = consumibles_service.crear(cursor, datos, nodo_id, tipo["es_proteccion"])
+        conexion.commit()
+
+        return jsonify(consumibles_service.obtener_por_id(cursor, consumible_id, nodo_id)), 201

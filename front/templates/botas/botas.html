@@ -212,6 +212,10 @@
             </div>
 
 
+            <!-- Error del back al guardar (lo completa vistas/botas/popup.js) -->
+            <p id="mensaje-error-bota" class="mensaje-error" hidden></p>
+
+
             <div class="acciones-formulario">
 
                 <button
@@ -223,12 +227,9 @@
                 </button>
 
 
-                <!-- Deshabilitado hasta que exista POST /consumibles/ -->
                 <button
                     type="submit"
                     class="boton-guardar"
-                    disabled
-                    title="Todavía no disponible"
                 >
                     Guardar
                 </button>
