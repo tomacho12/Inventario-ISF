@@ -2,5 +2,5 @@ def obtener(cursor):
     """
     Obtiene todos los tipos de consumibles
     """
-    cursor.execute("SELECT id, tipo FROM tipos_consumibles ORDER BY tipo")
+    cursor.execute("SELECT id, tipo, es_proteccion FROM tipos_consumibles ORDER BY tipo")
     return cursor.fetchall()

@@ -125,7 +125,10 @@ CREATE TABLE movimientos (
 
 CREATE TABLE tipos_consumibles (
     id INT AUTO_INCREMENT PRIMARY KEY,
-    tipo VARCHAR(45) NOT NULL UNIQUE
+    tipo VARCHAR(45) NOT NULL UNIQUE,
+    -- TRUE si es un elemento de proteccion personal (EPP): sus consumibles
+    -- llevan fila en elementos_proteccion y pueden tener talle.
+    es_proteccion BOOLEAN NOT NULL DEFAULT FALSE
 );
 
 CREATE TABLE consumibles (
