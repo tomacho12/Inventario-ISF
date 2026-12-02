@@ -1,7 +1,7 @@
-'''Datos del dashboard contra la base real'''
+ '''Datos del dashboard contra la base real'''
 from email.utils import parsedate_to_datetime
 
-from test_operaciones import ORIGEN, DESTINO, herramientas_en_obra, operacion
+from test_movimientos import ORIGEN, DESTINO, herramientas_en_obra, movimiento
 
 
 def test_ultimos_movimientos_muestra_el_tipo_real_de_cada_herramienta(admin, consultar, base_limpia):
@@ -13,7 +13,7 @@ def test_ultimos_movimientos_muestra_el_tipo_real_de_cada_herramienta(admin, con
     """, ids)[0]["tipos"]
     nombres = {fila["id"]: fila["nombre"] for fila in consultar("SELECT id, nombre FROM obras")}
 
-    admin.post("/movimientos/operaciones", json=operacion(ids))
+    admin.post("/movimientos/", json=movimiento(ids))
     ultimo = admin.get("/dashboard/ultimosMovimientos").get_json()[0]
 
     assert ultimo["herramientas"] == tipo_real
@@ -31,7 +31,7 @@ def test_ultimos_movimientos_del_mas_reciente_al_mas_viejo(admin):
 
 
 def test_ultimos_movimientos_incluye_devoluciones_sin_destino(admin, consultar):
-    # La operacion mas reciente del nodo 1 en el seed es una devolucion (sin destino)
+    # El movimiento mas reciente del nodo 1 en el seed es una devolucion (sin destino)
     mas_reciente = consultar("""
         SELECT ubicacion_destino FROM movimientos WHERE nodo_id = 1
         ORDER BY fecha DESC, id DESC LIMIT 1

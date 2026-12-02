@@ -764,3 +764,24 @@
 .elemento-agregado .detalle-elemento {
     margin: 0;
 }
+
+
+/* Cantidad de un consumible en el selector del movimiento */
+.acciones-elemento {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-shrink: 0;
+}
+
+.cantidad-elemento {
+    width: 72px;
+    padding: 6px 8px;
+
+    border: 1px solid var(--color-borde);
+    border-radius: 6px;
+
+    background-color: var(--color-fondo, #0b1219);
+    color: inherit;
+    font-size: 14px;
+}

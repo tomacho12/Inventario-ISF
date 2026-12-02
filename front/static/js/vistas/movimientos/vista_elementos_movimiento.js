@@ -12,130 +12,110 @@ export function mostrar_mensaje(contenedor, mensaje) {
 
 
 /**
- * Renderiza las herramientas disponibles para agregar al movimiento.
+ * Campo para elegir la cantidad de un consumible (entre 1 y su stock).
  */
-export function renderizar_herramientas_disponibles(
-    contenedor,
-    herramientas,
-    seleccionadas,
-    texto_busqueda,
-    al_agregar
-) {
-    const busqueda = texto_busqueda.trim().toLowerCase();
+function crear_campo_cantidad(elemento, al_cambiar) {
+    const campo = document.createElement("input");
+    campo.type = "number";
+    campo.className = "cantidad-elemento";
+    campo.min = 1;
+    campo.max = elemento.maximo;
+    campo.value = elemento.cantidad;
+    campo.setAttribute("aria-label", `Cantidad de ${elemento.nombre}`);
 
-    const filtradas = herramientas.filter(herramienta => {
-        const ya_agregada = seleccionadas.some(
-            seleccionada => seleccionada.id === herramienta.id
-        );
-
-        const texto = [
-            herramienta.tipos,
-            herramienta.marca,
-            herramienta.modelo,
-            herramienta.serie
-        ].filter(Boolean).join(" ").toLowerCase();
-
-        return !ya_agregada && texto.includes(busqueda);
+    campo.addEventListener("change", () => {
+        const cantidad = Math.min(Math.max(1, Math.trunc(Number(campo.value)) || 1), elemento.maximo);
+        campo.value = cantidad;
+        al_cambiar(cantidad);
     });
 
+    return campo;
+}
+
+
+/**
+ * Arma la fila de un elemento: descripción, cantidad (si es consumible) y un botón.
+ */
+function crear_fila(clase, elemento, texto_boton, al_tocar, campo_cantidad = null) {
+    const fila = document.createElement("div");
+    fila.className = clase;
+
+    const descripcion = document.createElement("div");
+    descripcion.className = "informacion-elemento";
+
+    const nombre = document.createElement("p");
+    nombre.className = "nombre-elemento";
+    nombre.textContent = `${elemento.tipo === "herramienta" ? "🔧" : "📦"} ${elemento.nombre}`;
+
+    const detalle = document.createElement("p");
+    detalle.className = "detalle-elemento";
+    detalle.textContent = elemento.detalle;
+
+    descripcion.append(nombre, detalle);
+
+    const acciones = document.createElement("div");
+    acciones.className = "acciones-elemento";
+
+    if (campo_cantidad) {
+        acciones.append(campo_cantidad);
+    }
+
+    const boton = document.createElement("button");
+    boton.type = "button";
+    boton.className = "boton-agregar-elemento";
+    boton.textContent = texto_boton;
+    boton.addEventListener("click", al_tocar);
+    acciones.append(boton);
+
+    fila.append(descripcion, acciones);
+    return fila;
+}
+
+
+/**
+ * Renderiza lo disponible en el origen para agregar al movimiento.
+ */
+export function renderizar_disponibles(contenedor, elementos, al_agregar) {
     contenedor.replaceChildren();
 
-    if (filtradas.length === 0) {
-        mostrar_mensaje(
-            contenedor,
-            "No hay herramientas que coincidan con la búsqueda."
-        );
+    if (elementos.length === 0) {
+        mostrar_mensaje(contenedor, "No hay elementos disponibles que coincidan con la búsqueda.");
         return;
     }
 
-    filtradas.forEach(herramienta => {
-        const tarjeta = document.createElement("div");
-        tarjeta.className = "elemento-disponible";
+    elementos.forEach(elemento => {
+        let cantidad = 1;
+        const campo = elemento.tipo === "consumible"
+            ? crear_campo_cantidad(elemento, nueva => { cantidad = nueva; })
+            : null;
 
-        const descripcion = document.createElement("div");
-        descripcion.className = "informacion-elemento";
-
-        const nombre = document.createElement("p");
-        nombre.className = "nombre-elemento";
-        nombre.textContent = [
-            herramienta.tipos,
-            herramienta.marca,
-            herramienta.modelo
-        ].filter(Boolean).join(" ");
-
-        const serie = document.createElement("p");
-        serie.className = "detalle-elemento";
-        serie.textContent = `Serie: ${herramienta.serie ?? "Sin serie"}`;
-
-        const estado = document.createElement("p");
-        estado.className = "detalle-elemento";
-        estado.textContent = `Estado: ${herramienta.estado ?? "Sin estado"}`;
-
-        const boton = document.createElement("button");
-        boton.type = "button";
-        boton.className = "boton-agregar-elemento";
-        boton.textContent = "Agregar";
-        boton.addEventListener("click", () => al_agregar(herramienta));
-
-        descripcion.append(nombre, serie, estado);
-        tarjeta.append(descripcion, boton);
-        contenedor.appendChild(tarjeta);
+        contenedor.appendChild(
+            crear_fila("elemento-disponible", elemento, "Agregar", () => al_agregar(elemento, cantidad), campo)
+        );
     });
 }
 
 
-
 /**
- * Renderiza los elementos seleccionados para la operación.
+ * Renderiza lo que ya se agregó al movimiento; en los consumibles se puede
+ * cambiar la cantidad.
  */
-export function renderizar_elementos_agregados(
-    contenedor,
-    contador,
-    herramientas,
-    al_quitar
-) {
-    contador.textContent = `${herramientas.length} elementos`;
+export function renderizar_elementos_agregados(contenedor, contador, elementos, al_quitar) {
+    contador.textContent = `${elementos.length} elementos`;
     contenedor.replaceChildren();
 
-    if (herramientas.length === 0) {
-        mostrar_mensaje(
-            contenedor,
-            "Todavía no agregaste ningún elemento."
-        );
+    if (elementos.length === 0) {
+        mostrar_mensaje(contenedor, "Todavía no agregaste ningún elemento.");
         return;
     }
 
-    herramientas.forEach(herramienta => {
-        const tarjeta = document.createElement("div");
-        tarjeta.className = "elemento-agregado";
+    elementos.forEach(elemento => {
+        const campo = elemento.tipo === "consumible"
+            ? crear_campo_cantidad(elemento, nueva => { elemento.cantidad = nueva; })
+            : null;
 
-        const descripcion = document.createElement("div");
-        descripcion.className = "informacion-elemento";
-
-        const nombre = document.createElement("p");
-        nombre.className = "nombre-elemento";
-        nombre.textContent = [
-            herramienta.tipos,
-            herramienta.marca,
-            herramienta.modelo
-        ].filter(Boolean).join(" ");
-
-        const serie = document.createElement("p");
-        serie.className = "detalle-elemento";
-        serie.textContent = `Serie: ${herramienta.serie ?? "Sin serie"}`;
-
-        const estado = document.createElement("p");
-        estado.className = "detalle-elemento";
-        estado.textContent = `Estado: ${herramienta.estado ?? "Sin estado"}`;
-
-        const boton = document.createElement("button");
-        boton.type = "button";
-        boton.className = "boton-agregar-elemento";
-        boton.textContent = "Quitar";
-        boton.addEventListener("click", () => al_quitar(herramienta.id));
-
-        descripcion.append(nombre, serie, estado);
-        tarjeta.append(descripcion, boton);
-        contenedor.appendChild(tarjeta);
+        contenedor.appendChild(
+            crear_fila("elemento-agregado", elemento, "Quitar", () => al_quitar(elemento), campo)
+        );
     });
 }

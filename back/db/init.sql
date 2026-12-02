@@ -94,21 +94,17 @@ CREATE TABLE herramientas (
         REFERENCES nodos(id)
 );
 
+-- Un movimiento es un traslado: fecha, origen, destino, quien lo hizo y por que.
+-- Lo que viaja en el esta en movimientos_herramientas y movimientos_consumibles.
 CREATE TABLE movimientos (
-
     id INT AUTO_INCREMENT PRIMARY KEY,
-    operacion INT NOT NULL,
-    herramientas_id INT NOT NULL,
     fecha DATE NOT NULL,
-    ubicacion_origen INT,
-    ubicacion_destino INT,
+    ubicacion_origen INT,       -- NULL en un ingreso (no viene de ninguna obra)
+    ubicacion_destino INT,      -- NULL en una devolucion o salida
     colaborador INT,
     nodo_id INT,
     motivo VARCHAR(100),
     comentario TEXT,
-
-    FOREIGN KEY (herramientas_id)
-        REFERENCES herramientas(id),
 
     FOREIGN KEY (ubicacion_origen)
         REFERENCES obras(id),
@@ -121,6 +117,22 @@ CREATE TABLE movimientos (
 
     FOREIGN KEY (nodo_id)
         REFERENCES nodos(id)
+);
+
+-- Herramientas que viajaron en cada movimiento (una fila por herramienta)
+CREATE TABLE movimientos_herramientas (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    movimiento_id INT NOT NULL,
+    herramienta_id INT NOT NULL,
+
+    UNIQUE (movimiento_id, herramienta_id),
+
+    FOREIGN KEY (movimiento_id)
+        REFERENCES movimientos(id)
+        ON DELETE CASCADE,
+
+    FOREIGN KEY (herramienta_id)
+        REFERENCES herramientas(id)
 );
 
 CREATE TABLE tipos_consumibles (
@@ -166,4 +178,23 @@ CREATE TABLE elementos_proteccion (
     FOREIGN KEY (consumible_id)
         REFERENCES consumibles(id)
         ON DELETE CASCADE
+);
+
+
+-- Consumibles que viajaron en cada movimiento, con la cantidad.
+-- consumible_id es la fila de stock del origen de la que salieron.
+CREATE TABLE movimientos_consumibles (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    movimiento_id INT NOT NULL,
+    consumible_id INT NOT NULL,
+    cantidad INT NOT NULL CHECK (cantidad > 0),
+
+    UNIQUE (movimiento_id, consumible_id),
+
+    FOREIGN KEY (movimiento_id)
+        REFERENCES movimientos(id)
+        ON DELETE CASCADE,
+
+    FOREIGN KEY (consumible_id)
+        REFERENCES consumibles(id)
 );

@@ -255,57 +255,66 @@ VALUES
 (31, '44'),
 (32, NULL);  -- casco
 
+-- Cada movimiento es un traslado; lo que viajo esta en movimientos_herramientas.
 INSERT INTO movimientos
-    (operacion, herramientas_id, fecha, ubicacion_origen, ubicacion_destino, colaborador, nodo_id, motivo, comentario)
+    (id, fecha, ubicacion_origen, ubicacion_destino, colaborador, nodo_id, motivo, comentario)
+VALUES
+(51, '2026-09-21', 1, 2, 1, 1, 'Traslado', 'Traslado de herramientas a obra'),
+(52, '2026-09-22', NULL, 3, 2, 2, 'Asignación', 'Equipamiento inicial de obra'),
+(53, '2026-09-23', 2, 3, 3, 3, 'Traslado', 'Traslado masivo por cambio de frente de trabajo'),
+(54, '2026-09-24', 3, NULL, 1, 1, 'Devolución', 'Devolución de herramientas al depósito'),
+(55, '2026-09-25', NULL, 1, 2, 2, 'Ingreso', 'Ingreso masivo de herramientas');
+
+INSERT INTO movimientos_herramientas (movimiento_id, herramienta_id)
 VALUES
 
--- Operación 51: 5 herramientas
-(51, 1, '2026-09-21', 1, 2, 1, 1, 'Traslado', 'Traslado de herramientas a obra'),
-(51, 2, '2026-09-21', 1, 2, 1, 1, 'Traslado', 'Traslado de herramientas a obra'),
-(51, 3, '2026-09-21', 1, 2, 1, 1, 'Traslado', 'Traslado de herramientas a obra'),
-(51, 4, '2026-09-21', 1, 2, 1, 1, 'Traslado', 'Traslado de herramientas a obra'),
-(51, 5, '2026-09-21', 1, 2, 1, 1, 'Traslado', 'Traslado de herramientas a obra'),
+-- Movimiento 51: 5 herramientas
+(51, 1),
+(51, 2),
+(51, 3),
+(51, 4),
+(51, 5),
 
--- Operación 52: 8 herramientas
-(52, 6, '2026-09-22', NULL, 3, 2, 2, 'Asignación', 'Equipamiento inicial de obra'),
-(52, 7, '2026-09-22', NULL, 3, 2, 2, 'Asignación', 'Equipamiento inicial de obra'),
-(52, 8, '2026-09-22', NULL, 3, 2, 2, 'Asignación', 'Equipamiento inicial de obra'),
-(52, 9, '2026-09-22', NULL, 3, 2, 2, 'Asignación', 'Equipamiento inicial de obra'),
-(52, 10, '2026-09-22', NULL, 3, 2, 2, 'Asignación', 'Equipamiento inicial de obra'),
-(52, 11, '2026-09-22', NULL, 3, 2, 2, 'Asignación', 'Equipamiento inicial de obra'),
-(52, 12, '2026-09-22', NULL, 3, 2, 2, 'Asignación', 'Equipamiento inicial de obra'),
-(52, 13, '2026-09-22', NULL, 3, 2, 2, 'Asignación', 'Equipamiento inicial de obra'),
+-- Movimiento 52: 8 herramientas
+(52, 6),
+(52, 7),
+(52, 8),
+(52, 9),
+(52, 10),
+(52, 11),
+(52, 12),
+(52, 13),
 
--- Operación 53: 10 herramientas
-(53, 1, '2026-09-23', 2, 3, 3, 3, 'Traslado', 'Traslado masivo por cambio de frente de trabajo'),
-(53, 2, '2026-09-23', 2, 3, 3, 3, 'Traslado', 'Traslado masivo por cambio de frente de trabajo'),
-(53, 3, '2026-09-23', 2, 3, 3, 3, 'Traslado', 'Traslado masivo por cambio de frente de trabajo'),
-(53, 4, '2026-09-23', 2, 3, 3, 3, 'Traslado', 'Traslado masivo por cambio de frente de trabajo'),
-(53, 5, '2026-09-23', 2, 3, 3, 3, 'Traslado', 'Traslado masivo por cambio de frente de trabajo'),
-(53, 6, '2026-09-23', 2, 3, 3, 3, 'Traslado', 'Traslado masivo por cambio de frente de trabajo'),
-(53, 7, '2026-09-23', 2, 3, 3, 3, 'Traslado', 'Traslado masivo por cambio de frente de trabajo'),
-(53, 8, '2026-09-23', 2, 3, 3, 3, 'Traslado', 'Traslado masivo por cambio de frente de trabajo'),
-(53, 9, '2026-09-23', 2, 3, 3, 3, 'Traslado', 'Traslado masivo por cambio de frente de trabajo'),
-(53, 10, '2026-09-23', 2, 3, 3, 3, 'Traslado', 'Traslado masivo por cambio de frente de trabajo'),
+-- Movimiento 53: 10 herramientas
+(53, 1),
+(53, 2),
+(53, 3),
+(53, 4),
+(53, 5),
+(53, 6),
+(53, 7),
+(53, 8),
+(53, 9),
+(53, 10),
 
--- Operación 54: 6 herramientas
-(54, 11, '2026-09-24', 3, NULL, 1, 1, 'Devolución', 'Devolución de herramientas al depósito'),
-(54, 12, '2026-09-24', 3, NULL, 1, 1, 'Devolución', 'Devolución de herramientas al depósito'),
-(54, 13, '2026-09-24', 3, NULL, 1, 1, 'Devolución', 'Devolución de herramientas al depósito'),
-(54, 14, '2026-09-24', 3, NULL, 1, 1, 'Devolución', 'Devolución de herramientas al depósito'),
-(54, 15, '2026-09-24', 3, NULL, 1, 1, 'Devolución', 'Devolución de herramientas al depósito'),
-(54, 16, '2026-09-24', 3, NULL, 1, 1, 'Devolución', 'Devolución de herramientas al depósito'),
+-- Movimiento 54: 6 herramientas
+(54, 11),
+(54, 12),
+(54, 13),
+(54, 14),
+(54, 15),
+(54, 16),
 
--- Operación 55: 12 herramientas
-(55, 1, '2026-09-25', NULL, 1, 2, 2, 'Ingreso', 'Ingreso masivo de herramientas'),
-(55, 2, '2026-09-25', NULL, 1, 2, 2, 'Ingreso', 'Ingreso masivo de herramientas'),
-(55, 3, '2026-09-25', NULL, 1, 2, 2, 'Ingreso', 'Ingreso masivo de herramientas'),
-(55, 4, '2026-09-25', NULL, 1, 2, 2, 'Ingreso', 'Ingreso masivo de herramientas'),
-(55, 5, '2026-09-25', NULL, 1, 2, 2, 'Ingreso', 'Ingreso masivo de herramientas'),
-(55, 6, '2026-09-25', NULL, 1, 2, 2, 'Ingreso', 'Ingreso masivo de herramientas'),
-(55, 7, '2026-09-25', NULL, 1, 2, 2, 'Ingreso', 'Ingreso masivo de herramientas'),
-(55, 8, '2026-09-25', NULL, 1, 2, 2, 'Ingreso', 'Ingreso masivo de herramientas'),
-(55, 9, '2026-09-25', NULL, 1, 2, 2, 'Ingreso', 'Ingreso masivo de herramientas'),
-(55, 10, '2026-09-25', NULL, 1, 2, 2, 'Ingreso', 'Ingreso masivo de herramientas'),
-(55, 11, '2026-09-25', NULL, 1, 2, 2, 'Ingreso', 'Ingreso masivo de herramientas'),
-(55, 12, '2026-09-25', NULL, 1, 2, 2, 'Ingreso', 'Ingreso masivo de herramientas');
+-- Movimiento 55: 12 herramientas
+(55, 1),
+(55, 2),
+(55, 3),
+(55, 4),
+(55, 5),
+(55, 6),
+(55, 7),
+(55, 8),
+(55, 9),
+(55, 10),
+(55, 11),
+(55, 12);

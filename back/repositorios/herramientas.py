@@ -159,15 +159,6 @@ class HerramientaRepositorio:
 
         self.cursor.execute(consulta, parametros)
 
-    def actualizar_ubicacion(self, ubicacion_destino, herramienta_id):
-        consulta = """
-            UPDATE herramientas
-            SET obras_id = %s
-            WHERE id = %s
-        """
-
-        self.cursor.execute(consulta, (ubicacion_destino, herramienta_id))
-
     def eliminar(self, herramienta_id, nodo_id=None, es_admin=False):
         consulta = """
             DELETE FROM herramientas

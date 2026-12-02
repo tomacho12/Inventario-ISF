@@ -66,8 +66,10 @@ def obtener_ultimos_movimientos(cursor:object, nodo_id:int)->list:
         od.nombre AS ubicacion_destino,
         u.nombre AS usuario
     FROM movimientos m
+    INNER JOIN movimientos_herramientas mh
+        ON mh.movimiento_id = m.id
     INNER JOIN herramientas h
-        ON m.herramientas_id = h.id
+        ON mh.herramienta_id = h.id
     INNER JOIN tipos_herramientas th
         ON h.tipos_herramientas_id = th.id
     -- LEFT JOIN: los ingresos no tienen origen y las devoluciones no tienen destino
@@ -78,7 +80,7 @@ def obtener_ultimos_movimientos(cursor:object, nodo_id:int)->list:
     INNER JOIN usuarios u
         ON m.colaborador = u.id
     WHERE m.nodo_id = %s
-    ORDER BY m.fecha DESC, m.id DESC
+    ORDER BY m.fecha DESC, m.id DESC, mh.id DESC
     LIMIT 5
     """
     cursor.execute(query, (nodo_id, ))

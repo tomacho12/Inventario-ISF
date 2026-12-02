@@ -1,0 +1,30 @@
+info:
+  name: registrar_movimiento
+  type: http
+  seq: 1
+
+http:
+  method: POST
+  url: http://127.0.0.1:5001/movimientos/
+  body:
+    type: json
+    data: |-
+      {
+        "ubicacion_origen": 1,
+        "ubicacion_destino": 2,
+        "motivo": "Traslado",
+        "comentario": "Ejemplo: 2 herramientas y 3 pares de botas",
+        "elementos": [
+          {"tipo": "herramienta", "id": 2},
+          {"tipo": "herramienta", "id": 6},
+          {"tipo": "consumible", "id": 23, "cantidad": 3}
+        ]
+      }
+  auth: inherit
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false

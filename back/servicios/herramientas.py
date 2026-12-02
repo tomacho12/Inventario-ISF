@@ -18,13 +18,6 @@ def actualizar(cursor, datos, herramienta_id, nodo_id=None, es_admin=False):
     repositorio = HerramientaRepositorio(cursor)
     repositorio.actualizar(datos, herramienta_id, nodo_id, es_admin)
 
-def actualizar_ubicacion(cursor, ubicacion_destino, herramienta_id):
-    repositorio = HerramientaRepositorio(cursor)
-    repositorio.actualizar_ubicacion(
-        ubicacion_destino,
-        herramienta_id
-    )
-
 def eliminar(cursor, herramienta_id, nodo_id=None, es_admin=False):
     repositorio = HerramientaRepositorio(cursor)
     repositorio.eliminar(herramienta_id, nodo_id, es_admin)
