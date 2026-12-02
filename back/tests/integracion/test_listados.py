@@ -18,10 +18,8 @@ import pytest
     "/usuarios/",
     "/usuarios/logueado",
     "/movimientos/",
-    "/movimientos/1",
-    "/movimientos/operaciones",
-    "/movimientos/operaciones/51",
-    "/movimientos/operaciones/resumen",
+    "/movimientos/51",
+    "/movimientos/resumen",
     "/dashboard/resumenes",
     "/dashboard/previsualizacionObras",
     "/dashboard/ultimosMovimientos",
@@ -59,14 +57,15 @@ def test_paginas_de_herramientas_no_se_repiten(admin):
     assert len(ids) == len(set(ids))
 
 
-def test_operaciones_se_agrupan_y_paginan(admin, consultar):
+def test_movimientos_se_listan_y_paginan(admin, consultar):
     total = consultar(
-        "SELECT COUNT(DISTINCT operacion) AS total FROM movimientos WHERE nodo_id = 1"
+        "SELECT COUNT(*) AS total FROM movimientos WHERE nodo_id = 1"
     )[0]["total"]
 
-    respuesta = admin.get("/movimientos/operaciones").get_json()
+    respuesta = admin.get("/movimientos/").get_json()
 
     assert respuesta["total_registros"] == total
     assert respuesta["registros_por_pagina"] == 3
-    operacion_51 = next(o for o in respuesta["datos"] if o["operacion"] == 51)
-    assert operacion_51["cantidad_herramientas"] == 5
+    movimiento_51 = next(o for o in respuesta["datos"] if o["id"] == 51)
+    assert movimiento_51["cantidad_herramientas"] == 5
+    assert movimiento_51["cantidad_consumibles"] == 0

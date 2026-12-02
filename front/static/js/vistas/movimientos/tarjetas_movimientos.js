@@ -1,20 +1,25 @@
 import { formatear_fecha, separar_anio_mes_numero } from "../../utilidades.js";
-import { obtener_herramientas_de_operaciones } from "../../servicios/movimientos.js";
+import { obtener_detalle_movimiento } from "../../servicios/movimientos.js";
 import { MESES } from "../../configuracion.js";
 
 
-export async function crear_minitabla(datos) {
+// Columnas del detalle ("Ver más"): [clave del dato, título]
+// (el id de la base no se muestra)
+const COLUMNAS_HERRAMIENTAS = [["herramienta", "herramienta"], ["marca", "marca"], ["modelo", "modelo"], ["serie", "serie"]];
+const COLUMNAS_CONSUMIBLES = [["nombre", "consumible"], ["marca", "marca"], ["modelo", "modelo"], ["talle", "talle"], ["cantidad", "cantidad"]];
+
+export async function crear_minitabla(datos, columnas_con_titulo = COLUMNAS_HERRAMIENTAS) {
 
     const tabla = document.createElement("table");
     tabla.classList.add("minitabla");
 
     const thead = tabla.createTHead();
     const fila_cabecera = document.createElement("tr");
-    const columnas = ["id", "modelo", "marca", "serie", "herramienta"];
+    const columnas = columnas_con_titulo.map(([clave]) => clave);
 
-    columnas.forEach(function(columna) {
+    columnas_con_titulo.forEach(function([, titulo]) {
         const th = document.createElement("th");
-        th.textContent = columna;
+        th.textContent = titulo;
         fila_cabecera.appendChild(th);
     });
 
@@ -26,7 +31,7 @@ export async function crear_minitabla(datos) {
         const fila = document.createElement("tr");
         columnas.forEach(function(columna) {
             const td = document.createElement("td");
-            td.textContent = dato[columna];
+            td.textContent = dato[columna] ?? "";
             fila.appendChild(td);
         });
 
@@ -61,30 +66,43 @@ function crear_fecha(fecha) {
     return div_fecha;
 }
 
-function crear_encabezado(operacion) {
+/**
+ * "Se trasladaron 3 herramientas y 2 consumibles", omitiendo lo que sea 0.
+ */
+function describir_contenido(movimiento) {
+    const partes = [];
+    const herramientas = movimiento["cantidad_herramientas"] ?? 0;
+    const consumibles = movimiento["cantidad_consumibles"] ?? 0;
+
+    if (herramientas) partes.push(`${herramientas} ${herramientas === 1 ? "herramienta" : "herramientas"}`);
+    if (consumibles) partes.push(`${consumibles} ${consumibles === 1 ? "consumible" : "consumibles"}`);
+
+    return partes.length ? `Se trasladaron ${partes.join(" y ")}` : "Sin elementos";
+}
+
+function crear_encabezado(movimiento) {
 
     const div_encabezado = document.createElement("div");
     div_encabezado.className = "encabezado-movimiento";
 
     const div_info = document.createElement("div");
 
-    const h2_operacion = document.createElement("h2");
-    h2_operacion.textContent =
-        `Operación # ${operacion["operacion"]}`;
+    const h2_movimiento = document.createElement("h2");
+    h2_movimiento.textContent =
+        `Movimiento # ${movimiento["id"]}`;
 
     const span_cantidad = document.createElement("span");
     span_cantidad.className = "identificador-herramienta";
-    span_cantidad.textContent =
-        `Se trasladaron ${operacion["cantidad_herramientas"]} herramientas`;
+    span_cantidad.textContent = describir_contenido(movimiento);
 
     div_info.append(
-        h2_operacion,
+        h2_movimiento,
         span_cantidad
     );
 
     const span_motivo = document.createElement("span");
     span_motivo.className = "etiqueta-movimiento";
-    span_motivo.textContent = operacion["motivo"];
+    span_motivo.textContent = movimiento["motivo"];
 
     div_encabezado.append(
         div_info,
@@ -123,19 +141,19 @@ function crear_ubicacion(ubicacion, clase_punto, etiqueta) {
     return div_ubicacion;
 }
 
-function crear_recorrido(operacion) {
+function crear_recorrido(movimiento) {
 
     const div_recorrido = document.createElement("div");
     div_recorrido.className = "recorrido-movimiento";
 
     const origen = crear_ubicacion(
-        operacion["ubicacion_origen"],
+        movimiento["ubicacion_origen"],
         "punto-origen",
         "ORIGEN"
     );
 
     const destino = crear_ubicacion(
-        operacion["ubicacion_destino"],
+        movimiento["ubicacion_destino"],
         "punto-destino",
         "DESTINO"
     );
@@ -156,21 +174,24 @@ function crear_recorrido(operacion) {
 function crear_contenedor_herramientas() {
 
     const div_herramientas = document.createElement("div");
-    div_herramientas.className = "herramientas-operacion";
+    div_herramientas.className = "herramientas-movimiento";
     div_herramientas.style.display = "none";
 
     return div_herramientas;
 }
 
-async function cargar_herramientas(div_herramientas, operacion) {
+async function cargar_herramientas(div_herramientas, movimiento) {
 
-    const herramientas = await obtener_herramientas_de_operaciones(
-        operacion["operacion"]
+    const detalle = await obtener_detalle_movimiento(
+        movimiento["id"]
     );
 
-    const minitabla = await crear_minitabla(herramientas);
-
-    div_herramientas.appendChild(minitabla);
+    if (detalle.herramientas?.length) {
+        div_herramientas.appendChild(await crear_minitabla(detalle.herramientas, COLUMNAS_HERRAMIENTAS));
+    }
+    if (detalle.consumibles?.length) {
+        div_herramientas.appendChild(await crear_minitabla(detalle.consumibles, COLUMNAS_CONSUMIBLES));
+    }
 }
 
 function alternar_herramientas(div_herramientas, enlace) {
@@ -187,14 +208,14 @@ function alternar_herramientas(div_herramientas, enlace) {
     }
 }
 
-function crear_detalles(operacion) {
+function crear_detalles(movimiento) {
 
     const div_detalle = document.createElement("div");
     div_detalle.className = "detalles-movimiento";
 
     const span_nombre = document.createElement("span");
     span_nombre.textContent =
-        `Usuario creador ${operacion["nombre"]}`;
+        `Usuario creador ${movimiento["nombre"]}`;
 
     const enlace = document.createElement("a");
     enlace.href = "#";
@@ -212,7 +233,7 @@ function crear_detalles(operacion) {
 
             await cargar_herramientas(
                 div_herramientas,
-                operacion
+                movimiento
             );
 
             cargada = true;
@@ -242,7 +263,7 @@ function crear_comentario(comentario) {
     return p;
 }
 
-export function crear_tarjeta(operacion) {
+export function crear_tarjeta(movimiento) {
 
     const lista_movimientos =
         document.getElementById("lista-movimientos");
@@ -251,17 +272,17 @@ export function crear_tarjeta(operacion) {
     tarjeta.className = "tarjeta-movimiento";
 
     const div_fecha = crear_fecha(
-        operacion["fecha"]
+        movimiento["fecha"]
     );
 
     const div_contenido = document.createElement("div");
     div_contenido.className = "contenido-movimiento";
 
     div_contenido.append(
-        crear_encabezado(operacion),
-        crear_recorrido(operacion),
-        crear_detalles(operacion),
-        crear_comentario(operacion["comentario"])
+        crear_encabezado(movimiento),
+        crear_recorrido(movimiento),
+        crear_detalles(movimiento),
+        crear_comentario(movimiento["comentario"])
     );
 
     tarjeta.append(

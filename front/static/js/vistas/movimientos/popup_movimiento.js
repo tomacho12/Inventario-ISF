@@ -2,9 +2,15 @@ import {abrir_ventana,cerra_ventana} from "../../utilidades.js";
 import { configurar_select_simple } from "../../componentes/filtro_select.js";
 import { obtener_obras } from "../../servicios/obras.js";
 import { obtener_usuario_logueado } from "../../servicios/usuario.js";
-import {cargar_herramientas_obra,configurar_busqueda_herramientas,configurar_paginacion_herramientas} from "./selector_herramientas_movimiento.js";
 import { registrar_movimiento } from "../../servicios/movimientos.js";
-import {obtener_elementos_seleccionados,reiniciar_selector_herramientas} from "./selector_herramientas_movimiento.js";
+import {
+    cargar_elementos_obra,
+    configurar_busqueda,
+    configurar_paginacion,
+    configurar_pestanas,
+    obtener_elementos_seleccionados,
+    reiniciar_selector
+} from "./selector_elementos_movimiento.js";
 /**
  * Configura los selectores de origen y destino.
  */
@@ -65,22 +71,23 @@ export async function configurar_popup_movimiento() {
     await configurar_filtros();
     await insertar_colaborador();
 
-    configurar_busqueda_herramientas();
-    configurar_paginacion_herramientas()
+    configurar_busqueda();
+    configurar_paginacion();
+    configurar_pestanas();
 
     select_origen.addEventListener("change", async () => {
-        await cargar_herramientas_obra(select_origen.value);
+        await cargar_elementos_obra(select_origen.value);
     });
 
     popup.addEventListener("close", () => {
     document.getElementById("formulario-movimiento").reset();
-    reiniciar_selector_herramientas();
+    reiniciar_selector();
     insertar_colaborador();
     });
 }
 
 /**
- * Valida y registra la operación de movimiento.
+ * Valida y registra el movimiento.
  */
 async function registrar_formulario_movimiento(evento) {
     evento.preventDefault();
@@ -96,7 +103,7 @@ async function registrar_formulario_movimiento(evento) {
     const motivo = document.getElementById("campo-motivo").value;
     const comentario = document.getElementById("campo-comentario").value;
 
-    const herramientas = obtener_elementos_seleccionados();
+    const elementos = obtener_elementos_seleccionados();
 
     if (!origen || !destino || !motivo) {
         alert("Completá el origen, el destino y el motivo.");
@@ -108,8 +115,8 @@ async function registrar_formulario_movimiento(evento) {
         return;
     }
 
-    if (herramientas.length === 0) {
-        alert("Agregá al menos una herramienta al movimiento.");
+    if (elementos.length === 0) {
+        alert("Agregá al menos una herramienta o un consumible al movimiento.");
         return;
     }
 
@@ -118,10 +125,7 @@ async function registrar_formulario_movimiento(evento) {
         ubicacion_destino: Number(destino),
         motivo,
         comentario: comentario.trim(),
-        elementos: herramientas.map(herramienta => ({
-            tipo: "herramienta",
-            id: herramienta.id
-        }))
+        elementos
     };
 
     try {
@@ -133,7 +137,7 @@ async function registrar_formulario_movimiento(evento) {
 
         popup.close();
 
-        // Avisa a la vista que debe actualizar las operaciones.
+        // Avisa a la vista que debe actualizar los movimientos.
         document.dispatchEvent(
             new CustomEvent("movimientos:actualizar")
         );

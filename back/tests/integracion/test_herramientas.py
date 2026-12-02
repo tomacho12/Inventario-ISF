@@ -43,7 +43,8 @@ def test_crear_herramienta_con_serie_repetida_responde_400(admin, consultar):
 
 def test_eliminar_herramienta_con_movimientos_responde_409(admin, consultar):
     con_movimientos = consultar(
-        "SELECT DISTINCT herramientas_id AS id FROM movimientos WHERE nodo_id = 1 LIMIT 1"
+        "SELECT DISTINCT mh.herramienta_id AS id FROM movimientos_herramientas mh "
+        "JOIN movimientos m ON m.id = mh.movimiento_id WHERE m.nodo_id = 1 LIMIT 1"
     )[0]["id"]
 
     respuesta = admin.delete(f"/herramientas/eliminar/{con_movimientos}")
@@ -55,7 +56,7 @@ def test_eliminar_herramienta_con_movimientos_responde_409(admin, consultar):
 def test_eliminar_herramienta_sin_movimientos(admin, consultar, base_limpia):
     sin_movimientos = consultar("""
         SELECT h.id FROM herramientas h
-        LEFT JOIN movimientos m ON m.herramientas_id = h.id
+        LEFT JOIN movimientos_herramientas m ON m.herramienta_id = h.id
         WHERE h.nodo_id = 1 AND m.id IS NULL
         LIMIT 1
     """)[0]["id"]

@@ -167,7 +167,7 @@ def test_listar_consumibles_con_filtro_invalido_responde_400(logueado, base, que
 
 # Paginacion de los listados
 
-@pytest.mark.parametrize("ruta", ["/herramientas/", "/consumibles/", "/movimientos/operaciones"])
+@pytest.mark.parametrize("ruta", ["/herramientas/", "/consumibles/", "/movimientos/"])
 @pytest.mark.parametrize("pagina", ["abc", "0", "-1"])
 def test_listado_con_pagina_invalida_responde_400(logueado, base, ruta, pagina):
     base(resultado=[])
@@ -178,7 +178,7 @@ def test_listado_con_pagina_invalida_responde_400(logueado, base, ruta, pagina):
 @pytest.mark.parametrize("ruta,por_pagina", [
     ("/herramientas/", 10),
     ("/consumibles/", 10),
-    ("/movimientos/operaciones", 3),
+    ("/movimientos/", 3),
 ])
 def test_listado_devuelve_la_pagina_pedida_y_el_total(logueado, base, ruta, por_pagina):
     cursor = base(resultado=[{"id": 1}], total=25)
@@ -237,3 +237,32 @@ def test_talle_en_consumible_comun_responde_400(logueado, base):
     respuesta = logueado.post("/consumibles/", json={**CONSUMIBLE, "talle": "42"})
     assert respuesta.status_code == 400
     assert respuesta.get_json() == {"error": "Solo los elementos de protección llevan talle."}
+
+
+# Registrar un movimiento (validaciones de los elementos, sin base real)
+
+MOVIMIENTO = {"ubicacion_origen": 1, "ubicacion_destino": 2, "motivo": "Traslado"}
+
+
+@pytest.mark.parametrize("elementos,mensaje", [
+    ([], "El movimiento debe tener al menos una herramienta o un consumible."),
+    ([{"tipo": "otro", "id": 1}], "El tipo de un elemento debe ser herramienta o consumible."),
+    ([{"tipo": "herramienta", "id": "1"}], "El ID de una herramienta es inválido."),
+    ([{"tipo": "consumible", "id": 1}], "La cantidad de un consumible debe ser un entero mayor a 0."),
+    ([{"tipo": "consumible", "id": 1, "cantidad": 0}], "La cantidad de un consumible debe ser un entero mayor a 0."),
+    ([{"tipo": "consumible", "id": 1, "cantidad": 2.5}], "La cantidad de un consumible debe ser un entero mayor a 0."),
+    ([{"tipo": "herramienta", "id": 1}, {"tipo": "herramienta", "id": 1}], "No se puede agregar una herramienta más de una vez."),
+    ([{"tipo": "consumible", "id": 4, "cantidad": 1}, {"tipo": "consumible", "id": 4, "cantidad": 2}], "No se puede agregar un consumible más de una vez."),
+])
+def test_registrar_movimiento_con_elementos_invalidos_responde_400(logueado, base, elementos, mensaje):
+    cursor = base()
+    respuesta = logueado.post("/movimientos/", json={**MOVIMIENTO, "elementos": elementos})
+    assert respuesta.status_code == 400
+    assert respuesta.get_json() == {"error": mensaje}
+    assert cursor.consultas == []
+
+
+def test_las_rutas_viejas_de_movimientos_ya_no_existen(logueado, base):
+    base()
+    assert logueado.post("/movimientos/crear", json={}).status_code == 404
+    assert logueado.get("/movimientos/operaciones").status_code == 404

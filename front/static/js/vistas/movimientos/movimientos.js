@@ -1,4 +1,4 @@
-import { obtener_operaciones, obtener_resumen_movimientos} from "../../servicios/movimientos.js";
+import { obtener_movimientos, obtener_resumen_movimientos} from "../../servicios/movimientos.js";
 import { crear_tarjeta } from "./tarjetas_movimientos.js";
 import { crear_resumen } from "./resumen_movimiento.js";
 import { configurar_filtros_movimientos } from "./filtros.js";
@@ -7,7 +7,7 @@ import { configurar_popup_movimiento } from "./popup_movimiento.js";
 import { paginacion } from "../../utilidades.js";
 
 const FILTROS = {pagina: 1};
-const CLAVES_FILTROS = [ "ubicacion_origen", "ubicacion_destino", "colaborador", "operacion"];
+const CLAVES_FILTROS = [ "ubicacion_origen", "ubicacion_destino", "colaborador", "numero"];
 
 function limpiar_filtros_movimientos() {
     document.getElementById("filtro-origen").value = "";
@@ -17,13 +17,13 @@ function limpiar_filtros_movimientos() {
     cambiar_filtro();
 }
 /**
- * Toma lo ingresado por el usuario en el input y lo agrega al FILTROS como operacion:valor
+ * Toma lo ingresado por el usuario en el input y lo agrega al FILTROS como numero:valor
  */
-function configurar_busqueda_operacion() {
+function configurar_busqueda_numero() {
     const input = document.getElementById("busqueda-movimientos");
 
     input.addEventListener("input", () => {
-        FILTROS.operacion = input.value;
+        FILTROS.numero = input.value;
         cambiar_filtro();
     });
 }
@@ -32,22 +32,22 @@ function configurar_busqueda_operacion() {
  */
 async function cargar_movimientos() {
 
-    const operaciones = await obtener_operaciones(FILTROS);
+    const movimientos = await obtener_movimientos(FILTROS);
     const lista_movimientos = document.getElementById("lista-movimientos");
     lista_movimientos.innerHTML = "";
 
-    for (const dato of operaciones.datos) {
+    for (const dato of movimientos.datos) {
         crear_tarjeta(dato);
     }
 
     paginacion(
-        operaciones.total_registros,
-        operaciones.registros_por_pagina,
+        movimientos.total_registros,
+        movimientos.registros_por_pagina,
         cargar_movimientos,
         FILTROS
     );
     const resumen_movimientos = await obtener_resumen_movimientos(FILTROS);
-    crear_resumen(resumen_movimientos, operaciones.total_registros);
+    crear_resumen(resumen_movimientos, movimientos.total_registros);
 }
 /**
  * Reestablece filtro a defaoult
@@ -66,7 +66,7 @@ export async function main() {
         cambiar_filtro
     );
 
-    configurar_busqueda_operacion();
+    configurar_busqueda_numero();
 
     configurar_boton_limpiar_filtros(
         "boton-limpiar-movimientos",

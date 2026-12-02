@@ -1,196 +1,125 @@
+'''
+Movimientos: cada uno es un traslado (fecha, origen, destino, quien, motivo).
+
+Lo que viaja en cada movimiento se guarda aparte:
+    movimientos_herramientas   una fila por herramienta (se mueve entera)
+    movimientos_consumibles    una fila por consumible, con la cantidad
+
+'''
 from paginacion import paginar
 
-# Operaciones por pagina en la vista de movimientos (se muestran como tarjetas)
-OPERACIONES_POR_PAGINA = 3
-def obtener_datos(cursor, filtros):
+# Movimientos por pagina en la vista (se muestran como tarjetas)
+MOVIMIENTOS_POR_PAGINA = 3
+
+
+def obtener_movimientos(cursor, filtros, nodo_id, pagina=1):
     """
-    Obtiene todos los movimientos registrados junto con la
-    información de la herramienta y las obras de origen y destino.
+    Lista los movimientos del nodo, del mas reciente al mas viejo, con
+    cuantas herramientas y cuantos consumibles viajaron en cada uno.
+
+    Filtros opcionales: colaborador, ubicacion_origen, ubicacion_destino
+    y numero (parte del numero de movimiento).
     """
-    consulta = """ 
-            SELECT 
-            m.operacion,
-            th.tipos as Herramientas,
-            mar.nombre as marca,
-            h.modelo,
-            h.serie,
-            m.fecha,
-            o.nombre as Origen,
-            ob.nombre as Destino,
-            u.nombre as usuario,
-            m.motivo,
-            m.comentario
-            FROM movimientos m
-            LEFT JOIN herramientas h ON m.herramientas_id = h.id
-            LEFT JOIN usuarios u ON m.colaborador = u.id
-            LEFT JOIN tipos_herramientas th ON m.herramientas_id = th.id
-            LEFT JOIN obras o ON m.ubicacion_origen = o.id 
-            LEFT JOIN obras ob ON m.ubicacion_destino = ob.id
-            LEFT JOIN marca mar ON h.marca_id = mar.id
-            WHERE 1 = 1
-        """
-    
-    parametros = []
-    
-    if "herramienta" in filtros:
-        consulta += " AND m.herramientas_id = %s "
-        parametros.append(filtros["herramienta"])
-    
-    if "fecha" in filtros:
-        consulta += " AND m.fecha = %s "
-        parametros.append(filtros["fecha"])
-    
-    if "origen" in filtros:
-        consulta += " AND m.ubicacion_origen = %s"
-        parametros.append(filtros["origen"])
-    
-    if "destino" in filtros:
-        consulta += " AND m.ubicacion_destino = %s"
-        parametros.append(filtros["destino"])
-
-    if "colaborador" in filtros:
-        consulta +=  " AND m.colaborador = %s"
-        parametros.append(filtros["colaborador"])
-    
-    if "motivo" in filtros:
-        consulta += " AND m.motivo = %s "
-        parametros.append(filtros["motivo"])
-    
-    cursor.execute(consulta, parametros)
-    datos = cursor.fetchall()
-
-    return datos
-
-def obtener_datos_por_id(cursor, id):
-    """
-    Obtiene el dato especificado mediante el id,  los movimientos registrados junto con la
-    información de la herramienta y las obras de origen y destino.
-    """
-    consulta = """ 
-            SELECT 
-            m.operacion,
-            th.tipos as Herramientas,
-            h.marca_id,
-            h.modelo,
-            h.serie,
-            m.fecha,
-            o.nombre as Origen,
-            ob.nombre as Destino,
-            u.nombre as colaborador,
-            m.motivo,
-            m.comentario
-            FROM movimientos m
-            LEFT JOIN herramientas h ON m.herramientas_id = h.id
-            LEFT JOIN usuarios u ON m.colaborador = u.id
-            LEFT JOIN tipos_herramientas th ON m.herramientas_id = th.id
-            LEFT JOIN obras o ON m.ubicacion_origen = o.id 
-            LEFT JOIN obras ob ON m.ubicacion_destino = ob.id
-            WHERE m.id = %s ;
-        """
-
-    cursor.execute(consulta, (id,))
-    datos = cursor.fetchone()
-
-    return datos
-
-def obtener_operaciones(cursor: object, filtros: dict, nodo_id: int, pagina: int = 1) -> dict:
-    """
-    Obtiene las operaciones realizadas correspondientes al nodo,
-    aplicando los filtros y la paginación recibida.
-
-    Pre-condicion:
-        - Es necesario que se envie el cursor previamente creado.
-        - Es necesario que se envie el nodo_id.
-
-    Pos-condicion:
-        - Devuelve las operaciones correspondientes al nodo y filtros,
-          paginadas: {datos, total_registros, pagina, registros_por_pagina}.
-    """
-
-    query = """
+    consulta = """
     SELECT
-        m.operacion,
+        m.id,
         m.fecha,
         o.nombre AS ubicacion_origen,
-        ob.nombre AS ubicacion_destino,
+        od.nombre AS ubicacion_destino,
         u.nombre,
         m.motivo,
         m.comentario,
-        COUNT(*) AS cantidad_herramientas
+        (SELECT COUNT(*) FROM movimientos_herramientas mh WHERE mh.movimiento_id = m.id) AS cantidad_herramientas,
+        (SELECT COUNT(*) FROM movimientos_consumibles mc WHERE mc.movimiento_id = m.id) AS cantidad_consumibles
     FROM movimientos m
-    INNER JOIN usuarios u ON m.colaborador = u.id
+    LEFT JOIN usuarios u ON m.colaborador = u.id
     LEFT JOIN obras o ON m.ubicacion_origen = o.id
-    LEFT JOIN obras ob ON m.ubicacion_destino = ob.id
+    LEFT JOIN obras od ON m.ubicacion_destino = od.id
     WHERE m.nodo_id = %s
     """
     parametros = [nodo_id]
 
-    if filtros.get("colaborador"):
-        query += " AND m.colaborador = %s"
-        parametros.append(filtros["colaborador"])
+    for filtro, columna in (
+        ("colaborador", "m.colaborador"),
+        ("ubicacion_origen", "m.ubicacion_origen"),
+        ("ubicacion_destino", "m.ubicacion_destino"),
+    ):
+        if filtros.get(filtro):
+            consulta += f" AND {columna} = %s"
+            parametros.append(filtros[filtro])
 
-    if filtros.get("ubicacion_origen"):
-        query += " AND m.ubicacion_origen = %s"
-        parametros.append(filtros["ubicacion_origen"])
+    if filtros.get("numero"):
+        consulta += " AND CAST(m.id AS CHAR) LIKE %s"
+        parametros.append(f"%{filtros['numero']}%")
 
-    if filtros.get("ubicacion_destino"):
-        query += " AND m.ubicacion_destino = %s"
-        parametros.append(filtros["ubicacion_destino"])
+    consulta += " ORDER BY m.fecha DESC, m.id DESC"
 
-    if filtros.get("operacion"):
-        query += " AND m.operacion LIKE %s"
-        parametros.append(f"%{filtros['operacion']}%")
+    return paginar(cursor, consulta, parametros, pagina, MOVIMIENTOS_POR_PAGINA)
 
-    query += """
-    GROUP BY
-        m.operacion,
-        m.fecha,
-        m.ubicacion_origen,
-        m.ubicacion_destino,
-        u.nombre,
-        m.motivo,
-        m.comentario
-    ORDER BY m.fecha DESC, m.operacion DESC
+
+def obtener_detalle(cursor, movimiento_id, nodo_id):
     """
-
-    return paginar(cursor, query, parametros, pagina, OPERACIONES_POR_PAGINA)
-
-def obtener_operaciones_por_id(cursor:object, id:int)->list:
+    Devuelve lo que viajo en un movimiento del nodo:
+        {"herramientas": [...], "consumibles": [...]}
+    o None si el movimiento no existe en ese nodo.
     """
-    Esa funcion queda en espera hasta que se defina la creacion de movimientos y que datos finales va a contener el esquema herramietas
-    """
-    query =   """
-    SELECT h.id, th.tipos as herramienta, mar.nombre as marca, h.modelo, h.serie FROM movimientos m
-    INNER JOIN herramientas h ON m.herramientas_id = h.id
-    INNER JOIN tipos_herramientas th ON h.tipos_herramientas_id = th.id
-    INNER JOIN marca mar ON h.marca_id = mar.id
-    WHERE OPERACION = %s;
-    """
-    cursor.execute(query, (id,))
-    datos = cursor.fetchall()
-    return datos
+    cursor.execute(
+        "SELECT id FROM movimientos WHERE id = %s AND nodo_id = %s",
+        (movimiento_id, nodo_id)
+    )
+    if cursor.fetchone() is None:
+        return None
 
-def obtener_resumen(cursor:object, nodo_id:int)->dict:
-    """
-    Obtiene el resumen del mes actual de los movimientos del nodo:
-        total_mes: cantidad de operaciones
-        total_herramientas: cantidad de herramientas trasladadas
-        total_obras: cantidad de obras distintas involucradas (origen o destino)
+    cursor.execute("""
+        SELECT h.id, th.tipos AS herramienta, mar.nombre AS marca, h.modelo, h.serie
+        FROM movimientos_herramientas mh
+        JOIN herramientas h ON h.id = mh.herramienta_id
+        JOIN tipos_herramientas th ON th.id = h.tipos_herramientas_id
+        LEFT JOIN marca mar ON mar.id = h.marca_id
+        WHERE mh.movimiento_id = %s
+        ORDER BY h.id
+    """, (movimiento_id,))
+    herramientas = cursor.fetchall()
 
-    Pre-condicion:
-        - Es necesario pasar el cursor previamente creado
-    Pos-condicion:
-        - Devuelve un diccionario con los tres totales
+    cursor.execute("""
+        SELECT c.id, c.nombre, tc.tipo, mar.nombre AS marca, c.modelo, ep.talle,
+               mc.cantidad, c.unidad_medida
+        FROM movimientos_consumibles mc
+        JOIN consumibles c ON c.id = mc.consumible_id
+        JOIN tipos_consumibles tc ON tc.id = c.tipos_consumibles_id
+        LEFT JOIN marca mar ON mar.id = c.marca_id
+        LEFT JOIN elementos_proteccion ep ON ep.consumible_id = c.id
+        WHERE mc.movimiento_id = %s
+        ORDER BY c.nombre, ep.talle
+    """, (movimiento_id,))
+    consumibles = cursor.fetchall()
+
+    return {"herramientas": herramientas, "consumibles": consumibles}
+
+
+def obtener_resumen(cursor, nodo_id):
+    """
+    Resumen del mes actual de los movimientos del nodo:
+        total_mes: cantidad de movimientos
+        total_herramientas: herramientas trasladadas
+        total_obras: obras distintas involucradas (origen o destino)
     """
     del_mes_y_nodo = """
         nodo_id = %s
         AND YEAR(fecha) = YEAR(CURRENT_DATE())
         AND MONTH(fecha) = MONTH(CURRENT_DATE())
     """
-    query = f"""
+    cursor.execute(f"""
         SELECT
-            COUNT(DISTINCT operacion) AS total_mes,
-            COUNT(herramientas_id) AS total_herramientas,
+            (SELECT COUNT(*) FROM movimientos WHERE {del_mes_y_nodo}) AS total_mes,
+            (
+                SELECT COUNT(*)
+                FROM movimientos_herramientas mh
+                JOIN movimientos m ON m.id = mh.movimiento_id
+                WHERE m.nodo_id = %s
+                  AND YEAR(m.fecha) = YEAR(CURRENT_DATE())
+                  AND MONTH(m.fecha) = MONTH(CURRENT_DATE())
+            ) AS total_herramientas,
             (
                 SELECT COUNT(DISTINCT obra)
                 FROM (
@@ -200,213 +129,160 @@ def obtener_resumen(cursor:object, nodo_id:int)->dict:
                 ) AS obras
                 WHERE obra IS NOT NULL
             ) AS total_obras
-        FROM movimientos
-        WHERE {del_mes_y_nodo}
-    """
-    cursor.execute(query, (nodo_id, nodo_id, nodo_id))
+    """, (nodo_id, nodo_id, nodo_id, nodo_id))
     return cursor.fetchone()
 
-def insertar_dato(cursor, datos):
-    """
-    Inserta los datos incializados por el usuario en la tabla movimientos
-    """
-        
-        
-    consulta = """
-    INSERT INTO movimientos (herramientas_id, fecha, ubicacion_origen, ubicacion_destino, colaborador, motivo, comentario)
-    VALUES (%s,%s,%s,%s,%s,%s,%s);
-    """
 
-    cursor.execute(consulta, (
-                        datos["herramientas_id"],
-                        datos["fecha"], 
-                        datos["ubicacion_origen"], 
-                        datos["ubicacion_destino"], 
-                        datos["colaborador"],
-                        datos["motivo"], 
-                        datos["comentario"]
-                        )
-                    )    
+def _en(ids):
+    return ", ".join(["%s"] * len(ids))
 
-def registrar_operacion(
-    cursor,
-    datos: dict,
-    usuario_id: int,
-    nodo_id: int
-) -> int:
-    """
-    Registra una operación con varias herramientas.
 
-    Todos los movimientos comparten el mismo identificador de operación.
-    La transacción se administra desde la ruta.
-    """
-
-    origen = datos["ubicacion_origen"]
-    destino = datos["ubicacion_destino"]
-    herramientas = datos["elementos"]
-
-    # Verifica que origen y destino pertenezcan al nodo del usuario.
-    consulta_obras = """
-        SELECT id
-        FROM obras
-        WHERE id IN (%s, %s)
-          AND nodo_id = %s
-    """
-    cursor.execute(consulta_obras, (origen, destino, nodo_id))
-    obras_validas = cursor.fetchall()
-
-    if len(obras_validas) != 2:
-        raise ValueError("El origen o el destino no pertenecen a tu nodo.")
-
-    # Verifica que todas las herramientas estén en la obra de origen
-    # y pertenezcan al nodo del usuario.
-    placeholders = ", ".join(["%s"] * len(herramientas))
-
-    consulta_herramientas = f"""
-        SELECT id
-        FROM herramientas
-        WHERE id IN ({placeholders})
-          AND obras_id = %s
-          AND nodo_id = %s
+def _verificar_herramientas(cursor, ids, origen, nodo_id):
+    """Bloquea las herramientas y verifica que esten en el origen del nodo"""
+    cursor.execute(f"""
+        SELECT id FROM herramientas
+        WHERE id IN ({_en(ids)}) AND obras_id = %s AND nodo_id = %s
         FOR UPDATE
-    """
-
-    parametros = [
-        *herramientas,
-        origen,
-        nodo_id
-    ]
-
-    cursor.execute(consulta_herramientas, parametros)
-    herramientas_validas = cursor.fetchall()
-
-    if len(herramientas_validas) != len(herramientas):
+    """, [*ids, origen, nodo_id])
+    if len(cursor.fetchall()) != len(ids):
         raise ValueError(
             "Alguna herramienta no pertenece a la obra de origen "
             "o no está disponible en tu nodo."
         )
 
-    # Inserta el primer movimiento para obtener un ID único.
-    consulta_insertar = """
-        INSERT INTO movimientos (
-            operacion,
-            herramientas_id,
-            fecha,
-            ubicacion_origen,
-            ubicacion_destino,
-            colaborador,
-            nodo_id,
-            motivo,
-            comentario
-        )
-        VALUES (%s, %s, CURRENT_DATE(), %s, %s, %s, %s, %s, %s)
+
+def _verificar_consumibles(cursor, pedidos, origen, nodo_id):
     """
+    Bloquea las filas de stock del origen y verifica que alcance la cantidad.
+    Devuelve {id: fila} con los datos de cada consumible.
+    """
+    ids = [id_consumible for id_consumible, _ in pedidos]
+    cursor.execute(f"""
+        SELECT c.*, ep.talle, ep.consumible_id IS NOT NULL AS es_proteccion
+        FROM consumibles c
+        LEFT JOIN elementos_proteccion ep ON ep.consumible_id = c.id
+        WHERE c.id IN ({_en(ids)}) AND c.obras_id = %s AND c.nodo_id = %s
+        FOR UPDATE
+    """, [*ids, origen, nodo_id])
+    filas = {fila["id"]: fila for fila in cursor.fetchall()}
 
-    comentario = datos.get("comentario") or ""
-    motivo = datos["motivo"]
+    if len(filas) != len(ids):
+        raise ValueError("Algún consumible no está en la obra de origen de tu nodo.")
 
-    cursor.execute(
-        consulta_insertar,
-        (
-            0,
-            herramientas[0],
-            origen,
-            destino,
-            usuario_id,
-            nodo_id,
-            motivo,
-            comentario
-        )
-    )
-
-    id_operacion = cursor.lastrowid
-
-    # El ID del primer registro pasa a ser el ID compartido de la operación.
-    cursor.execute(
-        """
-        UPDATE movimientos
-        SET operacion = %s
-        WHERE id = %s
-        """,
-        (id_operacion, id_operacion)
-    )
-
-    # Registra los demás elementos de la misma operación.
-    for id_herramienta in herramientas[1:]:
-        cursor.execute(
-            consulta_insertar,
-            (
-                id_operacion,
-                id_herramienta,
-                origen,
-                destino,
-                usuario_id,
-                nodo_id,
-                motivo,
-                comentario
+    for id_consumible, cantidad in pedidos:
+        fila = filas[id_consumible]
+        if fila["cantidad"] < cantidad:
+            descripcion = " ".join(
+                str(parte) for parte in (fila["nombre"], fila["modelo"], fila["talle"] and f"talle {fila['talle']}") if parte
             )
+            raise ValueError(
+                f"No hay stock suficiente de {descripcion} en el origen "
+                f"(hay {fila['cantidad']}, se pidieron {cantidad})."
+            )
+    return filas
+
+
+def _sumar_en_destino(cursor, fila, cantidad, destino):
+    """
+    Suma la cantidad a la fila del mismo consumible en la obra destino
+    (mismo tipo, marca, nombre, modelo, unidad y talle). Si no existe, la crea
+    copiando los datos del origen (y su talle si es un elemento de proteccion).
+    """
+    cursor.execute("""
+        SELECT c.id
+        FROM consumibles c
+        LEFT JOIN elementos_proteccion ep ON ep.consumible_id = c.id
+        WHERE c.nodo_id = %s AND c.obras_id = %s AND c.id <> %s
+          AND c.tipos_consumibles_id = %s AND c.nombre = %s
+          AND c.marca_id <=> %s AND c.modelo <=> %s AND c.unidad_medida <=> %s
+          AND ep.talle <=> %s
+        LIMIT 1
+        FOR UPDATE
+    """, (
+        fila["nodo_id"], destino, fila["id"],
+        fila["tipos_consumibles_id"], fila["nombre"],
+        fila["marca_id"], fila["modelo"], fila["unidad_medida"],
+        fila["talle"],
+    ))
+    existente = cursor.fetchone()
+
+    if existente is not None:
+        cursor.execute(
+            "UPDATE consumibles SET cantidad = cantidad + %s WHERE id = %s",
+            (cantidad, existente["id"])
+        )
+        return
+
+    cursor.execute("""
+        INSERT INTO consumibles (tipos_consumibles_id, marca_id, nombre, modelo, cantidad,
+                                 unidad_medida, obras_id, nodo_id, comentarios)
+        SELECT tipos_consumibles_id, marca_id, nombre, modelo, %s,
+               unidad_medida, %s, nodo_id, comentarios
+        FROM consumibles WHERE id = %s
+    """, (cantidad, destino, fila["id"]))
+    nuevo_id = cursor.lastrowid
+
+    if fila["es_proteccion"]:
+        cursor.execute(
+            "INSERT INTO elementos_proteccion (consumible_id, talle) VALUES (%s, %s)",
+            (nuevo_id, fila["talle"])
         )
 
-    # Actualiza la ubicación de todas las herramientas.
+
+def registrar_movimiento(cursor, datos, usuario_id, nodo_id):
+    """
+    Registra un movimiento con sus herramientas y consumibles y actualiza
+    el inventario: las herramientas pasan a la obra destino y el stock de
+    cada consumible se resta en el origen y se suma en el destino.
+
+    datos: ubicacion_origen, ubicacion_destino, motivo, comentario,
+           herramientas [ids], consumibles [(id, cantidad)]
+
+    Lanza ValueError si algo no es valido; la ruta hace el rollback.
+    Devuelve el id del movimiento creado.
+    """
+    origen = datos["ubicacion_origen"]
+    destino = datos["ubicacion_destino"]
+    herramientas = datos["herramientas"]
+    consumibles = datos["consumibles"]
+
     cursor.execute(
-        f"""
-        UPDATE herramientas
-        SET obras_id = %s
-        WHERE id IN ({placeholders})
-          AND obras_id = %s
-          AND nodo_id = %s
-        """,
-        [
-            destino,
-            *herramientas,
-            origen,
-            nodo_id
-        ]
+        "SELECT id FROM obras WHERE id IN (%s, %s) AND nodo_id = %s",
+        (origen, destino, nodo_id)
     )
+    if len(cursor.fetchall()) != 2:
+        raise ValueError("El origen o el destino no pertenecen a tu nodo.")
 
-    if cursor.rowcount != len(herramientas):
-        raise ValueError(
-            "No se pudieron actualizar todas las herramientas."
+    if herramientas:
+        _verificar_herramientas(cursor, herramientas, origen, nodo_id)
+    filas_consumibles = _verificar_consumibles(cursor, consumibles, origen, nodo_id) if consumibles else {}
+
+    cursor.execute("""
+        INSERT INTO movimientos (fecha, ubicacion_origen, ubicacion_destino, colaborador, nodo_id, motivo, comentario)
+        VALUES (CURRENT_DATE(), %s, %s, %s, %s, %s, %s)
+    """, (origen, destino, usuario_id, nodo_id, datos["motivo"], datos.get("comentario") or ""))
+    movimiento_id = cursor.lastrowid
+
+    for id_herramienta in herramientas:
+        cursor.execute(
+            "INSERT INTO movimientos_herramientas (movimiento_id, herramienta_id) VALUES (%s, %s)",
+            (movimiento_id, id_herramienta)
+        )
+    if herramientas:
+        cursor.execute(
+            f"UPDATE herramientas SET obras_id = %s WHERE id IN ({_en(herramientas)})",
+            [destino, *herramientas]
         )
 
-    return id_operacion
+    for id_consumible, cantidad in consumibles:
+        cursor.execute(
+            "INSERT INTO movimientos_consumibles (movimiento_id, consumible_id, cantidad) VALUES (%s, %s, %s)",
+            (movimiento_id, id_consumible, cantidad)
+        )
+        cursor.execute(
+            "UPDATE consumibles SET cantidad = cantidad - %s WHERE id = %s",
+            (cantidad, id_consumible)
+        )
+        _sumar_en_destino(cursor, filas_consumibles[id_consumible], cantidad, destino)
 
-def actualizar(cursor, datos, id):
-    """
-    Actualiza los datos insertados por el usuario de la tabla movimientos del id respectivamente indicado
-    """
-    consulta = """
-    UPDATE movimientos
-    SET
-    herramientas_id = %s,
-    fecha = %s,
-    ubicacion_origen = %s,
-    ubicacion_destino = %s,
-    colaborador = %s,
-    motivo = %s,
-    comentario = %s
-    WHERE id = %s;
-    """
-
-    cursor.execute(consulta, (
-                        datos["herramientas_id"],
-                        datos["fecha"], 
-                        datos["ubicacion_origen"], 
-                        datos["ubicacion_destino"], 
-                        datos["colaborador"],
-                        datos["motivo"], 
-                        datos["comentario"],
-                        id
-                        )
-                    )
-        
-def eliminar(cursor, id):
-    """
-    Elimina el dato seleccionado a travez del id de la tabla movimientos 
-    """
-    consulta = """
-                DELETE FROM movimientos 
-                WHERE id = %s;
-                """
-        
-    cursor.execute(consulta, (id,))
+    return movimiento_id

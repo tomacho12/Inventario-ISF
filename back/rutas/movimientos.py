@@ -1,193 +1,125 @@
 from flask import Blueprint, request, jsonify
 from conexion import conexion_base
-from utilidades import verificar_json, verificar_token
+from utilidades import verificar_token
 from paginacion import leer_pagina
 from servicios import movimientos as movimientos_service
-from servicios import herramientas  as herramientas_service
 import mysql.connector
 import traceback
 
 movimientos_db = Blueprint("movimientos", __name__)
 
-listado_columnas = ["operacion","herramientas_id","fecha", "ubicacion_origen", "ubicacion_destino", "colaborador", "motivo", "comentario"]
+# Un movimiento es un traslado de herramientas y/o consumibles de una obra a otra.
+#   GET  /movimientos/          listado paginado
+#   POST /movimientos/          registrar un movimiento
+#   GET  /movimientos/<id>      lo que viajo en el movimiento
+#   GET  /movimientos/resumen   totales del mes
 
-NO_ENCONTRADO = {"error": "Request not found"}
 
-# Los errores de MySQL (clave foranea inexistente, etc.) los responden los
-# manejadores de errores.py, salvo al registrar una operacion, que tiene su
-# propio mensaje porque el front se lo muestra al usuario.
+def es_id(valor):
+    return isinstance(valor, int) and not isinstance(valor, bool) and valor > 0
+
+
+def leer_elementos(elementos):
+    '''
+    Separa los elementos del movimiento en herramientas y consumibles.
+
+    Cada elemento es {"tipo": "herramienta", "id": 7}
+    o {"tipo": "consumible", "id": 25, "cantidad": 3}.
+
+    Devuelve (herramientas, consumibles, error): herramientas es una lista de
+    ids, consumibles una lista de (id, cantidad) y error un mensaje o None.
+    '''
+    if not isinstance(elementos, list) or not elementos:
+        return None, None, "El movimiento debe tener al menos una herramienta o un consumible."
+
+    herramientas = []
+    consumibles = []
+
+    for elemento in elementos:
+        if not isinstance(elemento, dict):
+            return None, None, "Elemento inválido."
+
+        tipo = elemento.get("tipo")
+        if tipo == "herramienta":
+            if not es_id(elemento.get("id")):
+                return None, None, "El ID de una herramienta es inválido."
+            herramientas.append(elemento["id"])
+
+        elif tipo == "consumible":
+            if not es_id(elemento.get("id")):
+                return None, None, "El ID de un consumible es inválido."
+            if not es_id(elemento.get("cantidad")):
+                return None, None, "La cantidad de un consumible debe ser un entero mayor a 0."
+            consumibles.append((elemento["id"], elemento["cantidad"]))
+
+        else:
+            return None, None, "El tipo de un elemento debe ser herramienta o consumible."
+
+    if len(herramientas) != len(set(herramientas)):
+        return None, None, "No se puede agregar una herramienta más de una vez."
+
+    ids_consumibles = [id_consumible for id_consumible, _ in consumibles]
+    if len(ids_consumibles) != len(set(ids_consumibles)):
+        return None, None, "No se puede agregar un consumible más de una vez."
+
+    return herramientas, consumibles, None
 
 
 @movimientos_db.route("/", methods=["GET"])
-def obtener_movimientos():
-    with conexion_base() as (conexion, cursor):
-        return jsonify(movimientos_service.obtener_datos(cursor, request.args)), 200
-
-
-@movimientos_db.route("/<int:id>", methods=["GET"])
-def obtener_movimiento_id(id):
-    with conexion_base() as (conexion, cursor):
-        datos = movimientos_service.obtener_datos_por_id(cursor, id)
-        if datos is None:
-            return jsonify(NO_ENCONTRADO), 404
-        return jsonify(datos), 200
-
-
-@movimientos_db.route("/crear", methods=["POST"])
-def crear_movimiento():
-    error = verificar_json(request, listado_columnas)
-    if error:
-        return jsonify(error), 400
-
-    datos = request.get_json(silent=True)
-
-    with conexion_base() as (conexion, cursor):
-        movimientos_service.insertar_dato(cursor, datos)
-        id_creado = cursor.lastrowid
-
-        herramientas_service.actualizar_ubicacion(cursor, datos["ubicacion_destino"], datos["herramientas_id"])
-        conexion.commit()
-
-        return jsonify(movimientos_service.obtener_datos_por_id(cursor, id_creado)), 200
-
-
-@movimientos_db.route("/actualizar/<int:id>", methods=["PUT"])
-def actualizar_movimiento(id):
-    error = verificar_json(request, listado_columnas)
-    if error:
-        return jsonify(error), 400
-
-    datos = request.get_json(silent=True)
-
-    with conexion_base() as (conexion, cursor):
-        movimientos_service.actualizar(cursor, datos, id)
-        datos_actualizados = movimientos_service.obtener_datos_por_id(cursor, id)
-        if datos_actualizados is None:
-            return jsonify(NO_ENCONTRADO), 404
-
-        conexion.commit()
-        return jsonify(datos_actualizados), 200
-
-
-@movimientos_db.route("/eliminar/<int:id>", methods=["DELETE"])
-def eliminar_movimiento(id):
-    with conexion_base() as (conexion, cursor):
-        movimientos_service.eliminar(cursor, id)
-        if cursor.rowcount == 0:
-            return jsonify(NO_ENCONTRADO), 404
-
-        conexion.commit()
-        return "", 204
-
-
-@movimientos_db.route("/operaciones", methods=["GET"])
 @verificar_token
-def obtener_operaciones(datos_token):
+def obtener_movimientos(datos_token):
     pagina, error = leer_pagina(request.args)
     if error:
         return jsonify({"error": error}), 400
 
     with conexion_base() as (conexion, cursor):
-        datos = movimientos_service.obtener_operaciones(cursor, request.args, datos_token["usuario"]["nodo_id"], pagina)
+        datos = movimientos_service.obtener_movimientos(cursor, request.args, datos_token["usuario"]["nodo_id"], pagina)
         return jsonify(datos), 200
 
 
-@movimientos_db.route("/operaciones", methods=["POST"])
+@movimientos_db.route("/", methods=["POST"])
 @verificar_token
-def crear_operacion(datos_token):
+def crear_movimiento(datos_token):
     datos = request.get_json(silent=True)
 
     if not isinstance(datos, dict):
         return jsonify({"error": "El cuerpo debe ser un JSON válido."}), 400
 
-    campos_obligatorios = [
-        "ubicacion_origen",
-        "ubicacion_destino",
-        "motivo",
-        "elementos"
-    ]
-
-    for campo in campos_obligatorios:
+    for campo in ("ubicacion_origen", "ubicacion_destino", "motivo", "elementos"):
         if campo not in datos:
-            return jsonify({
-                "error": f"Falta el campo obligatorio: {campo}."
-            }), 400
+            return jsonify({"error": f"Falta el campo obligatorio: {campo}."}), 400
 
     origen = datos["ubicacion_origen"]
     destino = datos["ubicacion_destino"]
-    elementos = datos["elementos"]
     motivo = datos["motivo"]
 
-    if (
-        not isinstance(origen, int)
-        or isinstance(origen, bool)
-        or origen <= 0
-        or not isinstance(destino, int)
-        or isinstance(destino, bool)
-        or destino <= 0
-    ):
+    if not es_id(origen) or not es_id(destino):
         return jsonify({"error": "Origen o destino inválido."}), 400
 
     if origen == destino:
-        return jsonify({
-            "error": "El origen y el destino deben ser diferentes."
-        }), 400
+        return jsonify({"error": "El origen y el destino deben ser diferentes."}), 400
 
     if not isinstance(motivo, str) or not motivo.strip():
         return jsonify({"error": "El motivo es obligatorio."}), 400
 
-    if not isinstance(elementos, list) or not elementos:
-        return jsonify({
-            "error": "La operación debe contener herramientas."
-        }), 400
-
-    # En esta primera versión, solo aceptamos herramientas.
-    ids_herramientas = []
-
-    for elemento in elementos:
-        if not isinstance(elemento, dict):
-            return jsonify({"error": "Elemento inválido."}), 400
-
-        if elemento.get("tipo") != "herramienta":
-            return jsonify({
-                "error": "Por ahora solo se admiten herramientas."
-            }), 400
-
-        id_herramienta = elemento.get("id")
-
-        if (
-            not isinstance(id_herramienta, int)
-            or isinstance(id_herramienta, bool)
-            or id_herramienta <= 0
-        ):
-            return jsonify({
-                "error": "El ID de una herramienta es inválido."
-            }), 400
-
-        ids_herramientas.append(id_herramienta)
-
-    if len(ids_herramientas) != len(set(ids_herramientas)):
-        return jsonify({
-            "error": "No se puede agregar una herramienta más de una vez."
-        }), 400
+    herramientas, consumibles, error = leer_elementos(datos["elementos"])
+    if error:
+        return jsonify({"error": error}), 400
 
     usuario = datos_token["usuario"]
-
-    datos_operacion = {
+    datos_movimiento = {
         "ubicacion_origen": origen,
         "ubicacion_destino": destino,
         "motivo": motivo.strip(),
         "comentario": datos.get("comentario", ""),
-        "elementos": ids_herramientas
+        "herramientas": herramientas,
+        "consumibles": consumibles,
     }
 
     try:
         with conexion_base() as (conexion, cursor):
-            id_operacion = movimientos_service.registrar_operacion(
-                cursor,
-                datos_operacion,
-                usuario["id"],
-                usuario["nodo_id"]
+            movimiento_id = movimientos_service.registrar_movimiento(
+                cursor, datos_movimiento, usuario["id"], usuario["nodo_id"]
             )
             conexion.commit()
 
@@ -197,22 +129,25 @@ def crear_operacion(datos_token):
 
     except mysql.connector.Error:
         traceback.print_exc()
-        return jsonify({"error": "No se pudo registrar la operación."}), 500
+        return jsonify({"error": "No se pudo registrar el movimiento."}), 500
 
     return jsonify({
-        "mensaje": "Operación registrada correctamente.",
-        "operacion": id_operacion
+        "mensaje": "Movimiento registrado correctamente.",
+        "id": movimiento_id
     }), 201
 
 
-@movimientos_db.route("/operaciones/<int:id>", methods=["GET"])
+@movimientos_db.route("/<int:id>", methods=["GET"])
 @verificar_token
-def obtener_operaciones_id(datos_token, id):
+def obtener_detalle_movimiento(datos_token, id):
     with conexion_base() as (conexion, cursor):
-        return jsonify(movimientos_service.obtener_operaciones_por_id(cursor, id)), 200
+        detalle = movimientos_service.obtener_detalle(cursor, id, datos_token["usuario"]["nodo_id"])
+        if detalle is None:
+            return jsonify({"error": "Movimiento no encontrado"}), 404
+        return jsonify(detalle), 200
 
 
-@movimientos_db.route("/operaciones/resumen", methods=["GET"])
+@movimientos_db.route("/resumen", methods=["GET"])
 @verificar_token
 def obtener_movimientos_resumen(datos_token):
     with conexion_base() as (conexion, cursor):
