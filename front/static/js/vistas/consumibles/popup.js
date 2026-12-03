@@ -95,6 +95,11 @@ export async function configurar_popup_consumibles(al_guardar = () => {}) {
 
             cerrar();
             al_guardar(respuesta.resultado);
+
+            // Si ya había stock igual en esa obra, el alta se sumó ahí en vez de crear una fila nueva
+            if (respuesta.resultado.sumado) {
+                alert(`Ya había stock igual en esa obra: se sumó la cantidad y ahora hay ${respuesta.resultado.cantidad}.`);
+            }
         } catch (error) {
             console.error("Error al guardar el consumible:", error);
             mostrar_error("No se pudo conectar con el servidor.");
