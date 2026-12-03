@@ -93,6 +93,39 @@ def obtener_tipo(cursor, tipo_id):
     return cursor.fetchone()
 
 
+def buscar_igual(cursor, nodo_id, obra_id, producto, excluir_id=None):
+    """
+    Busca en la obra una fila de stock del mismo consumible: mismo tipo,
+    nombre, marca, modelo, unidad y talle. La bloquea (FOR UPDATE) para
+    sumarle cantidad. Devuelve su id, o None si no hay.
+
+    producto: dict con tipos_consumibles_id, nombre, marca_id, modelo,
+              unidad_medida y talle (los que falten cuentan como NULL).
+    """
+    cursor.execute("""
+        SELECT c.id
+        FROM consumibles c
+        LEFT JOIN elementos_proteccion ep ON ep.consumible_id = c.id
+        WHERE c.nodo_id = %s AND c.obras_id = %s AND NOT (c.id <=> %s)
+          AND c.tipos_consumibles_id = %s AND c.nombre = %s
+          AND c.marca_id <=> %s AND c.modelo <=> %s AND c.unidad_medida <=> %s
+          AND ep.talle <=> %s
+        LIMIT 1
+        FOR UPDATE
+    """, (
+        nodo_id, obra_id, excluir_id,
+        producto["tipos_consumibles_id"], producto["nombre"],
+        producto.get("marca_id"), producto.get("modelo"), producto.get("unidad_medida"),
+        producto.get("talle"),
+    ))
+    fila = cursor.fetchone()
+    return fila["id"] if fila else None
+
+
+def sumar_cantidad(cursor, consumible_id, cantidad):
+    cursor.execute("UPDATE consumibles SET cantidad = cantidad + %s WHERE id = %s", (cantidad, consumible_id))
+
+
 def crear(cursor, datos, nodo_id, es_proteccion):
     """
     Crea un consumible en el nodo del usuario y devuelve su id.

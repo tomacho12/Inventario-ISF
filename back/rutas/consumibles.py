@@ -141,9 +141,19 @@ def crear_consumible(datos_token):
         if datos.get("obras_id") and not obras_servicios.obra_es_del_nodo(cursor, datos["obras_id"], nodo_id):
             return jsonify({"error": "La obra no existe en tu nodo."}), 400
 
-        consumible_id = consumibles_service.crear(cursor, datos, nodo_id, tipo["es_proteccion"])
+        # Si en la obra ya hay stock del mismo consumible, se suma ahi
+        # (por ejemplo, una compra de 100 discos mas) en vez de crear otra fila
+        existente = None
+        if datos.get("obras_id"):
+            existente = consumibles_service.buscar_igual(cursor, nodo_id, datos["obras_id"], datos)
 
-        # El stock inicial queda en el historial como un ingreso a la obra
+        if existente is not None:
+            consumible_id = existente
+            consumibles_service.sumar_cantidad(cursor, consumible_id, datos["cantidad"])
+        else:
+            consumible_id = consumibles_service.crear(cursor, datos, nodo_id, tipo["es_proteccion"])
+
+        # El stock que entra queda en el historial como un ingreso a la obra
         if datos.get("obras_id") and datos["cantidad"] > 0:
             movimientos_servicios.registrar_ingreso(
                 cursor, datos["obras_id"], datos_token["usuario"]["id"], nodo_id,
@@ -151,4 +161,6 @@ def crear_consumible(datos_token):
             )
         conexion.commit()
 
-        return jsonify(consumibles_service.obtener_por_id(cursor, consumible_id, nodo_id)), 201
+        consumible = consumibles_service.obtener_por_id(cursor, consumible_id, nodo_id)
+        # "sumado": True si se agrego a un stock que ya existia en la obra
+        return jsonify({**consumible, "sumado": existente is not None}), 201

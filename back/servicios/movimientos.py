@@ -7,6 +7,7 @@ Lo que viaja en cada movimiento se guarda aparte:
 
 '''
 from paginacion import paginar
+from servicios import consumibles as consumibles_service
 
 # Movimientos por pagina en la vista (se muestran como tarjetas)
 MOVIMIENTOS_POR_PAGINA = 3
@@ -190,29 +191,10 @@ def _sumar_en_destino(cursor, fila, cantidad, destino):
     (mismo tipo, marca, nombre, modelo, unidad y talle). Si no existe, la crea
     copiando los datos del origen (y su talle si es un elemento de proteccion).
     """
-    cursor.execute("""
-        SELECT c.id
-        FROM consumibles c
-        LEFT JOIN elementos_proteccion ep ON ep.consumible_id = c.id
-        WHERE c.nodo_id = %s AND c.obras_id = %s AND c.id <> %s
-          AND c.tipos_consumibles_id = %s AND c.nombre = %s
-          AND c.marca_id <=> %s AND c.modelo <=> %s AND c.unidad_medida <=> %s
-          AND ep.talle <=> %s
-        LIMIT 1
-        FOR UPDATE
-    """, (
-        fila["nodo_id"], destino, fila["id"],
-        fila["tipos_consumibles_id"], fila["nombre"],
-        fila["marca_id"], fila["modelo"], fila["unidad_medida"],
-        fila["talle"],
-    ))
-    existente = cursor.fetchone()
+    existente = consumibles_service.buscar_igual(cursor, fila["nodo_id"], destino, fila, excluir_id=fila["id"])
 
     if existente is not None:
-        cursor.execute(
-            "UPDATE consumibles SET cantidad = cantidad + %s WHERE id = %s",
-            (cantidad, existente["id"])
-        )
+        consumibles_service.sumar_cantidad(cursor, existente, cantidad)
         return
 
     cursor.execute("""

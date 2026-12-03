@@ -184,3 +184,35 @@ def test_el_alta_de_un_consumible_registra_su_ingreso(admin, consultar, base_lim
         WHERE mc.consumible_id = %s
     """, (creada["id"],))
     assert ingreso == [{"motivo": "Ingreso", "ubicacion_origen": None, "ubicacion_destino": 1, "cantidad": 4}]
+
+
+# Alta de un consumible que ya existe en la obra: se suma al mismo stock
+
+DISCO = {"nombre": "Disco de corte 115mm", "marca_id": 1, "modelo": "Standard", "unidad_medida": "unidad", "obras_id": 1}
+
+
+def test_alta_de_un_consumible_que_ya_existe_suma_al_stock(admin, consultar, base_limpia):
+    # Seed: 80 discos de corte 115mm Bosch Standard en el Deposito Central (id 9)
+    respuesta = admin.post("/consumibles/", json={**DISCO, "tipos_consumibles_id": id_tipo(admin, "Disco de Corte"), "cantidad": 100})
+
+    assert respuesta.status_code == 201, respuesta.get_json()
+    assert (respuesta.get_json()["id"], respuesta.get_json()["cantidad"], respuesta.get_json()["sumado"]) == (9, 180, True)
+    assert consultar("SELECT COUNT(*) AS total FROM consumibles WHERE nombre = 'Disco de corte 115mm' AND obras_id = 1")[0]["total"] == 1
+    ingresos = consultar("""
+        SELECT mc.cantidad FROM movimientos_consumibles mc JOIN movimientos m ON m.id = mc.movimiento_id
+        WHERE mc.consumible_id = 9 AND m.motivo = 'Ingreso' ORDER BY m.id
+    """)
+    assert [fila["cantidad"] for fila in ingresos] == [80, 100]
+
+
+def test_alta_en_otra_obra_o_con_otro_talle_crea_otro_stock(admin, consultar, base_limpia):
+    en_otra_obra = admin.post("/consumibles/", json={
+        **DISCO, "tipos_consumibles_id": id_tipo(admin, "Disco de Corte"), "cantidad": 10, "obras_id": 2,
+    }).get_json()
+    otro_talle = admin.post("/consumibles/", json=nueva_bota(admin, talle="40", modelo="Francés", cantidad=1)).get_json()
+
+    assert en_otra_obra["sumado"] is False and en_otra_obra["id"] != 9
+    # Hay botas Ombu Frances talle 40 en el Deposito Central (id 23): esa se suma
+    assert (otro_talle["sumado"], otro_talle["id"], otro_talle["cantidad"]) == (True, 23, 6)
+    talle_39 = admin.post("/consumibles/", json=nueva_bota(admin, talle="39", cantidad=1)).get_json()
+    assert talle_39["sumado"] is False
