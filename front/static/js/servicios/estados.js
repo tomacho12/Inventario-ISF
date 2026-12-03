@@ -1,8 +1,10 @@
 import { URL_API } from "../configuracion.js";
+import { una_vez } from "./cache.js";
 
-// Obtiene todos los estados de las herramientas
-export async function obtener_estados() {
-    const respuesta = await fetch(`${URL_API}/estados/`);
-    const estados = await respuesta.json();
-    return estados;
+// Obtiene todos los estados de las herramientas (una sola vez por página)
+export function obtener_estados() {
+    return una_vez("estados", async () => {
+        const respuesta = await fetch(`${URL_API}/estados/`);
+        return await respuesta.json();
+    });
 }

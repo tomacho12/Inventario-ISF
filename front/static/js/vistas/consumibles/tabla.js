@@ -1,6 +1,8 @@
 import { COLUMNAS_CONSUMIBLES, CLAVES_CONSUMIBLES } from "../../configuracion.js";
 import { obtener_consumibles } from "../../servicios/consumibles.js";
 import { crear_cabecera, agregar_datos, paginacion } from "../../utilidades.js";
+import { mostrar_rapido } from "../../servicios/cache.js";
+import { CLAVES } from "../../servicios/claves_cache.js";
 
 /**
  * Pide al back la página de consumibles según los filtros actuales
@@ -9,7 +11,16 @@ import { crear_cabecera, agregar_datos, paginacion } from "../../utilidades.js";
  * @param {Object} filtros - Filtros de la vista (incluye "pagina").
  */
 export async function cargar_tabla_consumibles(filtros) {
-    const respuesta = await obtener_consumibles(filtros);
+    // Muestra al instante lo último conocido para estos filtros y después lo actual
+    await mostrar_rapido(
+        "tabla-consumibles",
+        CLAVES.consumibles(filtros),
+        () => obtener_consumibles(filtros),
+        respuesta => pintar_tabla(respuesta, filtros)
+    );
+}
+
+function pintar_tabla(respuesta, filtros) {
 
     const tabla = document.getElementById("tabla-consumibles");
     const cantidad = document.getElementById("cantidad-registros");

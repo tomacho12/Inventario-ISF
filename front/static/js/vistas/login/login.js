@@ -1,4 +1,5 @@
 import { inicio_sesion } from "../../servicios/login.js";
+import { limpiar_cache } from "../../servicios/cache.js";
 
 async function enviar_datos() {
 
@@ -21,6 +22,8 @@ async function enviar_datos() {
             return;
         }
 
+        // Lo guardado era del usuario anterior (por ejemplo, obras de otro nodo)
+        limpiar_cache();
         window.location.href = "/dashboard";
     });
 }

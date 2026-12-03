@@ -7,6 +7,23 @@ La aplicación trata de brindar una solución el problema al momento de relevar 
 
 Esto permitirá tener un mayor control sobre los elementos que se encunetren en las distintas obas y/o despositos; Registrar los movimietos de cada una de ellas por parte de la asociación civil.
 
+## Cómo levantar la app
+
+Con MySQL corriendo y la base cargada (`back/db/init.sql` y después `back/db/seed.sql`):
+
+```bash
+cd back && python app.py     # API en http://127.0.0.1:5001
+cd front && python app.py    # páginas en http://127.0.0.1:5002
+```
+
+Los dos usan **waitress**, que mantiene abiertas las conexiones entre pedidos (el servidor de desarrollo de Flask abre una por pedido, y desde Codespaces eso se nota mucho). Mientras se edita el código conviene usar el servidor de desarrollo, que se reinicia solo al guardar:
+
+```bash
+python app.py --debug
+```
+
+Entrar por **http://127.0.0.1:5002** (no `localhost`: el back solo acepta pedidos de ese origen).
+
 ## Usuarios de prueba
 
 `back/db/seed.sql` crea usuarios de ejemplo. **Todos tienen la contraseña `admin123`** (solo para desarrollo y tests):

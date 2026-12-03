@@ -114,6 +114,9 @@ CREATE TABLE movimientos (
 
     CHECK (ubicacion_origen IS NOT NULL OR ubicacion_destino IS NOT NULL),
 
+    -- El listado filtra por nodo y ordena por fecha; el resumen filtra por nodo y mes
+    INDEX idx_movimientos_nodo_fecha (nodo_id, fecha),
+
     FOREIGN KEY (estado_baja_id)
         REFERENCES estados(id),
 

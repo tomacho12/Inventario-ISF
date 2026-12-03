@@ -5,6 +5,8 @@ import { configurar_filtros_movimientos } from "./filtros.js";
 import { configurar_boton_limpiar_filtros } from "../../componentes/boton_limpiar_filtros.js";
 import { configurar_popup_movimiento } from "./popup_movimiento.js";
 import { paginacion } from "../../utilidades.js";
+import { mostrar_rapido } from "../../servicios/cache.js";
+import { CLAVES } from "../../servicios/claves_cache.js";
 
 const FILTROS = {pagina: 1};
 const CLAVES_FILTROS = [ "ubicacion_origen", "ubicacion_destino", "colaborador", "numero"];
@@ -31,8 +33,17 @@ function configurar_busqueda_numero() {
  * Crea y carga las tarjetas de los movimientos realizados
  */
 async function cargar_movimientos() {
+    // Muestra al instante lo último conocido para estos filtros y después lo actual.
+    // El listado y el resumen salen juntos, en vez de esperar uno a otro.
+    await mostrar_rapido(
+        "lista-movimientos",
+        CLAVES.movimientos(FILTROS),
+        () => Promise.all([obtener_movimientos(FILTROS), obtener_resumen_movimientos()]),
+        ([movimientos, resumen_movimientos]) => pintar_movimientos(movimientos, resumen_movimientos)
+    );
+}
 
-    const movimientos = await obtener_movimientos(FILTROS);
+function pintar_movimientos(movimientos, resumen_movimientos) {
     const lista_movimientos = document.getElementById("lista-movimientos");
     lista_movimientos.innerHTML = "";
 
@@ -46,7 +57,6 @@ async function cargar_movimientos() {
         cargar_movimientos,
         FILTROS
     );
-    const resumen_movimientos = await obtener_resumen_movimientos(FILTROS);
     crear_resumen(resumen_movimientos, movimientos.total_registros);
 }
 /**

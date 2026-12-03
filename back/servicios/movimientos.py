@@ -107,10 +107,11 @@ def obtener_resumen(cursor, nodo_id):
         total_herramientas: herramientas trasladadas
         total_obras: obras distintas involucradas (origen o destino)
     """
+    # Rango de fechas (y no YEAR()/MONTH()) para que MySQL use el indice (nodo_id, fecha)
     del_mes_y_nodo = """
         nodo_id = %s
-        AND YEAR(fecha) = YEAR(CURRENT_DATE())
-        AND MONTH(fecha) = MONTH(CURRENT_DATE())
+        AND fecha >= (CURRENT_DATE() - INTERVAL (DAY(CURRENT_DATE()) - 1) DAY)
+        AND fecha < (CURRENT_DATE() - INTERVAL (DAY(CURRENT_DATE()) - 1) DAY) + INTERVAL 1 MONTH
     """
     cursor.execute(f"""
         SELECT
@@ -120,8 +121,8 @@ def obtener_resumen(cursor, nodo_id):
                 FROM movimientos_herramientas mh
                 JOIN movimientos m ON m.id = mh.movimiento_id
                 WHERE m.nodo_id = %s
-                  AND YEAR(m.fecha) = YEAR(CURRENT_DATE())
-                  AND MONTH(m.fecha) = MONTH(CURRENT_DATE())
+                  AND m.fecha >= (CURRENT_DATE() - INTERVAL (DAY(CURRENT_DATE()) - 1) DAY)
+                  AND m.fecha < (CURRENT_DATE() - INTERVAL (DAY(CURRENT_DATE()) - 1) DAY) + INTERVAL 1 MONTH
             ) AS total_herramientas,
             (
                 SELECT COUNT(DISTINCT obra)
