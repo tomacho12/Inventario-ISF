@@ -1,6 +1,8 @@
 import { obtener_herramientas } from "../../servicios/herramientas.js";
 import { CLAVES_HERRAMIENTAS, COLUMNAS_HERRAMIENTAS } from "../../configuracion.js";
 import { crear_cabecera, agregar_datos, paginacion } from "../../utilidades.js";
+import { mostrar_rapido } from "../../servicios/cache.js";
+import { CLAVES } from "../../servicios/claves_cache.js";
 
 /**
  * Solicita las herramientas al back según los filtros actuales
@@ -9,7 +11,16 @@ import { crear_cabecera, agregar_datos, paginacion } from "../../utilidades.js";
  * @param {Object} filtros - objeto de filtros (incluye "pagina").
  */
 export async function cargar_tabla_herramientas(filtros) {
-    const herramientas = await obtener_herramientas(filtros);
+    // Muestra al instante lo último conocido para estos filtros y después lo actual
+    await mostrar_rapido(
+        "tabla-herramientas",
+        CLAVES.herramientas(filtros),
+        () => obtener_herramientas(filtros),
+        herramientas => pintar_tabla(herramientas, filtros)
+    );
+}
+
+function pintar_tabla(herramientas, filtros) {
     const tabla = document.getElementById("tabla-herramientas");
 
     const cantidad = document.getElementById("cantidad-herramientas");

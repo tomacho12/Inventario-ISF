@@ -34,4 +34,16 @@ registrar_manejadores(app)
 
 
 if __name__ == "__main__":
-    app.run("127.0.0.1", port="5001", debug=True)
+    import sys
+
+    if "--debug" in sys.argv:
+        # Servidor de desarrollo de Flask: se reinicia solo al editar el codigo
+        app.run("127.0.0.1", port=5001, debug=True)
+    else:
+        # waitress mantiene abiertas las conexiones entre pedidos: el servidor de
+        # desarrollo abre una por pedido, y por el reenvio de puertos de
+        # Codespaces/VS Code eso hacia todo mucho mas lento.
+        from waitress import serve
+
+        print("Back en http://127.0.0.1:5001 (waitress). Para recarga automatica: python app.py --debug")
+        serve(app, host="127.0.0.1", port=5001, threads=8)

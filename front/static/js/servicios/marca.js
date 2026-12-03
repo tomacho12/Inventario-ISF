@@ -1,8 +1,11 @@
 import { URL_API } from "../configuracion.js";
+import { una_vez } from "./cache.js";
 
-// Obtiene las marcas 
-export async function obtener_marca(){
-    const respuesta = await fetch(`${URL_API}/marca`);
-    const marca =  await respuesta.json();
-    return marca;
+// Obtiene las marcas (una sola vez por página).
+// Con la barra final: sin ella el back responde con una redirección y son dos pedidos.
+export function obtener_marca(){
+    return una_vez("marcas", async () => {
+        const respuesta = await fetch(`${URL_API}/marca/`);
+        return await respuesta.json();
+    });
 };

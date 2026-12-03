@@ -7,6 +7,11 @@
 
         <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
+        <!-- Versiones de los modulos JS (ver mapa_de_modulos en app.py) -->
+        <script type="importmap">{{ mapa_de_modulos }}</script>
+        <!-- Hojas de estilo que la precarga deja listas (servicios/precarga.js) -->
+        <script type="application/json" id="estilos-versionados">{{ estilos_versionados }}</script>
+
         <title>Inventario ISF</title>
 
         <link rel="stylesheet" href="{{ url_for('static', filename='css/base.css') }}">
