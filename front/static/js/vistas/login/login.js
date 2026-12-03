@@ -17,10 +17,16 @@ async function enviar_datos() {
             datos["password"]
         );
 
+        const mensaje_error = document.getElementById("mensaje-error");
+
         if (!respuesta.ok) {
-            alert("Error al ingresar. Intente nuevamente");
+            // El back explica el motivo: credenciales incorrectas, usuario desactivado...
+            const resultado = await respuesta.json().catch(() => ({}));
+            mensaje_error.textContent = resultado.error || "Error al ingresar. Intentá nuevamente.";
             return;
         }
+
+        mensaje_error.textContent = "";
 
         // Lo guardado era del usuario anterior (por ejemplo, obras de otro nodo)
         limpiar_cache();

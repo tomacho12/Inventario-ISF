@@ -2,10 +2,7 @@ from flask import Blueprint, request, jsonify
 from dotenv import load_dotenv
 from conexion import conexion_base
 from servicios import login as servcios_login
-from utilidades import hasher_config, verify_password, verificar_json
-import jwt
-from datetime import datetime, timedelta, timezone
-import os
+from utilidades import hasher_config, verify_password, verificar_json, poner_cookie_de_sesion
 
 auth_db = Blueprint("login", __name__)
 load_dotenv()
@@ -32,17 +29,9 @@ def ingresar():
     if verify_password(usuario["password_hash"], datos["password"], hasher_config()) is False:
         return jsonify(CREDENCIALES_INCORRECTAS), 401
 
-    token = jwt.encode({
-        "usuario": {
-            "id": usuario["id"],
-            "rol_id": usuario["rol_id"],
-            "nodo_id": usuario["nodo_id"],
-            "activo": usuario["activo"]
-        },
-        "exp": datetime.now(timezone.utc) + timedelta(hours=2)
-    },
-    os.getenv("SECRET_KEY"),
-    algorithm="HS256")
+    # Se revisa despues de la contraseña, para no revelar que el email existe
+    if not usuario["activo"]:
+        return jsonify({"error": "Tu usuario está desactivado. Consultá con un administrador."}), 403
 
     respuesta = jsonify({
         "mensaje": "Inicio de sesión exitoso",
@@ -56,12 +45,17 @@ def ingresar():
             "activo": usuario["activo"]
         }
     })
-    respuesta.set_cookie(
-        "token",
-        token,
-        httponly=True,
-        secure=False,
-        samesite="Lax"
-    )
+    poner_cookie_de_sesion(respuesta, usuario)
 
+    return respuesta, 200
+
+
+@auth_db.route("/logout", methods=["POST"])
+def salir():
+    '''
+    Cierra la sesion borrando la cookie del token. La borra el back porque es
+    httponly: el JS del front no la puede tocar.
+    '''
+    respuesta = jsonify({"mensaje": "Sesión cerrada"})
+    respuesta.delete_cookie("token", httponly=True, secure=False, samesite="Lax")
     return respuesta, 200

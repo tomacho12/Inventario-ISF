@@ -65,6 +65,12 @@
                         <span>🏗</span>
                         Obras
                     </a>
+
+                    <!-- Solo para administradores: base.js lo muestra según el rol -->
+                    <a href="{{url_for('usuarios')}}" id="enlace-usuarios" class="enlace-navegacion {% if request.endpoint == 'usuarios' %}activo{% endif %}" hidden>
+                        <span>👤</span>
+                        Usuarios
+                    </a>
                 </nav>
 
             </aside>
@@ -77,9 +83,16 @@
                     </div>
 
                     <div id="seccion-usuario" class="seccion-usuario">
+                        <!-- Solo administradores: en qué nodo están trabajando (base.js lo llena) -->
+                        <label class="selector-nodo" id="contenedor-selector-nodo" hidden>
+                            Nodo
+                            <select id="selector-nodo" aria-label="Nodo en el que trabajás"></select>
+                        </label>
                         <span>🔔</span>
-
-
+                        <!-- base.js agrega el nombre del usuario antes de este botón -->
+                        <button type="button" id="boton-cerrar-sesion" class="boton-cerrar-sesion">
+                            Cerrar sesión
+                        </button>
                     </div>
                 </header>
 

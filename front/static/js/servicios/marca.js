@@ -5,7 +5,7 @@ import { una_vez } from "./cache.js";
 // Con la barra final: sin ella el back responde con una redirección y son dos pedidos.
 export function obtener_marca(){
     return una_vez("marcas", async () => {
-        const respuesta = await fetch(`${URL_API}/marca/`);
+        const respuesta = await fetch(`${URL_API}/marca/`, { credentials: "include" });
         return await respuesta.json();
     });
 };

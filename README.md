@@ -28,9 +28,24 @@ Entrar por **http://127.0.0.1:5002** (no `localhost`: el back solo acepta pedido
 
 `back/db/seed.sql` crea usuarios de ejemplo. **Todos tienen la contraseña `admin123`** (solo para desarrollo y tests):
 
-- `admin@example.com`: administrador, nodo 1
-- `tomas.gomez@example.com`: usuario estándar, nodo 1
+- `admin@example.com`: **administrador**, nodo 1
+- `tomas.gomez@example.com`: **estándar**, nodo 1
 - el resto de los usuarios del seed son estándar, de los nodos 1, 2 y 3
+
+## Roles
+
+| | Estándar | Administrador |
+|---|---|---|
+| Ver y operar en su nodo (movimientos, altas, bajas) | sí | sí |
+| Operar en otro nodo | — | sí: elige el nodo en el selector **Nodo** de la barra de arriba |
+| Ver, editar y borrar herramientas y obras de otros nodos por id | — | sí |
+| Catálogos (estados, marcas, tipos de herramientas) | solo ver | crear, editar y borrar |
+| Usuarios | solo su perfil | ver todos, crear, editar, cambiar rol y desactivar (sección **Usuarios** del menú) |
+
+- Lo que un estándar no puede hacer responde **403** en la API, aunque llame directo sin pasar por la pantalla.
+- Los usuarios no se borran: se **desactivan**, porque quedan en el historial de movimientos. Un usuario desactivado no puede iniciar sesión.
+- Un administrador no puede quitarse a sí mismo el rol ni desactivarse.
+- **Nodo de trabajo:** todo el back trabaja sobre el `nodo_id` del token. Cuando un administrador elige otro nodo (`POST /usuarios/nodo-de-trabajo`), el back le da un token nuevo con ese nodo. Su nodo "de pertenencia" no cambia, y al volver a iniciar sesión arranca en su propio nodo.
 
 ## Tests
 

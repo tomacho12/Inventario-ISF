@@ -10,12 +10,14 @@ export async function inicio_sesion(email_ingresado,password) {
             "email": email_ingresado,
             "password": password
          }
-        )},{credentials:"include"});
+        )});
 
-    
-    if (respuesta.ok) {
-        window.location.href = "/dashboard";
-    };
-    
+    // La vista decide qué hacer (limpiar la caché y entrar, o mostrar el error)
     return respuesta;
+}
+
+
+// Cierra la sesión: el back borra la cookie del token
+export async function cerrar_sesion() {
+    return await fetch(`${URL_API}/logout`, { method: "POST", credentials: "include" });
 }

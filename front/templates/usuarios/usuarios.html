@@ -1,0 +1,155 @@
+{% extends "base.html" %}
+
+{% block title %}Usuarios{% endblock %}
+
+{% block stylesheet %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/stock.css') }}">
+{% endblock %}
+
+{% block content %}
+
+<div class="encabezado-pagina">
+    <div>
+        <h1>Usuarios</h1>
+        <p>Quién puede entrar al sistema, en qué nodo y con qué rol</p>
+    </div>
+
+    <button class="boton-agregar" id="boton-nuevo-usuario">
+        + Nuevo usuario
+    </button>
+</div>
+
+
+<!-- Si el usuario no es administrador (el back responde 403) -->
+<p id="sin-permiso" class="mensaje-error" hidden>
+    Esta sección es solo para administradores.
+</p>
+
+
+<div class="contenedor-tabla" id="contenedor-usuarios">
+
+    <div class="encabezado-tabla">
+        <div>
+            <h2>Usuarios</h2>
+            <span id="cantidad-registros">0 usuarios</span>
+        </div>
+    </div>
+
+    <div class="tabla-scroll">
+        <table id="tabla-usuarios">
+            <thead>
+                <tr>
+                    <th>Nombre</th>
+                    <th>Email</th>
+                    <th>Teléfono</th>
+                    <th>Nodo</th>
+                    <th>Rol</th>
+                    <th>Estado</th>
+                    <th>Acciones</th>
+                </tr>
+            </thead>
+            <!-- Filas cargadas mediante JS (vistas/usuarios/usuarios_vistas.js) -->
+            <tbody></tbody>
+        </table>
+    </div>
+
+</div>
+
+
+<!-- POPUP CREAR / EDITAR USUARIO -->
+
+<div id="popup-usuario" class="popup oculto">
+
+    <div class="popup-contenido">
+
+        <div class="popup-encabezado">
+            <div>
+                <h2 id="titulo-popup-usuario">Nuevo usuario</h2>
+                <p id="subtitulo-popup-usuario">Dar acceso a una persona</p>
+            </div>
+
+            <button type="button" class="boton-cerrar" id="cerrar-popup">
+                ×
+            </button>
+        </div>
+
+
+        <form id="formulario-usuario">
+
+            <div class="formulario-grid">
+
+                <div class="campo-formulario">
+                    <label for="nombre">Nombre</label>
+                    <input type="text" id="nombre" name="nombre" maxlength="45" required>
+                </div>
+
+                <div class="campo-formulario">
+                    <label for="apellido">Apellido</label>
+                    <input type="text" id="apellido" name="apellido" maxlength="45" required>
+                </div>
+
+                <div class="campo-formulario">
+                    <label for="email">Email</label>
+                    <input type="email" id="email" name="email" maxlength="100" required autocomplete="off">
+                </div>
+
+                <div class="campo-formulario">
+                    <label for="telefono">Teléfono</label>
+                    <input type="text" id="telefono" name="telefono" maxlength="20">
+                </div>
+
+                <div class="campo-formulario">
+                    <label for="nodo_id">Nodo</label>
+                    <select id="nodo_id" name="nodo_id" required>
+                        <option value="">Seleccionar nodo</option>
+                    </select>
+                </div>
+
+                <div class="campo-formulario">
+                    <label for="rol_id">Rol</label>
+                    <select id="rol_id" name="rol_id" required>
+                        <option value="">Seleccionar rol</option>
+                    </select>
+                </div>
+
+                <div class="campo-formulario">
+                    <label for="password" id="etiqueta-password">Contraseña</label>
+                    <input type="password" id="password" name="password" minlength="6" autocomplete="new-password">
+                </div>
+
+                <div class="campo-formulario">
+                    <label for="activo">Estado</label>
+                    <select id="activo" name="activo">
+                        <option value="true">Activo</option>
+                        <option value="false">Desactivado (no puede entrar)</option>
+                    </select>
+                </div>
+
+            </div>
+
+
+            <!-- Error del back al guardar -->
+            <p id="mensaje-error-usuario" class="mensaje-error" hidden></p>
+
+
+            <div class="acciones-formulario">
+                <button type="button" class="boton-cancelar" id="boton-cancelar">
+                    Cancelar
+                </button>
+
+                <button type="submit" class="boton-guardar">
+                    Guardar
+                </button>
+            </div>
+
+        </form>
+
+    </div>
+
+</div>
+
+{% endblock %}
+
+{% block scripts %}
+<script type="module" src="{{ url_for('static', filename='js/vistas/usuarios/usuarios_vistas.js') }}"></script>
+{% endblock %}

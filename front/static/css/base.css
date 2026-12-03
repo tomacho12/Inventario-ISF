@@ -272,6 +272,50 @@ body {
 }
 
 
+.boton-cerrar-sesion {
+    padding: 7px 12px;
+
+    border: 1px solid var(--color-borde);
+    border-radius: 6px;
+
+    background: transparent;
+    color: var(--color-texto-secundario);
+    font-size: 13px;
+    cursor: pointer;
+}
+
+.boton-cerrar-sesion:hover {
+    border-color: var(--color-azul-principal);
+    color: var(--color-azul-principal);
+}
+
+/* Selector de nodo de trabajo (solo administradores) */
+.selector-nodo {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+
+    color: var(--color-texto-secundario);
+    font-size: 13px;
+}
+
+.selector-nodo select {
+    padding: 6px 8px;
+
+    border: 1px solid var(--color-borde);
+    border-radius: 6px;
+
+    background: transparent;
+    color: inherit;
+    font-size: 13px;
+    cursor: pointer;
+}
+
+.selector-nodo select:disabled {
+    cursor: wait;
+}
+
+
 
 /* ========================================
    PIE DE PÁGINA
