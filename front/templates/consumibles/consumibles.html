@@ -1,11 +1,9 @@
-
 {% extends "base.html" %}
 
 {% block title %}Consumibles{% endblock %}
 
 {% block stylesheet %}
 <link rel="stylesheet" href="{{ url_for('static', filename='css/stock.css') }}">
-<link rel="stylesheet" href="{{ url_for('static', filename='css/consumibles/consumibles.css') }}">
 {% endblock %}
 
 {% block content %}
@@ -30,7 +28,7 @@
             type="text"
             id="buscar"
             name="buscar"
-            placeholder="Buscar consumible..."
+            placeholder="Buscar por nombre, modelo o marca..."
         >
     </div>
 
@@ -42,8 +40,8 @@
     </div>
 
     <div class="campo-filtro">
-        <label for="estado">Estado</label>
-        <select id="estado" name="estado">
+        <label for="filtro-tipo">Tipo</label>
+        <select id="filtro-tipo" name="filtro-tipo">
             <option value="">Todos</option>
         </select>
     </div>
@@ -65,51 +63,16 @@
     </div>
 
     <div class="tabla-scroll">
-
-        <table>
-
-            <thead>
-                <tr>
-                    <th>Consumible</th>
-                    <th>Marca</th>
-                    <th>Talle</th>
-                    <th>Cantidad</th>
-                    <th>Estado</th>
-                    <th>Obra</th>
-                    <th>Acciones</th>
-                </tr>
-            </thead>
-
-            <tbody id="tabla-consumibles">
-                <!-- Registros cargados mediante JS -->
-            </tbody>
-
+        <!-- Cabecera y registros cargados mediante JS (vistas/consumibles/tabla.js) -->
+        <table id="tabla-consumibles">
         </table>
-
     </div>
 
 </div>
 
 
-<div class="paginacion">
-
-    <button
-        id="pagina-anterior"
-        class="boton-paginacion"
-        disabled
-    >
-        ‹
-    </button>
-
-    <span id="pagina-actual">Página 1</span>
-
-    <button
-        id="pagina-siguiente"
-        class="boton-paginacion"
-    >
-        ›
-    </button>
-
+<!-- Botones de página cargados mediante JS (paginacion() en utilidades.js) -->
+<div id="paginacion" class="paginacion">
 </div>
 
 
@@ -120,20 +83,14 @@
     <div class="popup-contenido">
 
         <div class="popup-encabezado">
-
             <div>
                 <h2>Agregar consumible</h2>
-                <p>Registrar un nuevo elemento en el inventario</p>
+                <p>Registrar stock nuevo en una obra</p>
             </div>
 
-            <button
-                type="button"
-                class="boton-cerrar"
-                id="cerrar-popup"
-            >
+            <button type="button" class="boton-cerrar" id="cerrar-popup">
                 ×
             </button>
-
         </div>
 
 
@@ -142,126 +99,67 @@
             <div class="formulario-grid">
 
                 <div class="campo-formulario">
-
-                    <label for="tipo_consumible">
-                        Tipo de consumible
-                    </label>
-
-                    <input
-                        type="text"
-                        id="tipo_consumible"
-                        name="tipo_consumible"
-                        required
-                    >
-
-                </div>
-
-
-                <div class="campo-formulario">
-
-                    <label for="marca">
-                        Marca
-                    </label>
-
-                    <input
-                        type="text"
-                        id="marca"
-                        name="marca"
-                    >
-
-                </div>
-
-
-                <div class="campo-formulario">
-
-                    <label for="talle">
-                        Talle
-                    </label>
-
-                    <input
-                        type="text"
-                        id="talle"
-                        name="talle"
-                        placeholder="Solo elementos de protección. Ej. 42"
-                    >
-
-                </div>
-
-
-                <div class="campo-formulario">
-
-                    <label for="cantidad">
-                        Cantidad
-                    </label>
-
-                    <input
-                        type="number"
-                        id="cantidad"
-                        name="cantidad"
-                        min="1"
-                        required
-                    >
-
-                </div>
-
-
-                <div class="campo-formulario">
-
-                    <label for="estado_id">
-                        Estado
-                    </label>
-
-                    <select
-                        id="estado_id"
-                        name="estado_id"
-                        required
-                    >
-                        <option value="">
-                            Seleccionar estado
-                        </option>
+                    <label for="tipos_consumibles_id">Tipo</label>
+                    <select id="tipos_consumibles_id" name="tipos_consumibles_id" required>
+                        <option value="">Seleccionar tipo</option>
                     </select>
-
                 </div>
 
+                <div class="campo-formulario">
+                    <label for="nombre">Nombre</label>
+                    <input type="text" id="nombre" name="nombre" placeholder="Ej. Disco de corte 115mm" maxlength="100" required>
+                </div>
 
                 <div class="campo-formulario">
-
-                    <label for="obra_id">
-                        Obra
-                    </label>
-
-                    <select
-                        id="obra_id"
-                        name="obra_id"
-                        required
-                    >
-                        <option value="">
-                            Seleccionar obra
-                        </option>
+                    <label for="marca_id">Marca</label>
+                    <select id="marca_id" name="marca_id">
+                        <option value="">Sin marca</option>
                     </select>
+                </div>
 
+                <div class="campo-formulario">
+                    <label for="modelo">Modelo</label>
+                    <input type="text" id="modelo" name="modelo" maxlength="45">
+                </div>
+
+                <!-- Solo para elementos de protección personal (se muestra según el tipo) -->
+                <div class="campo-formulario" id="campo-talle" hidden>
+                    <label for="talle">Talle</label>
+                    <input type="text" id="talle" name="talle" placeholder="Ej. 42 o M" maxlength="10">
+                </div>
+
+                <div class="campo-formulario">
+                    <label for="cantidad">Cantidad</label>
+                    <input type="number" id="cantidad" name="cantidad" min="1" required>
+                </div>
+
+                <div class="campo-formulario">
+                    <label for="unidad_medida">Unidad</label>
+                    <input type="text" id="unidad_medida" name="unidad_medida" placeholder="Ej. unidad, metros, par" maxlength="20">
+                </div>
+
+                <div class="campo-formulario">
+                    <label for="obras_id">Obra</label>
+                    <select id="obras_id" name="obras_id" required>
+                        <option value="">Seleccionar obra</option>
+                    </select>
                 </div>
 
             </div>
 
 
-            <div class="acciones-formulario">
+            <!-- Error del back al guardar (lo completa vistas/consumibles/popup.js) -->
+            <p id="mensaje-error-consumible" class="mensaje-error" hidden></p>
 
-                <button
-                    type="button"
-                    class="boton-cancelar"
-                    id="boton-cancelar"
-                >
+
+            <div class="acciones-formulario">
+                <button type="button" class="boton-cancelar" id="boton-cancelar">
                     Cancelar
                 </button>
 
-                <button
-                    type="submit"
-                    class="boton-guardar"
-                >
+                <button type="submit" class="boton-guardar">
                     Guardar
                 </button>
-
             </div>
 
         </form>
@@ -270,4 +168,8 @@
 
 </div>
 
+{% endblock %}
+
+{% block scripts %}
+<script type="module" src="{{ url_for('static', filename='js/vistas/consumibles/consumibles_vistas.js') }}"></script>
 {% endblock %}

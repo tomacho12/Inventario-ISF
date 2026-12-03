@@ -8,6 +8,12 @@ def filtro_nodo(nodo_id, es_admin):
     return " AND nodo_id = %s", (nodo_id,)
 
 
+def obra_es_del_nodo(cursor, obra_id, nodo_id):
+    """True si la obra existe y pertenece al nodo."""
+    cursor.execute("SELECT id FROM obras WHERE id = %s AND nodo_id = %s", (obra_id, nodo_id))
+    return cursor.fetchone() is not None
+
+
 def obtener(cursor, nodo_id):
     """
     Obtiene las obras del nodo del usuario

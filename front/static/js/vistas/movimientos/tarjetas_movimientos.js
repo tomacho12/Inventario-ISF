@@ -77,7 +77,10 @@ function describir_contenido(movimiento) {
     if (herramientas) partes.push(`${herramientas} ${herramientas === 1 ? "herramienta" : "herramientas"}`);
     if (consumibles) partes.push(`${consumibles} ${consumibles === 1 ? "consumible" : "consumibles"}`);
 
-    return partes.length ? `Se trasladaron ${partes.join(" y ")}` : "Sin elementos";
+    if (!partes.length) return "Sin elementos";
+
+    const verbo = { "Ingreso": "Ingresaron", "Baja": "Se dieron de baja" }[movimiento["motivo"]] ?? "Se trasladaron";
+    return `${verbo} ${partes.join(" y ")}`;
 }
 
 function crear_encabezado(movimiento) {
@@ -146,14 +149,15 @@ function crear_recorrido(movimiento) {
     const div_recorrido = document.createElement("div");
     div_recorrido.className = "recorrido-movimiento";
 
+    // Un ingreso no tiene origen y una baja no tiene destino
     const origen = crear_ubicacion(
-        movimiento["ubicacion_origen"],
+        movimiento["ubicacion_origen"] ?? "Ingreso al inventario",
         "punto-origen",
         "ORIGEN"
     );
 
     const destino = crear_ubicacion(
-        movimiento["ubicacion_destino"],
+        movimiento["ubicacion_destino"] ?? (movimiento["estado_baja"] ? `Baja (${movimiento["estado_baja"]})` : "Baja"),
         "punto-destino",
         "DESTINO"
     );

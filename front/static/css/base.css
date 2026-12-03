@@ -371,3 +371,9 @@ body {
     color: white;
 
 }
+
+
+/* El atributo hidden siempre oculta, aunque la clase del elemento le ponga display */
+[hidden] {
+    display: none !important;
+}

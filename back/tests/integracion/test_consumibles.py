@@ -89,6 +89,7 @@ def test_con_stock_excluye_los_que_tienen_cantidad_cero(admin, consultar, base_l
 
 
 def test_borrar_un_consumible_borra_su_fila_de_proteccion(consultar, base_limpia):
+    consultar("DELETE FROM movimientos_consumibles WHERE consumible_id = 23")
     consultar("DELETE FROM consumibles WHERE id = 23")
     assert consultar("SELECT * FROM elementos_proteccion WHERE consumible_id = 23") == []
 
@@ -172,3 +173,14 @@ def test_marca_inexistente_responde_400(admin):
     respuesta = admin.post("/consumibles/", json=nueva_bota(admin, marca_id=9999))
     assert respuesta.status_code == 400
     assert "marca_id" in respuesta.get_json()["error"]
+
+
+def test_el_alta_de_un_consumible_registra_su_ingreso(admin, consultar, base_limpia):
+    creada = admin.post("/consumibles/", json=nueva_bota(admin)).get_json()
+
+    ingreso = consultar("""
+        SELECT m.motivo, m.ubicacion_origen, m.ubicacion_destino, mc.cantidad
+        FROM movimientos_consumibles mc JOIN movimientos m ON m.id = mc.movimiento_id
+        WHERE mc.consumible_id = %s
+    """, (creada["id"],))
+    assert ingreso == [{"motivo": "Ingreso", "ubicacion_origen": None, "ubicacion_destino": 1, "cantidad": 4}]

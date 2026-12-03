@@ -25,3 +25,11 @@ def eliminar(cursor, herramienta_id, nodo_id=None, es_admin=False):
 def obtener_ultimo_serial(cursor, tipo_herramienta_id):
     repositorio = HerramientaRepositorio(cursor)
     return repositorio.obtener_ultimo_serial(tipo_herramienta_id)
+
+
+def tiene_movimientos_ademas_del_ingreso(cursor, herramienta_id):
+    return HerramientaRepositorio(cursor).tiene_movimientos_ademas_del_ingreso(herramienta_id)
+
+
+def borrar_ingreso(cursor, herramienta_id):
+    HerramientaRepositorio(cursor).borrar_ingreso(herramienta_id)

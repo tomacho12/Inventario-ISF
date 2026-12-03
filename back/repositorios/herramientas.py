@@ -65,6 +65,7 @@ class HerramientaRepositorio:
                 h.modelo,
                 h.serie,
                 e.estado,
+                h.obras_id,
                 o.nombre,
                 h.comentarios
             FROM herramientas h
@@ -135,7 +136,6 @@ class HerramientaRepositorio:
                 fecha_compra = %s,
                 valor = %s,
                 estados_id = %s,
-                obras_id = %s,
                 comentarios = %s
             WHERE id = %s
         """
@@ -148,7 +148,6 @@ class HerramientaRepositorio:
             datos["fecha_compra"],
             datos["valor"],
             datos["estados_id"],
-            datos["obras_id"],
             datos["comentarios"],
             herramienta_id,
         )
@@ -158,6 +157,35 @@ class HerramientaRepositorio:
             parametros += (nodo_id,)
 
         self.cursor.execute(consulta, parametros)
+
+    def tiene_movimientos_ademas_del_ingreso(self, herramienta_id):
+        """True si la herramienta se movio, se dio de baja, etc. (algo mas que su alta)."""
+        self.cursor.execute("""
+            SELECT COUNT(*) AS total
+            FROM movimientos_herramientas mh
+            JOIN movimientos m ON m.id = mh.movimiento_id
+            WHERE mh.herramienta_id = %s AND m.motivo <> 'Ingreso'
+        """, (herramienta_id,))
+        return self.cursor.fetchone()["total"] > 0
+
+    def borrar_ingreso(self, herramienta_id):
+        """
+        Borra la herramienta de sus movimientos de ingreso, y los ingresos que
+        quedan vacios. Se usa al eliminar una herramienta cargada por error.
+        """
+        self.cursor.execute(
+            "SELECT movimiento_id FROM movimientos_herramientas WHERE herramienta_id = %s",
+            (herramienta_id,)
+        )
+        movimientos = [fila["movimiento_id"] for fila in self.cursor.fetchall()]
+        self.cursor.execute("DELETE FROM movimientos_herramientas WHERE herramienta_id = %s", (herramienta_id,))
+        for movimiento_id in movimientos:
+            self.cursor.execute("""
+                DELETE FROM movimientos
+                WHERE id = %s
+                  AND NOT EXISTS (SELECT 1 FROM movimientos_herramientas WHERE movimiento_id = %s)
+                  AND NOT EXISTS (SELECT 1 FROM movimientos_consumibles WHERE movimiento_id = %s)
+            """, (movimiento_id, movimiento_id, movimiento_id))
 
     def eliminar(self, herramienta_id, nodo_id=None, es_admin=False):
         consulta = """

@@ -18,7 +18,7 @@ import pytest
     "/usuarios/",
     "/usuarios/logueado",
     "/movimientos/",
-    "/movimientos/51",
+    "/movimientos/9",
     "/movimientos/resumen",
     "/dashboard/resumenes",
     "/dashboard/previsualizacionObras",
@@ -66,6 +66,6 @@ def test_movimientos_se_listan_y_paginan(admin, consultar):
 
     assert respuesta["total_registros"] == total
     assert respuesta["registros_por_pagina"] == 3
-    movimiento_51 = next(o for o in respuesta["datos"] if o["id"] == 51)
-    assert movimiento_51["cantidad_herramientas"] == 5
-    assert movimiento_51["cantidad_consumibles"] == 0
+    # El mas reciente del nodo 1 en el seed: la devolucion de 2 herramientas al deposito
+    ultimo = respuesta["datos"][0]
+    assert (ultimo["motivo"], ultimo["cantidad_herramientas"], ultimo["cantidad_consumibles"]) == ("Devolución", 2, 0)

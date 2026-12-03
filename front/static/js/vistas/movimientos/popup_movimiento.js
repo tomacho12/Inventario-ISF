@@ -39,6 +39,27 @@ async function insertar_colaborador() {
 }
 
 /**
+ * En una baja no hay destino: se oculta el destino y se pide el tipo de baja.
+ */
+function configurar_motivo_baja() {
+    const motivo = document.getElementById("campo-motivo");
+    const contenedor_destino = document.getElementById("contenedor-destino");
+    const destino = document.getElementById("campo-destino");
+    const contenedor_estado = document.getElementById("contenedor-estado-baja");
+
+    const actualizar = () => {
+        const es_baja = motivo.value === "Baja";
+        contenedor_destino.hidden = es_baja;
+        destino.required = !es_baja;
+        contenedor_estado.hidden = !es_baja;
+        if (es_baja) destino.value = "";
+    };
+
+    motivo.addEventListener("change", actualizar);
+    document.getElementById("popup-crear-movimiento").addEventListener("close", actualizar);
+}
+
+/**
  * Configura los eventos y la apertura del popup.
  */
 export async function configurar_popup_movimiento() {
@@ -75,6 +96,8 @@ export async function configurar_popup_movimiento() {
     configurar_paginacion();
     configurar_pestanas();
 
+    configurar_motivo_baja();
+
     select_origen.addEventListener("change", async () => {
         await cargar_elementos_obra(select_origen.value);
     });
@@ -101,16 +124,19 @@ async function registrar_formulario_movimiento(evento) {
     const origen = document.getElementById("campo-origen").value;
     const destino = document.getElementById("campo-destino").value;
     const motivo = document.getElementById("campo-motivo").value;
+    const estado_baja = document.getElementById("campo-estado-baja").value;
     const comentario = document.getElementById("campo-comentario").value;
 
     const elementos = obtener_elementos_seleccionados();
+    const es_baja = motivo === "Baja";
+    const hay_herramientas = elementos.some(elemento => elemento.tipo === "herramienta");
 
-    if (!origen || !destino || !motivo) {
-        alert("Completá el origen, el destino y el motivo.");
+    if (!origen || !motivo || (!es_baja && !destino)) {
+        alert(es_baja ? "Completá el origen y el motivo." : "Completá el origen, el destino y el motivo.");
         return;
     }
 
-    if (origen === destino) {
+    if (!es_baja && origen === destino) {
         alert("El origen y el destino deben ser diferentes.");
         return;
     }
@@ -120,13 +146,22 @@ async function registrar_formulario_movimiento(evento) {
         return;
     }
 
+    if (es_baja && hay_herramientas && !estado_baja) {
+        alert("Indicá el tipo de baja de las herramientas (perdida, robada o rota).");
+        return;
+    }
+
     const datos = {
         ubicacion_origen: Number(origen),
-        ubicacion_destino: Number(destino),
+        ubicacion_destino: es_baja ? null : Number(destino),
         motivo,
         comentario: comentario.trim(),
         elementos
     };
+
+    if (es_baja && hay_herramientas) {
+        datos.estado_baja = estado_baja;
+    }
 
     try {
         boton_registrar.disabled = true;

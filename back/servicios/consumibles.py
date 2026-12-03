@@ -93,11 +93,6 @@ def obtener_tipo(cursor, tipo_id):
     return cursor.fetchone()
 
 
-def obra_es_del_nodo(cursor, obra_id, nodo_id):
-    cursor.execute("SELECT id FROM obras WHERE id = %s AND nodo_id = %s", (obra_id, nodo_id))
-    return cursor.fetchone() is not None
-
-
 def crear(cursor, datos, nodo_id, es_proteccion):
     """
     Crea un consumible en el nodo del usuario y devuelve su id.

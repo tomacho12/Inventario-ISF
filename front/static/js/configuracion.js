@@ -6,6 +6,10 @@ export const COLUMNAS_HERRAMIENTAS = ["Herramienta", "Marca", "Modelo", "Serie",
 export const CLAVES_HERRAMIENTAS = ["tipos","marca", "modelo", "serie", "estado", "ubicacion", "comentarios"]
 
 // botas_vistas
+// consumibles_vistas
+export const COLUMNAS_CONSUMIBLES = ["Consumible", "Tipo", "Marca", "Modelo", "Talle", "Cantidad", "Obra"]
+export const CLAVES_CONSUMIBLES = ["nombre", "tipo", "marca", "modelo", "talle", "cantidad_con_unidad", "obra"]
+
 export const COLUMNAS_BOTAS = ["Modelo", "Marca", "Talle", "Cantidad", "Obra"]
 export const CLAVES_BOTAS = ["modelo", "marca", "talle", "cantidad", "obra"]
 

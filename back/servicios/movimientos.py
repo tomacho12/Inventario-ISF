@@ -29,12 +29,14 @@ def obtener_movimientos(cursor, filtros, nodo_id, pagina=1):
         u.nombre,
         m.motivo,
         m.comentario,
+        eb.estado AS estado_baja,
         (SELECT COUNT(*) FROM movimientos_herramientas mh WHERE mh.movimiento_id = m.id) AS cantidad_herramientas,
         (SELECT COUNT(*) FROM movimientos_consumibles mc WHERE mc.movimiento_id = m.id) AS cantidad_consumibles
     FROM movimientos m
     LEFT JOIN usuarios u ON m.colaborador = u.id
     LEFT JOIN obras o ON m.ubicacion_origen = o.id
     LEFT JOIN obras od ON m.ubicacion_destino = od.id
+    LEFT JOIN estados eb ON m.estado_baja_id = eb.id
     WHERE m.nodo_id = %s
     """
     parametros = [nodo_id]
@@ -229,13 +231,66 @@ def _sumar_en_destino(cursor, fila, cantidad, destino):
         )
 
 
+# Estados que puede tomar una herramienta al darla de baja
+ESTADOS_BAJA = ("Perdida", "Robada", "Rota")
+
+
+def obtener_estado_id(cursor, nombre):
+    """Id del estado de herramienta con ese nombre, o None si no existe."""
+    cursor.execute("SELECT id FROM estados WHERE estado = %s", (nombre,))
+    fila = cursor.fetchone()
+    return fila["id"] if fila else None
+
+
+def _insertar_movimiento(cursor, origen, destino, usuario_id, nodo_id, motivo, comentario,
+                         herramientas=(), consumibles=(), estado_baja_id=None):
+    """Inserta el movimiento y lo que viajo en el. No toca el inventario."""
+    cursor.execute("""
+        INSERT INTO movimientos (fecha, ubicacion_origen, ubicacion_destino, colaborador,
+                                 nodo_id, motivo, comentario, estado_baja_id)
+        VALUES (CURRENT_DATE(), %s, %s, %s, %s, %s, %s, %s)
+    """, (origen, destino, usuario_id, nodo_id, motivo, comentario or "", estado_baja_id))
+    movimiento_id = cursor.lastrowid
+
+    for id_herramienta in herramientas:
+        cursor.execute(
+            "INSERT INTO movimientos_herramientas (movimiento_id, herramienta_id) VALUES (%s, %s)",
+            (movimiento_id, id_herramienta)
+        )
+    for id_consumible, cantidad in consumibles:
+        cursor.execute(
+            "INSERT INTO movimientos_consumibles (movimiento_id, consumible_id, cantidad) VALUES (%s, %s, %s)",
+            (movimiento_id, id_consumible, cantidad)
+        )
+    return movimiento_id
+
+
+def registrar_ingreso(cursor, destino, usuario_id, nodo_id, comentario, herramientas=(), consumibles=()):
+    """
+    Registra el ingreso de algo que se acaba de dar de alta (una herramienta
+    nueva o el stock inicial de un consumible). Solo deja el historial: el
+    alta ya lo puso en la obra destino.
+    """
+    return _insertar_movimiento(
+        cursor, None, destino, usuario_id, nodo_id, "Ingreso", comentario,
+        herramientas=herramientas, consumibles=consumibles
+    )
+
+
 def registrar_movimiento(cursor, datos, usuario_id, nodo_id):
     """
     Registra un movimiento con sus herramientas y consumibles y actualiza
-    el inventario: las herramientas pasan a la obra destino y el stock de
-    cada consumible se resta en el origen y se suma en el destino.
+    el inventario en la misma transaccion:
 
-    datos: ubicacion_origen, ubicacion_destino, motivo, comentario,
+    - Con destino (traslado, asignacion, devolucion...): las herramientas pasan
+      a la obra destino; el stock de cada consumible se resta en el origen y se
+      suma en la fila igual del destino.
+    - Sin destino (baja): las herramientas quedan sin ubicacion y con el estado
+      de la baja (Perdida, Robada o Rota); los consumibles solo se restan
+      (se usaron, se entregaron o se perdieron).
+
+    datos: ubicacion_origen, ubicacion_destino (None en una baja), motivo,
+           comentario, estado_baja (nombre, solo en bajas con herramientas),
            herramientas [ids], consumibles [(id, cantidad)]
 
     Lanza ValueError si algo no es valido; la ruta hace el rollback.
@@ -246,43 +301,46 @@ def registrar_movimiento(cursor, datos, usuario_id, nodo_id):
     herramientas = datos["herramientas"]
     consumibles = datos["consumibles"]
 
+    obras = [obra for obra in (origen, destino) if obra is not None]
     cursor.execute(
-        "SELECT id FROM obras WHERE id IN (%s, %s) AND nodo_id = %s",
-        (origen, destino, nodo_id)
+        f"SELECT id FROM obras WHERE id IN ({_en(obras)}) AND nodo_id = %s",
+        [*obras, nodo_id]
     )
-    if len(cursor.fetchall()) != 2:
+    if len(cursor.fetchall()) != len(obras):
         raise ValueError("El origen o el destino no pertenecen a tu nodo.")
+
+    estado_baja_id = None
+    if destino is None and herramientas:
+        estado_baja_id = obtener_estado_id(cursor, datos["estado_baja"])
+        if estado_baja_id is None:
+            raise ValueError(f"No existe el estado {datos['estado_baja']}.")
 
     if herramientas:
         _verificar_herramientas(cursor, herramientas, origen, nodo_id)
     filas_consumibles = _verificar_consumibles(cursor, consumibles, origen, nodo_id) if consumibles else {}
 
-    cursor.execute("""
-        INSERT INTO movimientos (fecha, ubicacion_origen, ubicacion_destino, colaborador, nodo_id, motivo, comentario)
-        VALUES (CURRENT_DATE(), %s, %s, %s, %s, %s, %s)
-    """, (origen, destino, usuario_id, nodo_id, datos["motivo"], datos.get("comentario") or ""))
-    movimiento_id = cursor.lastrowid
+    movimiento_id = _insertar_movimiento(
+        cursor, origen, destino, usuario_id, nodo_id, datos["motivo"], datos.get("comentario"),
+        herramientas=herramientas, consumibles=consumibles, estado_baja_id=estado_baja_id
+    )
 
-    for id_herramienta in herramientas:
-        cursor.execute(
-            "INSERT INTO movimientos_herramientas (movimiento_id, herramienta_id) VALUES (%s, %s)",
-            (movimiento_id, id_herramienta)
-        )
-    if herramientas:
+    if herramientas and destino is not None:
         cursor.execute(
             f"UPDATE herramientas SET obras_id = %s WHERE id IN ({_en(herramientas)})",
             [destino, *herramientas]
         )
+    elif herramientas:
+        cursor.execute(
+            f"UPDATE herramientas SET obras_id = NULL, estados_id = %s WHERE id IN ({_en(herramientas)})",
+            [estado_baja_id, *herramientas]
+        )
 
     for id_consumible, cantidad in consumibles:
-        cursor.execute(
-            "INSERT INTO movimientos_consumibles (movimiento_id, consumible_id, cantidad) VALUES (%s, %s, %s)",
-            (movimiento_id, id_consumible, cantidad)
-        )
         cursor.execute(
             "UPDATE consumibles SET cantidad = cantidad - %s WHERE id = %s",
             (cantidad, id_consumible)
         )
-        _sumar_en_destino(cursor, filas_consumibles[id_consumible], cantidad, destino)
+        if destino is not None:
+            _sumar_en_destino(cursor, filas_consumibles[id_consumible], cantidad, destino)
 
     return movimiento_id

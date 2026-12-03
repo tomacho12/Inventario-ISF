@@ -96,15 +96,26 @@ CREATE TABLE herramientas (
 
 -- Un movimiento es un traslado: fecha, origen, destino, quien lo hizo y por que.
 -- Lo que viaja en el esta en movimientos_herramientas y movimientos_consumibles.
+--
+-- Segun el motivo:
+--   Ingreso  (alta de herramienta o consumible): sin origen, con destino
+--   Baja     (perdida, robo, rotura o consumo): con origen, sin destino
+--   el resto (Traslado, Asignacion, Devolucion...): con origen y destino
 CREATE TABLE movimientos (
     id INT AUTO_INCREMENT PRIMARY KEY,
     fecha DATE NOT NULL,
-    ubicacion_origen INT,       -- NULL en un ingreso (no viene de ninguna obra)
-    ubicacion_destino INT,      -- NULL en una devolucion o salida
+    ubicacion_origen INT,       -- NULL solo en un ingreso
+    ubicacion_destino INT,      -- NULL solo en una baja
     colaborador INT,
     nodo_id INT,
     motivo VARCHAR(100),
     comentario TEXT,
+    estado_baja_id INT,         -- en una baja de herramientas: Perdida, Robada o Rota
+
+    CHECK (ubicacion_origen IS NOT NULL OR ubicacion_destino IS NOT NULL),
+
+    FOREIGN KEY (estado_baja_id)
+        REFERENCES estados(id),
 
     FOREIGN KEY (ubicacion_origen)
         REFERENCES obras(id),

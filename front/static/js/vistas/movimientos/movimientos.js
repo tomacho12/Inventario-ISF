@@ -59,6 +59,9 @@ function cambiar_filtro() {
 
 export async function main() {
 
+    // El popup se conecta primero, para que "Nuevo movimiento" ande apenas se ve la página
+    configurar_popup_movimiento();
+
     await cargar_movimientos();
 
     configurar_filtros_movimientos(
@@ -74,8 +77,6 @@ export async function main() {
         CLAVES_FILTROS,
         limpiar_filtros_movimientos
     );
-
-    configurar_popup_movimiento();
 
     document.addEventListener("movimientos:actualizar", async () => {
     await cargar_movimientos();
