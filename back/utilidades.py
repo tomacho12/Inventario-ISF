@@ -1,6 +1,7 @@
 from flask import jsonify, request
 from functools import wraps
 import jwt
+from datetime import datetime, timedelta, timezone
 import os
 from dotenv import load_dotenv
 from argon2 import PasswordHasher
@@ -96,3 +97,57 @@ def verificar_token(funcion):
             return jsonify({"mensaje": "Token inválido"}), 401
 
     return decorador
+
+
+# Roles (tabla roles del seed)
+ROL_ADMIN = 2
+
+
+def es_admin(datos_token):
+    """True si el usuario del token es administrador."""
+    return datos_token["usuario"]["rol_id"] == ROL_ADMIN
+
+
+def solo_admin(funcion):
+    """
+    Deja pasar solo a administradores (403 para el resto).
+    Va debajo de @verificar_token, que le pasa los datos del token:
+
+        @blueprint.route(...)
+        @verificar_token
+        @solo_admin
+        def ruta(datos_token, ...):
+    """
+    @wraps(funcion)
+    def decorador(datos_token, *args, **kwargs):
+        if not es_admin(datos_token):
+            return jsonify({"error": "Solo un administrador puede hacer esto."}), 403
+        return funcion(datos_token, *args, **kwargs)
+
+    return decorador
+
+
+HORAS_DE_SESION = 2
+
+
+def poner_cookie_de_sesion(respuesta, usuario):
+    """
+    Guarda en la respuesta la cookie "token" (JWT, httponly) con los datos del
+    usuario: id, rol_id, nodo_id y activo. nodo_id es el nodo en el que trabaja
+    (el suyo, o el que eligio un administrador).
+    """
+    token = jwt.encode(
+        {
+            "usuario": {
+                "id": usuario["id"],
+                "rol_id": usuario["rol_id"],
+                "nodo_id": usuario["nodo_id"],
+                "activo": usuario["activo"],
+            },
+            "exp": datetime.now(timezone.utc) + timedelta(hours=HORAS_DE_SESION),
+        },
+        os.getenv("SECRET_KEY"),
+        algorithm="HS256",
+    )
+    respuesta.set_cookie("token", token, httponly=True, secure=False, samesite="Lax")
+    return respuesta

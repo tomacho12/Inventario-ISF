@@ -39,10 +39,10 @@ def test_error_mysql_desconocido_responde_500(logueado, base):
     assert respuesta.get_json() == {"error": "Server error"}
 
 
-def test_error_de_clave_foranea_en_cualquier_ruta_responde_400(cliente, base):
+def test_error_de_clave_foranea_en_cualquier_ruta_responde_400(logueado, base):
     from errores_mysql import ERROR_CLAVE_FORANEA
     base(error=ERROR_CLAVE_FORANEA)
-    respuesta = cliente.post("/estados/crear", json={"estado": "Nuevo"})
+    respuesta = logueado.post("/estados/crear", json={"estado": "Nuevo"})
     assert respuesta.status_code == 400
     assert respuesta.get_json() == {"error": "No existe el valor indicado en obras_id"}
 

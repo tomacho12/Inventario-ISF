@@ -120,3 +120,18 @@ def logueado(cliente):
     )
     cliente.set_cookie("token", token)
     return cliente
+
+
+@pytest.fixture
+def logueado_estandar(cliente):
+    """Agrega al cliente la cookie de un usuario estandar (no administrador) del nodo 1"""
+    token = jwt.encode(
+        {
+            "usuario": {"id": 2, "rol_id": 1, "nodo_id": 1, "activo": True},
+            "exp": datetime.now(timezone.utc) + timedelta(hours=1)
+        },
+        os.environ["SECRET_KEY"],
+        algorithm="HS256"
+    )
+    cliente.set_cookie("token", token)
+    return cliente

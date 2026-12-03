@@ -1,6 +1,6 @@
 from flask import Blueprint, request, jsonify
 from conexion import conexion_base
-from utilidades import verificar_json, verificar_token
+from utilidades import verificar_json, verificar_token, es_admin
 from servicios import obras as obras_servicios
 
 obras_db = Blueprint("obras", __name__)
@@ -15,7 +15,7 @@ NO_ENCONTRADA = {"error": "Request not found"}
 def datos_usuario(datos_token):
     '''Devuelve (nodo_id, es_admin) del usuario logueado'''
     usuario = datos_token["usuario"]
-    return usuario["nodo_id"], usuario["rol_id"] == 2
+    return usuario["nodo_id"], es_admin(datos_token)
 
 
 @obras_db.route("/", methods=["GET"])

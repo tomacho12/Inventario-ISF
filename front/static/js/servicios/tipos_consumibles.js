@@ -6,7 +6,7 @@ export const TIPO_CALZADO = "Calzado de Seguridad";
 // Tipos de consumibles (una sola vez por página)
 export function obtener_tipos_consumibles() {
     return una_vez("tipos_consumibles", async () => {
-        const respuesta = await fetch(`${URL_API}/tiposconsumibles/`);
+        const respuesta = await fetch(`${URL_API}/tiposconsumibles/`, { credentials: "include" });
 
         if (!respuesta.ok) {
             throw new Error(

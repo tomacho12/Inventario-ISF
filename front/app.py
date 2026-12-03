@@ -107,6 +107,10 @@ def botas():
 def movimientos():
     return render_template("movimientos/movimientos.html")
 
+@app.route("/usuarios")
+def usuarios():
+    return render_template("usuarios/usuarios.html")
+
 @app.route("/obras")
 def obras():
     return render_template("obras/obras.html")
