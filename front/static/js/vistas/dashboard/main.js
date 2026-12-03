@@ -34,7 +34,6 @@ export async function gestor() {
     crear_cabecera(tabla,COLUMNAS)
 
     for (const dato of ultimo_movimientos){
-        console.log(ultimo_movimientos["fecha"])
         dato["fecha"] =  formatear_fecha(dato["fecha"])
     }
     agregar_datos(tabla,ultimo_movimientos,COLUMNAS)

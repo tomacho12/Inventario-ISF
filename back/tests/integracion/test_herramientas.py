@@ -44,7 +44,7 @@ def test_crear_herramienta_con_serie_repetida_responde_400(admin, consultar):
 def test_eliminar_herramienta_con_movimientos_responde_409(admin, consultar):
     con_movimientos = consultar(
         "SELECT DISTINCT mh.herramienta_id AS id FROM movimientos_herramientas mh "
-        "JOIN movimientos m ON m.id = mh.movimiento_id WHERE m.nodo_id = 1 LIMIT 1"
+        "JOIN movimientos m ON m.id = mh.movimiento_id WHERE m.nodo_id = 1 AND m.motivo <> 'Ingreso' LIMIT 1"
     )[0]["id"]
 
     respuesta = admin.delete(f"/herramientas/eliminar/{con_movimientos}")
@@ -53,18 +53,52 @@ def test_eliminar_herramienta_con_movimientos_responde_409(admin, consultar):
     assert consultar("SELECT id FROM herramientas WHERE id = %s", (con_movimientos,))
 
 
-def test_eliminar_herramienta_sin_movimientos(admin, consultar, base_limpia):
-    sin_movimientos = consultar("""
-        SELECT h.id FROM herramientas h
-        LEFT JOIN movimientos_herramientas m ON m.herramienta_id = h.id
-        WHERE h.nodo_id = 1 AND m.id IS NULL
-        LIMIT 1
-    """)[0]["id"]
+def test_eliminar_herramienta_cargada_por_error_borra_tambien_su_ingreso(admin, consultar, base_limpia):
+    creada = admin.post("/herramientas/crear", json=HERRAMIENTA).get_json()
+    ingreso = consultar(
+        "SELECT movimiento_id FROM movimientos_herramientas WHERE herramienta_id = %s", (creada["id"],)
+    )[0]["movimiento_id"]
 
-    respuesta = admin.delete(f"/herramientas/eliminar/{sin_movimientos}")
+    respuesta = admin.delete(f"/herramientas/eliminar/{creada['id']}")
 
     assert respuesta.status_code == 204
-    assert consultar("SELECT id FROM herramientas WHERE id = %s", (sin_movimientos,)) == []
+    assert consultar("SELECT id FROM herramientas WHERE id = %s", (creada["id"],)) == []
+    assert consultar("SELECT id FROM movimientos WHERE id = %s", (ingreso,)) == []
+
+
+def test_el_alta_de_una_herramienta_registra_su_ingreso(admin, consultar, base_limpia):
+    creada = admin.post("/herramientas/crear", json=HERRAMIENTA).get_json()
+
+    ingreso = consultar("""
+        SELECT m.motivo, m.ubicacion_origen, m.ubicacion_destino, m.colaborador
+        FROM movimientos_herramientas mh JOIN movimientos m ON m.id = mh.movimiento_id
+        WHERE mh.herramienta_id = %s
+    """, (creada["id"],))
+    assert ingreso == [{"motivo": "Ingreso", "ubicacion_origen": None, "ubicacion_destino": 1, "colaborador": 11}]
+
+
+def test_crear_herramienta_en_obra_de_otro_nodo_responde_400(admin, consultar):
+    obra_otro_nodo = consultar("SELECT id FROM obras WHERE nodo_id <> 1 LIMIT 1")[0]["id"]
+    respuesta = admin.post("/herramientas/crear", json={**HERRAMIENTA, "obras_id": obra_otro_nodo})
+    assert respuesta.status_code == 400
+    assert respuesta.get_json() == {"error": "La obra no existe en tu nodo."}
+
+
+def test_no_se_puede_cambiar_la_obra_editando_la_herramienta(admin, consultar):
+    herramienta = consultar("SELECT * FROM herramientas WHERE nodo_id = 1 AND obras_id = 1 LIMIT 1")[0]
+    datos = {
+        "tipos_herramientas_id": herramienta["tipos_herramientas_id"], "marca_id": herramienta["marca_id"],
+        "modelo": herramienta["modelo"], "serie": herramienta["serie"],
+        "fecha_compra": str(herramienta["fecha_compra"]), "valor": float(herramienta["valor"]),
+        "estados_id": herramienta["estados_id"], "comentarios": herramienta["comentarios"],
+    }
+
+    a_otra_obra = admin.put(f"/herramientas/actualizar/{herramienta['id']}", json={**datos, "obras_id": 2})
+    misma_obra = admin.put(f"/herramientas/actualizar/{herramienta['id']}", json={**datos, "obras_id": 1})
+
+    assert a_otra_obra.status_code == 400
+    assert misma_obra.status_code == 200
+    assert consultar("SELECT obras_id FROM herramientas WHERE id = %s", (herramienta["id"],))[0]["obras_id"] == 1
 
 
 @pytest.mark.parametrize("id_inexistente", [9999])

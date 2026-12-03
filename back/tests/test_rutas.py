@@ -266,3 +266,18 @@ def test_las_rutas_viejas_de_movimientos_ya_no_existen(logueado, base):
     base()
     assert logueado.post("/movimientos/crear", json={}).status_code == 404
     assert logueado.get("/movimientos/operaciones").status_code == 404
+
+
+@pytest.mark.parametrize("cambio,mensaje", [
+    ({"motivo": "Ingreso"}, "Los ingresos se registran al dar de alta una herramienta o un consumible."),
+    ({"motivo": "Paseo"}, "Motivo inválido. Opciones: Traslado, Asignación, Entrega, Devolución, Reparación, Baja."),
+    ({"motivo": "Baja"}, "Una baja no tiene destino."),
+    ({"ubicacion_destino": None}, "Destino inválido."),
+    ({"ubicacion_destino": 1}, "El origen y el destino deben ser diferentes."),
+])
+def test_reglas_de_origen_y_destino_segun_el_motivo(logueado, base, cambio, mensaje):
+    cursor = base()
+    respuesta = logueado.post("/movimientos/", json={**MOVIMIENTO, "elementos": [{"tipo": "herramienta", "id": 1}], **cambio})
+    assert respuesta.status_code == 400
+    assert respuesta.get_json() == {"error": mensaje}
+    assert cursor.consultas == []

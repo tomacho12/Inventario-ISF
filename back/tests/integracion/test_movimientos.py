@@ -175,3 +175,82 @@ def test_consumible_que_no_esta_en_el_origen_responde_400(admin, consultar):
     respuesta = admin.post("/movimientos/", json=movimiento([], consumibles=[(25, 1)]))
     assert respuesta.status_code == 400
     assert stock(consultar, 25) == 10
+
+
+# Bajas (perdida, robo, rotura o consumo): con origen y sin destino
+
+def baja(ids=(), consumibles=(), estado_baja=None):
+    datos = {**movimiento(list(ids), consumibles=consumibles), "motivo": "Baja", "ubicacion_destino": None}
+    if estado_baja:
+        datos["estado_baja"] = estado_baja
+    return datos
+
+
+def test_baja_de_herramienta_la_deja_sin_ubicacion_y_con_el_estado(admin, consultar, base_limpia):
+    ids = herramientas_en_obra(consultar, ORIGEN, 1)
+
+    respuesta = admin.post("/movimientos/", json=baja(ids, estado_baja="Robada"))
+
+    assert respuesta.status_code == 201, respuesta.get_json()
+    herramienta = consultar("""
+        SELECT h.obras_id, e.estado FROM herramientas h JOIN estados e ON e.id = h.estados_id WHERE h.id = %s
+    """, ids)[0]
+    assert herramienta == {"obras_id": None, "estado": "Robada"}
+    en_listado = admin.get("/movimientos/").get_json()["datos"][0]
+    assert (en_listado["motivo"], en_listado["ubicacion_destino"], en_listado["estado_baja"]) == ("Baja", None, "Robada")
+
+
+def test_baja_de_consumible_solo_resta_el_stock(admin, consultar, base_limpia):
+    filas_antes = consultar("SELECT COUNT(*) AS total FROM consumibles")[0]["total"]
+
+    respuesta = admin.post("/movimientos/", json=baja(consumibles=[(4, 30)]))
+
+    assert respuesta.status_code == 201, respuesta.get_json()
+    assert stock(consultar, 4) == 470
+    assert consultar("SELECT COUNT(*) AS total FROM consumibles")[0]["total"] == filas_antes
+
+
+def test_baja_de_herramientas_sin_estado_responde_400(admin, consultar):
+    ids = herramientas_en_obra(consultar, ORIGEN, 1)
+    respuesta = admin.post("/movimientos/", json=baja(ids))
+    assert respuesta.status_code == 400
+    assert "Perdida, Robada, Rota" in respuesta.get_json()["error"]
+
+
+def test_una_herramienta_dada_de_baja_no_se_puede_mover(admin, consultar, base_limpia):
+    ids = herramientas_en_obra(consultar, ORIGEN, 1)
+    admin.post("/movimientos/", json=baja(ids, estado_baja="Perdida"))
+
+    respuesta = admin.post("/movimientos/", json=movimiento(ids))
+
+    assert respuesta.status_code == 400
+
+
+# El historial del seed es coherente con el inventario
+
+def test_cada_herramienta_esta_donde_la_dejo_su_ultimo_movimiento(consultar):
+    no_coinciden = consultar("""
+        SELECT h.id FROM herramientas h
+        JOIN (SELECT mh.herramienta_id, m.ubicacion_destino,
+                     ROW_NUMBER() OVER (PARTITION BY mh.herramienta_id ORDER BY m.fecha DESC, m.id DESC) AS orden
+              FROM movimientos_herramientas mh JOIN movimientos m ON m.id = mh.movimiento_id) u
+          ON u.herramienta_id = h.id AND u.orden = 1
+        WHERE NOT (u.ubicacion_destino <=> h.obras_id)
+    """)
+    sin_historial = consultar("""
+        SELECT h.id FROM herramientas h
+        WHERE NOT EXISTS (SELECT 1 FROM movimientos_herramientas mh WHERE mh.herramienta_id = h.id)
+    """)
+    assert no_coinciden == [] and sin_historial == []
+
+
+def test_el_stock_de_cada_consumible_coincide_con_sus_movimientos(consultar):
+    no_coinciden = consultar("""
+        SELECT c.id FROM consumibles c
+        LEFT JOIN (SELECT mc.consumible_id,
+                          SUM(CASE WHEN m.ubicacion_origen IS NULL THEN mc.cantidad ELSE -mc.cantidad END) AS saldo
+                   FROM movimientos_consumibles mc JOIN movimientos m ON m.id = mc.movimiento_id
+                   GROUP BY mc.consumible_id) s ON s.consumible_id = c.id
+        WHERE IFNULL(s.saldo, 0) <> c.cantidad
+    """)
+    assert no_coinciden == []

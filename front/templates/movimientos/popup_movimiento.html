@@ -33,11 +33,24 @@
                 </div>
 
 
-                <div class="campo-formulario">
+                <!-- Una baja no tiene destino: en su lugar se elige el tipo de baja -->
+                <div class="campo-formulario" id="contenedor-destino">
                     <label for="campo-destino">Destino</label>
 
                     <select id="campo-destino" name="ubicacion_destino" required>
                         <option value="">Seleccionar destino</option>
+                    </select>
+                </div>
+
+
+                <div class="campo-formulario" id="contenedor-estado-baja" hidden>
+                    <label for="campo-estado-baja">Tipo de baja</label>
+
+                    <select id="campo-estado-baja" name="estado_baja">
+                        <option value="">Seleccionar (solo para herramientas)</option>
+                        <option value="Perdida">Perdida</option>
+                        <option value="Robada">Robada</option>
+                        <option value="Rota">Rota</option>
                     </select>
                 </div>
 
@@ -54,9 +67,11 @@
                     <select id="campo-motivo" name="motivo" required>
                         <option value="">Seleccionar motivo</option>
                         <option value="Traslado">Traslado</option>
+                        <option value="Asignación">Asignación</option>
                         <option value="Entrega">Entrega</option>
                         <option value="Devolución">Devolución</option>
                         <option value="Reparación">Reparación</option>
+                        <option value="Baja">Baja (perdida, robo, rotura o consumo)</option>
                     </select>
                 </div>
 

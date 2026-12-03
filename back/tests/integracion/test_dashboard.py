@@ -30,13 +30,9 @@ def test_ultimos_movimientos_del_mas_reciente_al_mas_viejo(admin):
     assert fechas == sorted(fechas, key=parsedate_to_datetime, reverse=True)
 
 
-def test_ultimos_movimientos_incluye_devoluciones_sin_destino(admin, consultar):
-    # El movimiento mas reciente del nodo 1 en el seed es una devolucion (sin destino)
-    mas_reciente = consultar("""
-        SELECT ubicacion_destino FROM movimientos WHERE nodo_id = 1
-        ORDER BY fecha DESC, id DESC LIMIT 1
-    """)[0]
-    assert mas_reciente["ubicacion_destino"] is None
+def test_ultimos_movimientos_incluye_bajas_sin_destino(admin, consultar, base_limpia):
+    ids = herramientas_en_obra(consultar, ORIGEN, 1)
+    admin.post("/movimientos/", json={**movimiento(ids), "motivo": "Baja", "ubicacion_destino": None, "estado_baja": "Robada"})
 
     ultimo = admin.get("/dashboard/ultimosMovimientos").get_json()[0]
 

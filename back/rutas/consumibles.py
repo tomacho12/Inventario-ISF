@@ -3,6 +3,8 @@ from conexion import conexion_base
 from utilidades import verificar_token
 from paginacion import leer_pagina
 from servicios import consumibles as consumibles_service
+from servicios import obras as obras_servicios
+from servicios import movimientos as movimientos_servicios
 
 consumibles_db = Blueprint("consumibles", __name__)
 
@@ -136,10 +138,17 @@ def crear_consumible(datos_token):
         if datos.get("talle") and not tipo["es_proteccion"]:
             return jsonify({"error": "Solo los elementos de protección llevan talle."}), 400
 
-        if datos.get("obras_id") and not consumibles_service.obra_es_del_nodo(cursor, datos["obras_id"], nodo_id):
+        if datos.get("obras_id") and not obras_servicios.obra_es_del_nodo(cursor, datos["obras_id"], nodo_id):
             return jsonify({"error": "La obra no existe en tu nodo."}), 400
 
         consumible_id = consumibles_service.crear(cursor, datos, nodo_id, tipo["es_proteccion"])
+
+        # El stock inicial queda en el historial como un ingreso a la obra
+        if datos.get("obras_id") and datos["cantidad"] > 0:
+            movimientos_servicios.registrar_ingreso(
+                cursor, datos["obras_id"], datos_token["usuario"]["id"], nodo_id,
+                "Alta de consumible", consumibles=[(consumible_id, datos["cantidad"])]
+            )
         conexion.commit()
 
         return jsonify(consumibles_service.obtener_por_id(cursor, consumible_id, nodo_id)), 201

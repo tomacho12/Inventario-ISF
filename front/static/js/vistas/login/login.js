@@ -11,8 +11,6 @@ async function enviar_datos() {
         const datos_login = new FormData(formulario);
         const datos = Object.fromEntries(datos_login.entries());
 
-        console.log(datos)
-
         const respuesta = await inicio_sesion(
             datos["email"],
             datos["password"]

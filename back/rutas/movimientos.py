@@ -3,6 +3,7 @@ from conexion import conexion_base
 from utilidades import verificar_token
 from paginacion import leer_pagina
 from servicios import movimientos as movimientos_service
+from servicios.movimientos import ESTADOS_BAJA
 import mysql.connector
 import traceback
 
@@ -13,6 +14,11 @@ movimientos_db = Blueprint("movimientos", __name__)
 #   POST /movimientos/          registrar un movimiento
 #   GET  /movimientos/<id>      lo que viajo en el movimiento
 #   GET  /movimientos/resumen   totales del mes
+
+
+# Motivos de un movimiento. "Ingreso" no se registra a mano: lo crea el alta
+# de una herramienta o de un consumible. "Baja" no tiene destino.
+MOTIVOS = ("Traslado", "Asignación", "Entrega", "Devolución", "Reparación", "Baja")
 
 
 def es_id(valor):
@@ -85,33 +91,54 @@ def crear_movimiento(datos_token):
     if not isinstance(datos, dict):
         return jsonify({"error": "El cuerpo debe ser un JSON válido."}), 400
 
-    for campo in ("ubicacion_origen", "ubicacion_destino", "motivo", "elementos"):
+    for campo in ("ubicacion_origen", "motivo", "elementos"):
         if campo not in datos:
             return jsonify({"error": f"Falta el campo obligatorio: {campo}."}), 400
 
-    origen = datos["ubicacion_origen"]
-    destino = datos["ubicacion_destino"]
     motivo = datos["motivo"]
-
-    if not es_id(origen) or not es_id(destino):
-        return jsonify({"error": "Origen o destino inválido."}), 400
-
-    if origen == destino:
-        return jsonify({"error": "El origen y el destino deben ser diferentes."}), 400
-
     if not isinstance(motivo, str) or not motivo.strip():
         return jsonify({"error": "El motivo es obligatorio."}), 400
+    motivo = motivo.strip()
+
+    if motivo == "Ingreso":
+        return jsonify({
+            "error": "Los ingresos se registran al dar de alta una herramienta o un consumible."
+        }), 400
+    if motivo not in MOTIVOS:
+        return jsonify({"error": f"Motivo inválido. Opciones: {', '.join(MOTIVOS)}."}), 400
+
+    origen = datos["ubicacion_origen"]
+    destino = datos.get("ubicacion_destino")
+
+    if not es_id(origen):
+        return jsonify({"error": "Origen inválido."}), 400
+
+    if motivo == "Baja":
+        if destino is not None:
+            return jsonify({"error": "Una baja no tiene destino."}), 400
+    else:
+        if not es_id(destino):
+            return jsonify({"error": "Destino inválido."}), 400
+        if origen == destino:
+            return jsonify({"error": "El origen y el destino deben ser diferentes."}), 400
 
     herramientas, consumibles, error = leer_elementos(datos["elementos"])
     if error:
         return jsonify({"error": error}), 400
 
+    estado_baja = datos.get("estado_baja")
+    if motivo == "Baja" and herramientas and estado_baja not in ESTADOS_BAJA:
+        return jsonify({
+            "error": f"Para dar de baja herramientas indicá el estado: {', '.join(ESTADOS_BAJA)}."
+        }), 400
+
     usuario = datos_token["usuario"]
     datos_movimiento = {
         "ubicacion_origen": origen,
         "ubicacion_destino": destino,
-        "motivo": motivo.strip(),
+        "motivo": motivo,
         "comentario": datos.get("comentario", ""),
+        "estado_baja": estado_baja,
         "herramientas": herramientas,
         "consumibles": consumibles,
     }
