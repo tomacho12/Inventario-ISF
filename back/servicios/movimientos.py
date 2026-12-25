@@ -260,6 +260,13 @@ def registrar_ingreso(cursor, destino, usuario_id, nodo_id, comentario, herramie
     )
 
 
+def marcar_rotas(cursor, ids):
+    """Deja en estado Rota herramientas ya validadas por registrar_movimiento."""
+    cursor.execute(
+        f"UPDATE herramientas SET estados_id = %s WHERE id IN ({_en(ids)})",
+        [obtener_estado_id(cursor, "Rota"), *ids])
+
+
 def registrar_movimiento(cursor, datos, usuario_id, nodo_id):
     """
     Registra un movimiento con sus herramientas y consumibles y actualiza

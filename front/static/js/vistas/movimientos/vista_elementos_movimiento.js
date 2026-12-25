@@ -112,10 +112,22 @@ export function renderizar_elementos_agregados(contenedor, contador, elementos, 
     elementos.forEach(elemento => {
         const campo = elemento.tipo === "consumible"
             ? crear_campo_cantidad(elemento, nueva => { elemento.cantidad = nueva; })
-            : null;
+            : crear_selector_estado(elemento);
 
         contenedor.appendChild(
             crear_fila("elemento-agregado", elemento, "Quitar", () => al_quitar(elemento), campo)
         );
     });
+}
+
+
+/** Solo se cambia si la herramienta está rota. */
+function crear_selector_estado(elemento) {
+    const select = document.createElement("select");
+    for (const [valor, texto] of [["", "En condiciones"], ["rota", "Rota: enviar"], ["baja", "Rota: dar de baja"]]) {
+        select.add(new Option(texto, valor));
+    }
+    select.value = elemento.estado ?? "";
+    select.addEventListener("change", () => { elemento.estado = select.value; });
+    return select;
 }

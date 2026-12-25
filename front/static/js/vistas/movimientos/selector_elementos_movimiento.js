@@ -249,3 +249,45 @@ export function reiniciar_selector() {
     actualizar_paginacion();
     mostrar_mensaje(document.getElementById("lista-elementos-disponibles"), MENSAJE_SIN_ORIGEN);
 }
+
+
+/** Ids de las herramientas marcadas como rotas. */
+export function obtener_rotas() {
+    const ids = estado => seleccionados
+        .filter(e => e.tipo === "herramienta" && e.estado === estado)
+        .map(e => e.id);
+    return { rotas: ids("rota"), rotas_baja: ids("baja") };
+}
+
+
+/**
+ * Agrega lo que devolvió la búsqueda por QR. Si no hay origen, lo toma del
+ * primer elemento. Devuelve el mensaje para mostrar al usuario.
+ */
+export async function agregar_escaneado(resultado) {
+    const select = document.getElementById("campo-origen");
+    const es_herramienta = resultado.tipo === "herramienta";
+    const filas = es_herramienta ? [resultado.herramienta] : resultado.stock;
+    const nombre = filas[0].nombre;
+    let origen = Number(select.value);
+
+    if (!origen) {
+        const obras = new Set(filas.map(f => f.obras_id));
+        if (obras.size > 1) return `${nombre} está en varias obras: elegí primero el origen.`;
+        origen = filas[0].obras_id;
+        if (!origen) return `${nombre} está dado de baja.`;
+        select.value = String(origen);
+        await cargar_elementos_obra(String(origen));
+    }
+
+    const fila = filas.find(f => f.obras_id === origen);
+    if (!fila) return `${nombre} no está en el origen (está en ${filas[0].obra ?? "ninguna obra"}).`;
+
+    const elemento = es_herramienta
+        ? desde_herramienta({ ...fila, tipos: fila.nombre })
+        : desde_consumible(fila);
+    if (esta_seleccionado(elemento)) return `${nombre} ya está en la lista.`;
+
+    agregar_elemento(elemento);
+    return es_herramienta ? `Agregado: ${nombre}` : `Agregado: ${nombre}. Ajustá la cantidad abajo.`;
+}

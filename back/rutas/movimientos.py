@@ -126,6 +126,15 @@ def crear_movimiento(datos_token):
     if error:
         return jsonify({"error": error}), 400
 
+    # Herramientas rotas: "rotas" viajan al destino, "rotas_baja" se dan de baja
+    rotas = datos.get("rotas", [])
+    rotas_baja = datos.get("rotas_baja", [])
+    for lista in (rotas, rotas_baja):
+        if not isinstance(lista, list) or not all(es_id(i) and i in herramientas for i in lista):
+            return jsonify({"error": "Las herramientas rotas deben ser parte del movimiento."}), 400
+    if set(rotas) & set(rotas_baja) or (motivo == "Baja" and (rotas or rotas_baja)):
+        return jsonify({"error": "Combinación inválida de herramientas rotas."}), 400
+
     estado_baja = datos.get("estado_baja")
     if motivo == "Baja" and herramientas and estado_baja not in ESTADOS_BAJA:
         return jsonify({
@@ -145,9 +154,21 @@ def crear_movimiento(datos_token):
 
     try:
         with conexion_base() as (conexion, cursor):
-            movimiento_id = movimientos_service.registrar_movimiento(
-                cursor, datos_movimiento, usuario["id"], usuario["nodo_id"]
-            )
+            movimiento_id = None
+            viajan = [i for i in herramientas if i not in rotas_baja]
+            if viajan or consumibles:
+                movimiento_id = movimientos_service.registrar_movimiento(
+                    cursor, {**datos_movimiento, "herramientas": viajan},
+                    usuario["id"], usuario["nodo_id"])
+            if rotas:
+                movimientos_service.marcar_rotas(cursor, rotas)
+            # Las rotas sin arreglo quedan en un movimiento de baja aparte
+            if rotas_baja:
+                id_baja = movimientos_service.registrar_movimiento(
+                    cursor, {**datos_movimiento, "ubicacion_destino": None, "motivo": "Baja",
+                             "estado_baja": "Rota", "herramientas": rotas_baja, "consumibles": []},
+                    usuario["id"], usuario["nodo_id"])
+                movimiento_id = movimiento_id or id_baja
             conexion.commit()
 
     # conexion_base ya deshizo los cambios (rollback) antes de llegar aca

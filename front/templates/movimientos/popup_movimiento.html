@@ -88,6 +88,15 @@
                 <span>Agregá las herramientas y consumibles que forman parte del movimiento.</span>
             </div>
 
+            <!-- ESCÁNER QR -->
+            <div>
+                <button type="button" id="boton-escanear-qr" class="boton-registrar">📷 Escanear QR</button>
+                <input type="text" id="campo-codigo-qr" placeholder="O escribí el código y presioná Enter" autocomplete="off">
+                <a id="enlace-descargar-qr">Descargar QR</a>
+                <video id="video-qr" playsinline hidden style="display:block; width:100%; max-width:360px"></video>
+                <p id="mensaje-qr" role="status"></p>
+            </div>
+
             <!-- PESTAÑAS -->
             <div class="pestanas-elementos">
                 <button type="button" class="pestana-elemento activa" data-tipo="herramientas" id="pestana-herramientas">🔧 Herramientas</button>
@@ -225,3 +234,4 @@
     </form>
 
 </dialog>
+<script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.js"></script>

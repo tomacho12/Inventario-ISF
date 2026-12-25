@@ -1,3 +1,4 @@
+import { configurar_escaner } from "./escaner_qr.js";
 import {abrir_ventana,cerra_ventana} from "../../utilidades.js";
 import { configurar_select_simple } from "../../componentes/filtro_select.js";
 import { obtener_obras } from "../../servicios/obras.js";
@@ -9,6 +10,7 @@ import {
     configurar_paginacion,
     configurar_pestanas,
     obtener_elementos_seleccionados,
+    obtener_rotas,
     reiniciar_selector
 } from "./selector_elementos_movimiento.js";
 /**
@@ -97,6 +99,7 @@ export async function configurar_popup_movimiento() {
     configurar_pestanas();
 
     configurar_motivo_baja();
+    configurar_escaner(popup);
 
     select_origen.addEventListener("change", async () => {
         await cargar_elementos_obra(select_origen.value);
@@ -161,6 +164,10 @@ async function registrar_formulario_movimiento(evento) {
 
     if (es_baja && hay_herramientas) {
         datos.estado_baja = estado_baja;
+    }
+
+    if (!es_baja) {
+        Object.assign(datos, obtener_rotas());
     }
 
     try {
