@@ -7,6 +7,7 @@ let ultimo = { codigo: "", momento: 0 };
 
 async function procesar(codigo) {
     const mensaje = document.getElementById("mensaje-qr");
+    if (ocupado) return;
     ocupado = true;
     try {
         const respuesta = await fetch(`${URL_API}/qr/${encodeURIComponent(codigo)}`, { credentials: "include" });
@@ -23,6 +24,8 @@ async function procesar(codigo) {
         console.error("Error al leer el QR:", error);
         mensaje.textContent = "No se pudo consultar el código.";
     } finally {
+        // Si el QR sigue frente a la cámara, que no vuelva a preguntar enseguida
+        ultimo = { codigo, momento: Date.now() };
         ocupado = false;
     }
 }

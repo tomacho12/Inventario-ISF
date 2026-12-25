@@ -1,3 +1,4 @@
+import { pedir_cantidad } from "./cantidad_qr.js";
 import { obtener_herramientas } from "../../servicios/herramientas.js";
 import { obtener_consumibles } from "../../servicios/consumibles.js";
 import { obtener_id_tipo_calzado } from "../../servicios/tipos_consumibles.js";
@@ -288,6 +289,13 @@ export async function agregar_escaneado(resultado) {
         : desde_consumible(fila);
     if (esta_seleccionado(elemento)) return `${nombre} ya está en la lista.`;
 
-    agregar_elemento(elemento);
-    return es_herramienta ? `Agregado: ${nombre}` : `Agregado: ${nombre}. Ajustá la cantidad abajo.`;
+    if (es_herramienta) {
+        agregar_elemento(elemento);
+        return `Agregado: ${nombre}`;
+    }
+
+    const cantidad = await pedir_cantidad(elemento.nombre, elemento.maximo);
+    if (!cantidad) return `No se agregó ${nombre}.`;
+    agregar_elemento(elemento, cantidad);
+    return `Agregado: ${cantidad} de ${nombre}`;
 }
