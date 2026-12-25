@@ -89,12 +89,18 @@
             </div>
 
             <!-- ESCÁNER QR -->
-            <div>
-                <button type="button" id="boton-escanear-qr" class="boton-registrar">📷 Escanear QR</button>
-                <input type="text" id="campo-codigo-qr" placeholder="O escribí el código y presioná Enter" autocomplete="off">
-                <a id="enlace-descargar-qr">Descargar QR</a>
-                <video id="video-qr" playsinline hidden style="display:block; width:100%; max-width:360px"></video>
-                <p id="mensaje-qr" role="status"></p>
+            <div class="panel-qr">
+                <div class="acciones-qr">
+                    <button type="button" id="boton-escanear-qr" class="boton-registrar">📷 Escanear QR</button>
+                    <button type="button" id="boton-cambiar-camara" class="boton-cancelar" hidden>🔄 Cambiar cámara</button>
+                    <a id="enlace-descargar-qr" class="boton-cancelar">⬇ Descargar QR</a>
+                </div>
+                <video id="video-qr" class="video-qr" playsinline hidden></video>
+                <div class="campo-formulario">
+                    <label for="campo-codigo-qr">Código manual</label>
+                    <input type="text" id="campo-codigo-qr" placeholder="Escribí el código y presioná Enter" autocomplete="off">
+                </div>
+                <p id="mensaje-qr" class="mensaje-qr" role="status"></p>
             </div>
 
             <!-- PESTAÑAS -->

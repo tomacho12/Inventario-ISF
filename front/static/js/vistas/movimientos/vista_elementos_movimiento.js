@@ -124,6 +124,7 @@ export function renderizar_elementos_agregados(contenedor, contador, elementos, 
 /** Solo se cambia si la herramienta está rota. */
 function crear_selector_estado(elemento) {
     const select = document.createElement("select");
+    select.className = "estado-elemento";
     for (const [valor, texto] of [["", "En condiciones"], ["rota", "Rota: enviar"], ["baja", "Rota: dar de baja"]]) {
         select.add(new Option(texto, valor));
     }

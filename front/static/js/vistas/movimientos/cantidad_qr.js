@@ -10,13 +10,21 @@ export function pedir_cantidad(nombre, maximo) {
     const agregar = document.createElement("button");
     const cancelar = document.createElement("button");
 
+    const contenedor = document.createElement("div");
+    const acciones = document.createElement("div");
+    cuadro.className = "popup-cantidad";
+    contenedor.className = "campo-formulario";
+    acciones.className = "acciones-qr";
+
     titulo.textContent = nombre;
     detalle.textContent = `¿Cuánto vas a mover? Hay ${maximo} en el origen.`;
     Object.assign(campo, { type: "number", inputMode: "numeric", min: 1, max: maximo, step: 1, required: true });
     Object.assign(agregar, { type: "button", textContent: "Agregar", className: "boton-registrar" });
     Object.assign(cancelar, { type: "button", textContent: "Cancelar", className: "boton-cancelar" });
 
-    cuadro.append(titulo, detalle, campo, cancelar, agregar);
+    contenedor.append(campo);
+    acciones.append(cancelar, agregar);
+    cuadro.append(titulo, detalle, contenedor, acciones);
     document.getElementById("popup-crear-movimiento").append(cuadro);
 
     return new Promise(resolver => {

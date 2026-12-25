@@ -2,6 +2,7 @@ import { URL_API } from "../../configuracion.js";
 import { agregar_escaneado } from "./selector_elementos_movimiento.js";
 
 let camara = null;
+let modo_camara = "environment";   // trasera; "user" es la selfie
 let ocupado = false;
 let ultimo = { codigo: "", momento: 0 };
 
@@ -34,6 +35,7 @@ function detener() {
     camara?.getTracks().forEach(pista => pista.stop());
     camara = null;
     document.getElementById("video-qr").hidden = true;
+    document.getElementById("boton-cambiar-camara").hidden = true;
     document.getElementById("boton-escanear-qr").textContent = "📷 Escanear QR";
 }
 
@@ -64,9 +66,10 @@ async function alternar() {
 
     const video = document.getElementById("video-qr");
     try {
-        camara = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "environment" } });
+        camara = await navigator.mediaDevices.getUserMedia({ video: { facingMode: modo_camara } });
         video.srcObject = camara;
         video.hidden = false;
+        document.getElementById("boton-cambiar-camara").hidden = false;
         await video.play();
         document.getElementById("boton-escanear-qr").textContent = "Cerrar cámara";
         leer_cuadro(video, document.createElement("canvas"));
@@ -82,6 +85,12 @@ export function configurar_escaner(popup) {
 
     document.getElementById("enlace-descargar-qr").href = `${URL_API}/qr/exportar`;
     document.getElementById("boton-escanear-qr").addEventListener("click", alternar);
+
+    document.getElementById("boton-cambiar-camara").addEventListener("click", () => {
+        modo_camara = modo_camara === "environment" ? "user" : "environment";
+        detener();
+        alternar();
+    });
 
     campo.addEventListener("keydown", evento => {
         if (evento.key !== "Enter") return;
