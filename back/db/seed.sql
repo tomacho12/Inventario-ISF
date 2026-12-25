@@ -410,3 +410,18 @@ VALUES
 (8, 30, 6),
 (8, 31, 5),
 (14, 25, 2);
+
+
+-- Un mismo articulo comparte codigo QR en todas sus filas de stock
+UPDATE consumibles c
+LEFT JOIN elementos_proteccion ep ON ep.consumible_id = c.id
+JOIN (
+    SELECT x.tipos_consumibles_id, x.nombre, x.marca_id, x.modelo, x.unidad_medida, y.talle,
+           MIN(x.codigo) AS codigo
+    FROM consumibles x
+    LEFT JOIN elementos_proteccion y ON y.consumible_id = x.id
+    GROUP BY x.tipos_consumibles_id, x.nombre, x.marca_id, x.modelo, x.unidad_medida, y.talle
+) g ON g.tipos_consumibles_id = c.tipos_consumibles_id AND g.nombre = c.nombre
+   AND g.marca_id <=> c.marca_id AND g.modelo <=> c.modelo
+   AND g.unidad_medida <=> c.unidad_medida AND g.talle <=> ep.talle
+SET c.codigo = g.codigo;

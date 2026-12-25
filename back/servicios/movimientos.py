@@ -200,9 +200,9 @@ def _sumar_en_destino(cursor, fila, cantidad, destino):
 
     cursor.execute("""
         INSERT INTO consumibles (tipos_consumibles_id, marca_id, nombre, modelo, cantidad,
-                                 unidad_medida, obras_id, nodo_id, comentarios)
+                                 unidad_medida, obras_id, nodo_id, comentarios, codigo)
         SELECT tipos_consumibles_id, marca_id, nombre, modelo, %s,
-               unidad_medida, %s, nodo_id, comentarios
+               unidad_medida, %s, nodo_id, comentarios, codigo
         FROM consumibles WHERE id = %s
     """, (cantidad, destino, fila["id"]))
     nuevo_id = cursor.lastrowid

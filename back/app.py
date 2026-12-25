@@ -12,6 +12,7 @@ from rutas.marca import marca_db
 from rutas.dashboard import dashboard_db
 from rutas.consumibles import consumibles_db
 from rutas.tipos_consumibles import tipos_consumibles_db
+from rutas.qr import qr_db
 
 app = Flask(__name__)
 CORS(app,
@@ -29,6 +30,7 @@ app.register_blueprint(marca_db, url_prefix="/marca")
 app.register_blueprint(dashboard_db, url_prefix="/dashboard")
 app.register_blueprint(consumibles_db, url_prefix="/consumibles")
 app.register_blueprint(tipos_consumibles_db, url_prefix="/tiposconsumibles")
+app.register_blueprint(qr_db, url_prefix="/qr")
 
 registrar_manejadores(app)
 

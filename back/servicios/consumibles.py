@@ -156,6 +156,21 @@ def crear(cursor, datos, nodo_id, es_proteccion):
     )
     consumible_id = cursor.lastrowid
 
+    # Si el articulo ya existe en otra obra, comparte su codigo QR
+    cursor.execute("""
+        SELECT codigo FROM consumibles c
+        LEFT JOIN elementos_proteccion ep ON ep.consumible_id = c.id
+        WHERE c.id <> %s AND c.tipos_consumibles_id = %s AND c.nombre = %s
+          AND c.marca_id <=> %s AND c.modelo <=> %s AND c.unidad_medida <=> %s
+          AND ep.talle <=> %s
+        LIMIT 1
+    """, (consumible_id, datos["tipos_consumibles_id"], datos["nombre"], datos.get("marca_id"),
+          datos.get("modelo"), datos.get("unidad_medida"),
+          datos.get("talle") if es_proteccion else None))
+    igual = cursor.fetchone()
+    if igual:
+        cursor.execute("UPDATE consumibles SET codigo = %s WHERE id = %s", (igual["codigo"], consumible_id))
+
     if es_proteccion:
         cursor.execute(
             "INSERT INTO elementos_proteccion (consumible_id, talle) VALUES (%s, %s)",

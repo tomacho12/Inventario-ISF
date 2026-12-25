@@ -77,6 +77,8 @@ CREATE TABLE herramientas (
     obras_id INT,
     nodo_id INT NOT NULL,
     comentarios TEXT,
+    -- Se graba en la herramienta: no debe cambiar nunca
+    codigo VARCHAR(20) NOT NULL UNIQUE DEFAULT (CONCAT('ISF-H-', HEX(RANDOM_BYTES(4)))),
 
     FOREIGN KEY (tipos_herramientas_id)
         REFERENCES tipos_herramientas(id),
@@ -168,6 +170,10 @@ CREATE TABLE consumibles (
     obras_id INT,
     nodo_id INT NOT NULL,
     comentarios TEXT,
+    -- Uno por articulo: lo comparten sus filas de stock en distintas obras
+    codigo VARCHAR(20) NOT NULL DEFAULT (CONCAT('ISF-C-', HEX(RANDOM_BYTES(4)))),
+
+    INDEX idx_consumibles_codigo (codigo),
 
     FOREIGN KEY (tipos_consumibles_id)
         REFERENCES tipos_consumibles(id),
