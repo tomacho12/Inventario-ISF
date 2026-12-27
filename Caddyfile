@@ -1,0 +1,15 @@
+# Acceso desde el celular en la red local. IP_LOCAL es la IP de la PC.
+{
+	default_sni {$IP_LOCAL}
+}
+
+https://{$IP_LOCAL} {
+	tls internal
+
+	handle_path /api/* {
+		reverse_proxy 127.0.0.1:5001
+	}
+	handle {
+		reverse_proxy 127.0.0.1:5002
+	}
+}

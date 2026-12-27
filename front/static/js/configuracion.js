@@ -1,4 +1,6 @@
-export const URL_API = "http://127.0.0.1:5001";
+// En el puerto 5002 (desarrollo en la PC) la API se llama directo.
+// Si se entra por Caddy (celular o dominio), está en /api de la misma dirección.
+export const URL_API = location.port === "5002" ? "http://127.0.0.1:5001" : "/api";
 
 // herramientas_vistas
 // El id de la base no se muestra: a una herramienta la identifica su serie
