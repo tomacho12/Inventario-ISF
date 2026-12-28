@@ -312,7 +312,7 @@
 
 }
 
-.acciones-obra a {
+.acciones-obra button {
 
     text-decoration: none;
 
@@ -322,18 +322,55 @@
 
 }
 
-.acciones-obra a:hover {
+.acciones-obra button:hover {
 
     color: var(--color-amarillo-principal);
 
 }
-.popup-obra { margin: auto; width: min(720px, 94vw); max-height: 88vh; padding: 20px; border: 0; border-radius: 12px; }
-.popup-obra::backdrop { background: rgb(0 0 0 / .5); }
-.popup-obra label { display: grid; margin: 10px 0; }
-.cerrar-popup-obra { float: right; }
-.indicadores-obra { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; margin: 16px 0; }
-.indicadores-obra div { display: grid; gap: 4px; padding: 12px; border: 1px solid #ddd; border-radius: 8px; }
-.popup-obra summary { cursor: pointer; font-weight: 600; margin: 12px 0; }
-.tabla-obra { overflow-x: auto; }
+.boton-crear-obra { border: 0; cursor: pointer; font: inherit; }
+.acciones-obra button { background: none; border: 0; cursor: pointer; }
+
+.popup-obra {
+    margin: auto; width: min(760px, 94vw); max-height: 88vh; padding: 30px;
+    border: 1px solid var(--color-borde); border-radius: 12px; color-scheme: dark;
+    background: var(--color-panel); color: var(--color-texto-principal);
+    box-shadow: 0 15px 50px rgb(0 0 0 / .45);
+}
+#popup-nueva { width: min(480px, 94vw); }
+.popup-obra::backdrop { background: rgb(0 0 0 / .65); backdrop-filter: blur(4px); }
+.popup-obra h2 { font-size: 24px; font-weight: 600; margin-bottom: 16px; }
+.popup-obra p { color: var(--color-texto-secundario); margin: 10px 0; }
+.popup-obra label { display: grid; gap: 6px; margin-bottom: 14px; font-size: 12px; color: var(--color-texto-secundario); }
+.popup-obra input {
+    height: 42px; width: 100%; padding: 0 12px; outline: none;
+    background: var(--color-fondo); color: var(--color-texto-principal);
+    border: 1px solid var(--color-borde); border-radius: 7px;
+}
+.popup-obra input:focus { border-color: var(--color-azul-principal); box-shadow: 0 0 0 2px rgb(0 174 239 / .15); }
+#form-obra button {
+    height: 42px; padding: 0 22px; margin-top: 8px; cursor: pointer; border: 0; border-radius: 7px; color: white;
+    background: linear-gradient(90deg, var(--color-azul-oscuro), var(--color-azul-principal));
+}
+#form-obra button[data-cerrar] { background: none; border: 1px solid var(--color-borde); color: var(--color-texto-secundario); }
+#form-obra button[data-cerrar]:hover { border-color: #d9534f; color: #d9534f; }
+
+.cerrar-popup-obra { float: right; background: none; border: 0; font-size: 20px; cursor: pointer; color: var(--color-texto-secundario); }
+.cerrar-popup-obra:hover { color: #d9534f; }
+.indicadores-obra { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 12px; margin: 16px 0; }
+.indicadores-obra div {
+    display: flex; flex-direction: column; justify-content: space-between; gap: 8px; padding: 14px;
+    background: var(--color-fondo); border: 1px solid var(--color-borde); border-radius: 10px;
+}
+.indicadores-obra small { color: var(--color-texto-secundario); }
+.indicadores-obra strong { font-size: 20px; color: var(--color-azul-principal); }
+.popup-obra details { border-top: 1px solid var(--color-borde); padding: 12px 0; }
+.popup-obra summary { cursor: pointer; font-weight: 600; }
+.popup-obra summary:hover { color: var(--color-amarillo-principal); }
+.tabla-obra { overflow-x: auto; margin-top: 10px; }
 .tabla-obra table { width: 100%; border-collapse: collapse; }
-.tabla-obra th, .tabla-obra td { text-align: left; padding: 6px; border-bottom: 1px solid #ddd; }
+.tabla-obra th, .tabla-obra td { text-align: left; padding: 11px 12px; border-bottom: 1px solid var(--color-borde); font-size: 13px; }
+.tabla-obra th { background: var(--color-barra-lateral); color: var(--color-texto-secundario); font-weight: 500; }
+.tabla-obra td button {
+    background: none; border: 1px solid var(--color-borde); border-radius: 6px;
+    padding: 4px 10px; color: var(--color-azul-principal); cursor: pointer;
+}
