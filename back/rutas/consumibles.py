@@ -100,6 +100,9 @@ def validar_consumible(datos):
         if datos.get(campo) is not None and not es_id(datos[campo]):
             return f"El campo {campo} debe ser un id válido."
 
+    precio = datos.get("precio")
+    if precio is not None and (type(precio) not in (int, float) or not 0 <= precio < 10**8):
+        return "El precio debe ser un número positivo."
     for campo, largo in (("modelo", 45), ("unidad_medida", 20), ("talle", 10), ("comentarios", 1000)):
         valor = datos.get(campo)
         if valor is not None and (not isinstance(valor, str) or len(valor) > largo):

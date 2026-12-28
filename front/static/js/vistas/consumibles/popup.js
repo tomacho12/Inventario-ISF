@@ -35,6 +35,7 @@ function datos_del_formulario(formulario) {
         cantidad: numero("cantidad"),
         unidad_medida: texto("unidad_medida"),
         obras_id: numero("obras_id"),
+        precio: numero("precio"),
     };
 }
 

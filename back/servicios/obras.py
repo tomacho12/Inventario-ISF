@@ -19,7 +19,8 @@ def obtener(cursor, nodo_id):
     Obtiene las obras del nodo del usuario
     """
     consulta = """
-    SELECT id, nombre, ubicacion, fecha_inicio, fecha_fin, nodo_id
+    SELECT id, nombre, ubicacion, fecha_inicio, fecha_fin, nodo_id,
+        (SELECT COUNT(*) FROM herramientas h WHERE h.obras_id = obras.id) AS herramientas
     FROM obras
     WHERE nodo_id = %s
     ORDER BY nombre

@@ -5,246 +5,37 @@
 {% endblock %}
 
 {% block content %}
-
 <div class="encabezado-obras">
-
-    <div>
-        
-        <h1>
-            Obras
-        </h1>
-
-        <p>
-            Administración de obras y asignación de herramientas
-        </p>
-
-    </div>
-
-    <a
-        href="#"
-        class="boton-crear-obra"
-    >
-
-        <span>+</span>
-
-        Nueva obra
-
-    </a>
-
+    <div><h1>Obras</h1><p>Administración de obras y asignación de herramientas</p></div>
+    <button type="button" class="boton-crear-obra" id="nueva-obra"><span>+</span> Nueva obra</button>
 </div>
-
-
-<!-- FILTROS -->
 
 <section class="contenedor-filtros-obras">
-
     <div class="campo-busqueda-obras">
-
-        <span class="icono-busqueda">
-            🔍
-        </span>
-
-        <input
-            type="text"
-            placeholder="Buscar obra..."
-        >
-
+        <span class="icono-busqueda">🔍</span>
+        <input type="text" id="buscar-obra" placeholder="Buscar obra...">
     </div>
-
-
     <div class="campo-filtro-obras">
-
-        <label>Estado</label>
-
-        <select>
-
-            <option>Todas</option>
-            <option>Activas</option>
-            <option>Finalizadas</option>
-
-        </select>
-
+        <label for="estado-obra">Estado</label>
+        <select id="estado-obra"><option value="">Todas</option><option>Activa</option><option>Finalizada</option></select>
     </div>
-
-
-    <button class="boton-limpiar-obras">
-
-        Limpiar filtros
-
-    </button>
-
+    <button type="button" class="boton-limpiar-obras" id="limpiar-obras">Limpiar filtros</button>
 </section>
 
-
-<!-- INFORMACIÓN -->
-
-<div class="informacion-obras">
-
-    <strong>8</strong> obras registradas
-
-</div>
-
-
-<!-- TARJETAS -->
-
-<section class="contenedor-obras">
-
-
-    <article class="tarjeta-obra">
-
-        <div class="encabezado-tarjeta-obra">
-
-            <h2>
-                Obra Norte
-            </h2>
-
-            <span class="estado-obra estado-activa">
-
-                Activa
-
-            </span>
-
-        </div>
-
-        <div class="datos-obra">
-
-            <div>
-
-                📍 Pellegrini 1245
-
-            </div>
-
-            <div>
-
-                🛠 34 herramientas
-
-            </div>
-
-            <div>
-
-                📅 Inicio: 15/05/2026
-
-            </div>
-
-        </div>
-
-        <div class="acciones-obra">
-
-            <a href="#">
-
-                Ver detalle
-
-            </a>
-
-        </div>
-
-    </article>
-
-
-
-    <article class="tarjeta-obra">
-
-        <div class="encabezado-tarjeta-obra">
-
-            <h2>
-                Obra Centro
-            </h2>
-
-            <span class="estado-obra estado-activa">
-
-                Activa
-
-            </span>
-
-        </div>
-
-        <div class="datos-obra">
-
-            <div>
-
-                📍 Avenida San Martín 542
-
-            </div>
-
-            <div>
-
-                🛠 18 herramientas
-
-            </div>
-
-            <div>
-
-                📅 Inicio: 01/07/2026
-
-            </div>
-
-        </div>
-
-        <div class="acciones-obra">
-
-            <a href="#">
-
-                Ver detalle
-
-            </a>
-
-        </div>
-
-    </article>
-
-
-
-    <article class="tarjeta-obra">
-
-        <div class="encabezado-tarjeta-obra">
-
-            <h2>
-                Planta Industrial
-
-            </h2>
-
-            <span class="estado-obra estado-finalizada">
-
-                Finalizada
-
-            </span>
-
-        </div>
-
-        <div class="datos-obra">
-
-            <div>
-
-                📍 Ruta 9 Km 324
-
-            </div>
-
-            <div>
-
-                🛠 0 herramientas
-
-            </div>
-
-            <div>
-
-                📅 Finalizó: 10/07/2026
-
-            </div>
-
-        </div>
-
-        <div class="acciones-obra">
-
-            <a href="#">
-
-                Ver detalle
-
-            </a>
-
-        </div>
-
-    </article>
-
-</section>
-
+<div class="informacion-obras" id="cantidad-obras">Cargando…</div>
+<section class="contenedor-obras" id="lista-obras"></section>
+
+<dialog class="popup-obra" id="popup-detalle"></dialog>
+
+<dialog class="popup-obra" id="popup-nueva">
+    <form id="form-obra" method="dialog">
+        <h2>Nueva obra</h2>
+        <label>Nombre <input name="nombre" required maxlength="45"></label>
+        <label>Ubicación <input name="ubicacion" maxlength="100"></label>
+        <label>Inicio <input type="date" name="fecha_inicio"></label>
+        <label>Fin <input type="date" name="fecha_fin"></label>
+        <button>Guardar</button> <button type="button" data-cerrar>Cancelar</button>
+    </form>
+</dialog>
+<script type="module" src="{{ url_for('static', filename='js/vistas/obras/obras.js') }}"></script>
 {% endblock %}

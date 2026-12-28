@@ -162,7 +162,7 @@ async function registrar_formulario_movimiento(evento) {
         elementos
     };
 
-    if (es_baja && hay_herramientas) {
+    if (es_baja && estado_baja) {
         datos.estado_baja = estado_baja;
     }
 

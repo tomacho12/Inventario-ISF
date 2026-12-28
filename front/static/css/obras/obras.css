@@ -327,3 +327,13 @@
     color: var(--color-amarillo-principal);
 
 }
+.popup-obra { margin: auto; width: min(720px, 94vw); max-height: 88vh; padding: 20px; border: 0; border-radius: 12px; }
+.popup-obra::backdrop { background: rgb(0 0 0 / .5); }
+.popup-obra label { display: grid; margin: 10px 0; }
+.cerrar-popup-obra { float: right; }
+.indicadores-obra { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; margin: 16px 0; }
+.indicadores-obra div { display: grid; gap: 4px; padding: 12px; border: 1px solid #ddd; border-radius: 8px; }
+.popup-obra summary { cursor: pointer; font-weight: 600; margin: 12px 0; }
+.tabla-obra { overflow-x: auto; }
+.tabla-obra table { width: 100%; border-collapse: collapse; }
+.tabla-obra th, .tabla-obra td { text-align: left; padding: 6px; border-bottom: 1px solid #ddd; }

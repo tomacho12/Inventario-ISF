@@ -2,6 +2,7 @@ from flask import Blueprint, request, jsonify
 from conexion import conexion_base
 from utilidades import verificar_json, verificar_token, es_admin
 from servicios import obras as obras_servicios
+from servicios import obra_detalle
 
 obras_db = Blueprint("obras", __name__)
 listado_columnas = ["nombre", "ubicacion", "fecha_inicio", "fecha_fin"]
@@ -89,3 +90,32 @@ def eliminar_obra(datos_token, id):
 
         conexion.commit()
         return "", 204
+
+
+@obras_db.route("/<int:id>/detalle", methods=["GET"])
+@verificar_token
+def detalle_obra(datos_token, id):
+    nodo_id, admin = datos_usuario(datos_token)
+
+    with conexion_base() as (conexion, cursor):
+        # Solo obras del nodo de trabajo, tambien para administradores
+        if not obras_servicios.obra_es_del_nodo(cursor, id, nodo_id):
+            return jsonify(NO_ENCONTRADA), 404
+        return jsonify(obra_detalle.detalle(cursor, id, admin)), 200
+
+
+@obras_db.route("/precio/<int:consumible_id>", methods=["PUT"])
+@verificar_token
+def precio_consumible(datos_token, consumible_id):
+    nodo_id, admin = datos_usuario(datos_token)
+    if not admin:
+        return jsonify({"error": "Solo para administradores."}), 403
+    precio = (request.get_json(silent=True) or {}).get("precio")
+    if type(precio) not in (int, float) or not 0 <= precio < 10**8:
+        return jsonify({"error": "Precio inválido."}), 400
+
+    with conexion_base() as (conexion, cursor):
+        if not obra_detalle.poner_precio(cursor, consumible_id, nodo_id, precio):
+            return jsonify(NO_ENCONTRADA), 404
+        conexion.commit()
+        return jsonify({"precio": precio}), 200

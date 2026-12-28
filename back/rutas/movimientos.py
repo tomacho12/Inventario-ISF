@@ -162,6 +162,7 @@ def crear_movimiento(datos_token):
                     usuario["id"], usuario["nodo_id"])
             if rotas:
                 movimientos_service.marcar_rotas(cursor, rotas)
+                movimientos_service.anotar_rotas(cursor, movimiento_id, rotas)
             # Las rotas sin arreglo quedan en un movimiento de baja aparte
             if rotas_baja:
                 id_baja = movimientos_service.registrar_movimiento(

@@ -200,9 +200,9 @@ def _sumar_en_destino(cursor, fila, cantidad, destino):
 
     cursor.execute("""
         INSERT INTO consumibles (tipos_consumibles_id, marca_id, nombre, modelo, cantidad,
-                                 unidad_medida, obras_id, nodo_id, comentarios, codigo)
+                                 unidad_medida, obras_id, nodo_id, comentarios, codigo, precio)
         SELECT tipos_consumibles_id, marca_id, nombre, modelo, %s,
-               unidad_medida, %s, nodo_id, comentarios, codigo
+               unidad_medida, %s, nodo_id, comentarios, codigo, precio
         FROM consumibles WHERE id = %s
     """, (cantidad, destino, fila["id"]))
     nuevo_id = cursor.lastrowid
@@ -242,8 +242,9 @@ def _insertar_movimiento(cursor, origen, destino, usuario_id, nodo_id, motivo, c
         )
     for id_consumible, cantidad in consumibles:
         cursor.execute(
-            "INSERT INTO movimientos_consumibles (movimiento_id, consumible_id, cantidad) VALUES (%s, %s, %s)",
-            (movimiento_id, id_consumible, cantidad)
+            "INSERT INTO movimientos_consumibles (movimiento_id, consumible_id, cantidad, precio_unitario) "
+            "SELECT %s, id, %s, precio FROM consumibles WHERE id = %s",
+            (movimiento_id, cantidad, id_consumible)
         )
     return movimiento_id
 
@@ -265,6 +266,14 @@ def marcar_rotas(cursor, ids):
     cursor.execute(
         f"UPDATE herramientas SET estados_id = %s WHERE id IN ({_en(ids)})",
         [obtener_estado_id(cursor, "Rota"), *ids])
+
+
+def anotar_rotas(cursor, movimiento_id, ids):
+    """Guarda en el historial que estas herramientas salieron rotas del origen."""
+    cursor.execute(
+        f"UPDATE movimientos_herramientas SET rota = TRUE "
+        f"WHERE movimiento_id = %s AND herramienta_id IN ({_en(ids)})",
+        [movimiento_id, *ids])
 
 
 def registrar_movimiento(cursor, datos, usuario_id, nodo_id):
@@ -300,7 +309,7 @@ def registrar_movimiento(cursor, datos, usuario_id, nodo_id):
         raise ValueError("El origen o el destino no pertenecen a tu nodo.")
 
     estado_baja_id = None
-    if destino is None and herramientas:
+    if destino is None and (herramientas or datos.get("estado_baja")):
         estado_baja_id = obtener_estado_id(cursor, datos["estado_baja"])
         if estado_baja_id is None:
             raise ValueError(f"No existe el estado {datos['estado_baja']}.")

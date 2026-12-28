@@ -155,6 +155,9 @@ def crear(cursor, datos, nodo_id, es_proteccion):
         )
     )
     consumible_id = cursor.lastrowid
+    if datos.get("precio") is not None:
+        cursor.execute("UPDATE consumibles SET precio = %s WHERE id = %s",
+                       (datos["precio"], consumible_id))
 
     # Si el articulo ya existe en otra obra, comparte su codigo QR
     cursor.execute("""
