@@ -47,7 +47,7 @@ export async function agregar_datos(tabla, datos,claves) {
         if (clave === "estado") {
             const span = document.createElement("span");
             span.textContent = dato[clave];
-            span.classList.add(`estado-${dato[clave].toLowerCase().replace(" ", "-")}`);
+            span.classList.add(`estado-${sin_acentos(dato[clave]).replaceAll(" ", "-")}`);
             span.classList.add(`etiqueta`);
             td.appendChild(span);
         }
@@ -188,4 +188,9 @@ export function formatear_fecha(fecha){
 export function separar_anio_mes_numero(fecha){
     const [dia, mes, anio] = fecha.split("/")
     return [dia, mes, anio]
+}
+
+// Minúsculas y sin acentos: para clases CSS y búsquedas ("Tensión" = "tension")
+export function sin_acentos(texto) {
+    return String(texto).normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
 }

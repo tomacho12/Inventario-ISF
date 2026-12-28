@@ -115,7 +115,7 @@ def test_crear_bota_guarda_el_talle_en_el_nodo_del_usuario(admin, consultar, bas
 
     assert respuesta.status_code == 201, respuesta.get_json()
     creada = respuesta.get_json()
-    assert (creada["talle"], creada["marca"], creada["obra"], creada["cantidad"]) == ("39", "Ombú", "Deposito Central", 4)
+    assert (creada["talle"], creada["marca"], creada["obra"], creada["cantidad"]) == ("39", "Ombú", "Depósito Central", 4)
     assert consultar("SELECT nodo_id FROM consumibles WHERE id = %s", (creada["id"],))[0]["nodo_id"] == 1
     assert consultar("SELECT talle FROM elementos_proteccion WHERE consumible_id = %s", (creada["id"],)) == [{"talle": "39"}]
 

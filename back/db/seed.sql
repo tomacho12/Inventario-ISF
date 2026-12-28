@@ -1,3 +1,6 @@
+-- El archivo está en UTF-8: sin esto, la consola de Windows rompe los acentos
+SET NAMES utf8mb4;
+
 USE inventario;
 
 INSERT INTO nodos (nombre, ubicacion)
@@ -15,7 +18,7 @@ INSERT INTO estados(estado)
 VALUES
 ('Disponible'),
 ('En Obra'),
-('En Reparacion'),
+('En Reparación'),
 ('Rota'),
 ('Perdida'),
 ('Robada');
@@ -52,8 +55,8 @@ VALUES
 ('Rotomartillo'),
 ('Soldadora'),
 ('Escalera'),
-('Nivel Laser'),
-('Atornillador Electrico'),
+('Nivel Láser'),
+('Atornillador Eléctrico'),
 ('Sierra Circular'),
 ('Sierra Caladora'),
 ('Sierra Sable'),
@@ -67,16 +70,16 @@ VALUES
 ('Hidrolavadora'),
 ('Aspiradora Industrial'),
 ('Mezcladora de Cemento'),
-('Cortadora de Ceramica'),
-('Cortadora de Hormigon'),
+('Cortadora de Cerámica'),
+('Cortadora de Hormigón'),
 ('Pistola de Calor'),
 ('Pistola de Pintura'),
-('Multimetro'),
-('Detector de Tension'),
-('Medidor Laser'),
+('Multímetro'),
+('Detector de Tensión'),
+('Medidor Láser'),
 ('Soldador de Estaño'),
-('Gato Hidraulico'),
-('Prensa Hidraulica'),
+('Gato Hidráulico'),
+('Prensa Hidráulica'),
 ('Banco de Trabajo'),
 ('Andamio'),
 ('Carretilla'),
@@ -84,9 +87,9 @@ VALUES
 ('Cortadora de Pasto'),
 ('Desmalezadora'),
 ('Motosierra'),
-('Hidraulica Manual'),
+('Hidráulica Manual'),
 ('Llave de Impacto'),
-('Llave Neumatica'),
+('Llave Neumática'),
 ('Extractor de Rodamientos');
 
 
@@ -108,7 +111,7 @@ VALUES
 ('Electrodo'),
 ('Pincel'),
 ('Rodillo'),
--- Elementos de proteccion personal (EPP)
+-- Elementos de protección personal (EPP)
 ('Guantes'),
 ('Calzado de Seguridad'),
 ('Casco');
@@ -121,27 +124,27 @@ WHERE tipo IN ('Guantes', 'Calzado de Seguridad', 'Casco');
 -- con hasher_config() de utilidades.py). Solo para desarrollo y tests.
 INSERT INTO usuarios (nombre,apellido,telefono,email,password_hash,rol_id,nodo_id)
 VALUES
-('Tomas', 'Gomez', '+54 9 11 2345-6789','tomas.gomez@example.com','$argon2id$v=19$m=65536,t=3,p=2$n5vJer3mV9XJd2ZmSrDR3A$zLfRUxRDRDmhr7CKwnU63va/5XTy9w4EZ2dJHmY8B7w',1,1),
-('Juan', 'Perez', '+54 9 11 3456-7890','juan.perez@example.com','$argon2id$v=19$m=65536,t=3,p=2$n5vJer3mV9XJd2ZmSrDR3A$zLfRUxRDRDmhr7CKwnU63va/5XTy9w4EZ2dJHmY8B7w',1,1),
-('Maria', 'Lopez', '+54 9 11 4567-8901','maria.lopez@example.com','$argon2id$v=19$m=65536,t=3,p=2$n5vJer3mV9XJd2ZmSrDR3A$zLfRUxRDRDmhr7CKwnU63va/5XTy9w4EZ2dJHmY8B7w',1,2),
-('Lucia', 'Fernandez', '+54 9 11 5678-9012','lucia.fernandez@example.com','$argon2id$v=19$m=65536,t=3,p=2$n5vJer3mV9XJd2ZmSrDR3A$zLfRUxRDRDmhr7CKwnU63va/5XTy9w4EZ2dJHmY8B7w', 1,2),
-('Carlos', 'Rodriguez', '+54 9 11 6789-0123','carlos.rodriguez@example.com','$argon2id$v=19$m=65536,t=3,p=2$n5vJer3mV9XJd2ZmSrDR3A$zLfRUxRDRDmhr7CKwnU63va/5XTy9w4EZ2dJHmY8B7w',1,3),
-('Ana', 'Martinez', '+54 9 11 7890-1234','ana.martinez@example.com', '$argon2id$v=19$m=65536,t=3,p=2$n5vJer3mV9XJd2ZmSrDR3A$zLfRUxRDRDmhr7CKwnU63va/5XTy9w4EZ2dJHmY8B7w',1, 3),
-('Javier', 'Sanchez', '+54 9 11 8901-2345','javier.sanchez@example.com','$argon2id$v=19$m=65536,t=3,p=2$n5vJer3mV9XJd2ZmSrDR3A$zLfRUxRDRDmhr7CKwnU63va/5XTy9w4EZ2dJHmY8B7w',1,1),
-('Sofia', 'Diaz', '+54 9 11 9012-3456','sofia.diaz@example.com','$argon2id$v=19$m=65536,t=3,p=2$n5vJer3mV9XJd2ZmSrDR3A$zLfRUxRDRDmhr7CKwnU63va/5XTy9w4EZ2dJHmY8B7w', 1,2),
-('Martin', 'Ruiz', '+54 9 11 0123-4567','martin.ruiz@example.com','$argon2id$v=19$m=65536,t=3,p=2$n5vJer3mV9XJd2ZmSrDR3A$zLfRUxRDRDmhr7CKwnU63va/5XTy9w4EZ2dJHmY8B7w',1,3),
+('Tomás', 'Gómez', '+54 9 11 2345-6789','tomas.gomez@example.com','$argon2id$v=19$m=65536,t=3,p=2$n5vJer3mV9XJd2ZmSrDR3A$zLfRUxRDRDmhr7CKwnU63va/5XTy9w4EZ2dJHmY8B7w',1,1),
+('Juan', 'Pérez', '+54 9 11 3456-7890','juan.perez@example.com','$argon2id$v=19$m=65536,t=3,p=2$n5vJer3mV9XJd2ZmSrDR3A$zLfRUxRDRDmhr7CKwnU63va/5XTy9w4EZ2dJHmY8B7w',1,1),
+('María', 'López', '+54 9 11 4567-8901','maria.lopez@example.com','$argon2id$v=19$m=65536,t=3,p=2$n5vJer3mV9XJd2ZmSrDR3A$zLfRUxRDRDmhr7CKwnU63va/5XTy9w4EZ2dJHmY8B7w',1,2),
+('Lucía', 'Fernández', '+54 9 11 5678-9012','lucia.fernandez@example.com','$argon2id$v=19$m=65536,t=3,p=2$n5vJer3mV9XJd2ZmSrDR3A$zLfRUxRDRDmhr7CKwnU63va/5XTy9w4EZ2dJHmY8B7w', 1,2),
+('Carlos', 'Rodríguez', '+54 9 11 6789-0123','carlos.rodriguez@example.com','$argon2id$v=19$m=65536,t=3,p=2$n5vJer3mV9XJd2ZmSrDR3A$zLfRUxRDRDmhr7CKwnU63va/5XTy9w4EZ2dJHmY8B7w',1,3),
+('Ana', 'Martínez', '+54 9 11 7890-1234','ana.martinez@example.com', '$argon2id$v=19$m=65536,t=3,p=2$n5vJer3mV9XJd2ZmSrDR3A$zLfRUxRDRDmhr7CKwnU63va/5XTy9w4EZ2dJHmY8B7w',1, 3),
+('Javier', 'Sánchez', '+54 9 11 8901-2345','javier.sanchez@example.com','$argon2id$v=19$m=65536,t=3,p=2$n5vJer3mV9XJd2ZmSrDR3A$zLfRUxRDRDmhr7CKwnU63va/5XTy9w4EZ2dJHmY8B7w',1,1),
+('Sofía', 'Díaz', '+54 9 11 9012-3456','sofia.diaz@example.com','$argon2id$v=19$m=65536,t=3,p=2$n5vJer3mV9XJd2ZmSrDR3A$zLfRUxRDRDmhr7CKwnU63va/5XTy9w4EZ2dJHmY8B7w', 1,2),
+('Martín', 'Ruiz', '+54 9 11 0123-4567','martin.ruiz@example.com','$argon2id$v=19$m=65536,t=3,p=2$n5vJer3mV9XJd2ZmSrDR3A$zLfRUxRDRDmhr7CKwnU63va/5XTy9w4EZ2dJHmY8B7w',1,3),
 ('Valentina', 'Torres', '+54 9 11 1234-5678', 'valentina.torres@example.com','$argon2id$v=19$m=65536,t=3,p=2$n5vJer3mV9XJd2ZmSrDR3A$zLfRUxRDRDmhr7CKwnU63va/5XTy9w4EZ2dJHmY8B7w',1,1),
 ('Administrador', 'Sistema', NULL,'admin@example.com','$argon2id$v=19$m=65536,t=3,p=2$n5vJer3mV9XJd2ZmSrDR3A$zLfRUxRDRDmhr7CKwnU63va/5XTy9w4EZ2dJHmY8B7w',2,1);
 
 INSERT INTO obras(nombre,ubicacion,fecha_inicio,fecha_fin,nodo_id)
 VALUES
-('Deposito Central','Av. Siempre Viva 123',NULL,NULL,1),
+('Depósito Central','Av. Siempre Viva 123',NULL,NULL,1),
 ('Obra Hospital','Buenos Aires','2026-01-10', NULL,1),
 ('Obra Escuela','Rosario','2026-03-05',NULL,2),
-('Taller','Deposito Central',NULL,NULL,1),
+('Taller','Depósito Central',NULL,NULL,1),
 ('Obra Norte','San Isidro','2026-04-10',NULL,2),
 ('Obra Sur','Quilmes','2026-05-15',NULL,3),
--- Depositos de los nodos 2 y 3 (el del nodo 1 es el Deposito Central)
+-- Depositos de los nodos 2 y 3 (el del nodo 1 es el Depósito Central)
 ('Depósito Norte','Rosario',NULL,NULL,2),
 ('Depósito Sur','Quilmes',NULL,NULL,3);
 

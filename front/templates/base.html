@@ -17,6 +17,7 @@
         <link rel="stylesheet" href="{{ url_for('static', filename='css/base.css') }}">
         {% block stylesheet %}
         {% endblock %}
+        <link rel="stylesheet" href="{{ url_for('static', filename='css/responsive.css') }}">
 
     </head>
 
@@ -43,7 +44,7 @@
 
                     <a href="{{url_for('herramientas')}}" class="enlace-navegacion {% if request.endpoint == 'herramientas' %}activo{% endif %}">
                         <span>🔧</span>
-                        Herramietas
+                        Herramientas
                     </a>
 
                     <a href="{{url_for('movimientos')}}" class="enlace-navegacion {% if request.endpoint == 'movimientos' %}activo{% endif %}">
@@ -75,9 +76,12 @@
 
             </aside>
 
+            <div class="fondo-menu" id="fondo-menu"></div>
+
             <main class="contenido-principal">
 
                 <header class="barra-superior">
+                    <button type="button" id="boton-menu" class="boton-menu" aria-label="Abrir menú" aria-expanded="false">☰</button>
                     <div class="titulo-aplicacion">
                         <h1>Inventario ISF</h1>
                     </div>

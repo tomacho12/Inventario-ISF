@@ -56,4 +56,14 @@ document.getElementById("boton-cerrar-sesion").addEventListener("click", async (
     }
 })
 
+// Menú lateral en pantallas chicas
+const boton_menu = document.getElementById("boton-menu")
+const alternar_menu = (abierto) => {
+    document.body.classList.toggle("menu-abierto", abierto)
+    boton_menu.setAttribute("aria-expanded", abierto)
+}
+boton_menu.addEventListener("click", () => alternar_menu(true))
+document.getElementById("fondo-menu").addEventListener("click", () => alternar_menu(false))
+document.addEventListener("keydown", (evento) => { if (evento.key === "Escape") alternar_menu(false) })
+
 cargar_perfil()

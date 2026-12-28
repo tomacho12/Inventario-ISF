@@ -2,6 +2,16 @@
 // Si se entra por Caddy (celular o dominio), está en /api de la misma dirección.
 export const URL_API = location.port === "5002" ? "http://127.0.0.1:5001" : "/api";
 
+// Si la sesión vence con la página abierta, cualquier 401 de la API vuelve al login
+if (location.pathname !== "/") {
+    const pedir = window.fetch.bind(window);
+    window.fetch = async (...argumentos) => {
+        const respuesta = await pedir(...argumentos);
+        if (respuesta.status === 401) location.replace("/");
+        return respuesta;
+    };
+}
+
 // herramientas_vistas
 // El id de la base no se muestra: a una herramienta la identifica su serie
 export const COLUMNAS_HERRAMIENTAS = ["Herramienta", "Marca", "Modelo", "Serie", "Estado", "Obra", "Comentarios"]

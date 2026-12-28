@@ -1,5 +1,7 @@
-from flask import request, Flask, render_template
+from flask import request, Flask, render_template, redirect, url_for
 import json
+from urllib.request import Request, urlopen
+from urllib.error import HTTPError, URLError
 import os
 from markupsafe import Markup
 from dotenv import load_dotenv
@@ -9,6 +11,57 @@ app = Flask(__name__)
 API_BASE = os.getenv("URL_API")
 
 UN_ANIO = 365 * 24 * 60 * 60
+
+# Dirección del back vista desde el servidor del front (no desde el navegador)
+URL_API_INTERNA = os.getenv("URL_API_INTERNA", "http://127.0.0.1:5001")
+ROL_ADMIN = 2
+
+
+def usuario_de_la_sesion():
+    '''
+    Le pregunta al back de quién es la cookie "token". Devuelve None si no hay
+    sesión o venció. Si el back no responde, lanza URLError.
+    '''
+    token = request.cookies.get("token")
+    if not token:
+        return None
+    pedido = Request(f"{URL_API_INTERNA}/usuarios/logueado", headers={"Cookie": f"token={token}"})
+    try:
+        with urlopen(pedido, timeout=5) as respuesta:
+            return json.load(respuesta)
+    except HTTPError as error:
+        if error.code == 401:
+            return None
+        raise
+
+
+@app.before_request
+def exigir_sesion():
+    '''Todas las páginas piden sesión, salvo el login y los archivos estáticos.'''
+    if request.endpoint in (None, "static"):
+        return None
+    try:
+        usuario = usuario_de_la_sesion()
+    except (URLError, TimeoutError, ValueError):
+        if request.endpoint == "login":
+            return None
+        return "No se pudo verificar la sesión: el servidor (back) no responde.", 503
+
+    if request.endpoint == "login":
+        return redirect(url_for("dashboard")) if usuario else None
+    if usuario is None:
+        return redirect(url_for("login"))
+    if request.endpoint == "usuarios" and usuario.get("rol_id") != ROL_ADMIN:
+        return redirect(url_for("dashboard"))
+    return None
+
+
+@app.after_request
+def no_guardar_paginas(respuesta):
+    '''Así el botón "atrás" no muestra una página después de cerrar sesión.'''
+    if request.endpoint != "static":
+        respuesta.cache_control.no_store = True
+    return respuesta
 
 
 @app.url_defaults

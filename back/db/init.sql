@@ -1,3 +1,6 @@
+-- El archivo está en UTF-8: sin esto, la consola de Windows rompe los acentos
+SET NAMES utf8mb4;
+
 DROP DATABASE IF EXISTS inventario;
 
 CREATE DATABASE inventario

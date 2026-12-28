@@ -1,3 +1,6 @@
+-- El archivo está en UTF-8: sin esto, la consola de Windows rompe los acentos
+SET NAMES utf8mb4;
+
 -- Agrega los codigos QR a una base existente, sin borrar datos. Ejecutar una sola vez.
 USE inventario;
 

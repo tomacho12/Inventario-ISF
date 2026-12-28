@@ -1,3 +1,4 @@
+import { sin_acentos } from "../../utilidades.js";
 import { pedir_cantidad } from "./cantidad_qr.js";
 import { obtener_herramientas } from "../../servicios/herramientas.js";
 import { obtener_consumibles } from "../../servicios/consumibles.js";
@@ -71,10 +72,10 @@ function esta_seleccionado(elemento) {
 
 
 function actualizar_vista_disponibles() {
-    const busqueda = texto_busqueda.trim().toLowerCase();
+    const busqueda = sin_acentos(texto_busqueda.trim());
     const visibles = disponibles.filter(elemento =>
         !esta_seleccionado(elemento)
-        && `${elemento.nombre} ${elemento.detalle}`.toLowerCase().includes(busqueda)
+        && sin_acentos(`${elemento.nombre} ${elemento.detalle}`).includes(busqueda)
     );
 
     renderizar_disponibles(
