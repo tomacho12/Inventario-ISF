@@ -312,7 +312,7 @@
 
 }
 
-.acciones-obra button {
+.acciones-obra a {
 
     text-decoration: none;
 
@@ -322,13 +322,13 @@
 
 }
 
-.acciones-obra button:hover {
+.acciones-obra a:hover {
 
     color: var(--color-amarillo-principal);
 
 }
 .boton-crear-obra { border: 0; cursor: pointer; font: inherit; }
-.acciones-obra button { background: none; border: 0; cursor: pointer; }
+.acciones-obra a { background: none; border: 0; cursor: pointer; }
 
 .popup-obra {
     margin: auto; width: min(760px, 94vw); max-height: 88vh; padding: 30px;
@@ -354,23 +354,3 @@
 #form-obra button[data-cerrar] { background: none; border: 1px solid var(--color-borde); color: var(--color-texto-secundario); }
 #form-obra button[data-cerrar]:hover { border-color: #d9534f; color: #d9534f; }
 
-.cerrar-popup-obra { float: right; background: none; border: 0; font-size: 20px; cursor: pointer; color: var(--color-texto-secundario); }
-.cerrar-popup-obra:hover { color: #d9534f; }
-.indicadores-obra { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 12px; margin: 16px 0; }
-.indicadores-obra div {
-    display: flex; flex-direction: column; justify-content: space-between; gap: 8px; padding: 14px;
-    background: var(--color-fondo); border: 1px solid var(--color-borde); border-radius: 10px;
-}
-.indicadores-obra small { color: var(--color-texto-secundario); }
-.indicadores-obra strong { font-size: 20px; color: var(--color-azul-principal); }
-.popup-obra details { border-top: 1px solid var(--color-borde); padding: 12px 0; }
-.popup-obra summary { cursor: pointer; font-weight: 600; }
-.popup-obra summary:hover { color: var(--color-amarillo-principal); }
-.tabla-obra { overflow-x: auto; margin-top: 10px; }
-.tabla-obra table { width: 100%; border-collapse: collapse; }
-.tabla-obra th, .tabla-obra td { text-align: left; padding: 11px 12px; border-bottom: 1px solid var(--color-borde); font-size: 13px; }
-.tabla-obra th { background: var(--color-barra-lateral); color: var(--color-texto-secundario); font-weight: 500; }
-.tabla-obra td button {
-    background: none; border: 1px solid var(--color-borde); border-radius: 6px;
-    padding: 4px 10px; color: var(--color-azul-principal); cursor: pointer;
-}

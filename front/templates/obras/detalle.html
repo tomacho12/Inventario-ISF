@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+
+{% block stylesheet %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/obras/detalle.css') }}">
+{% endblock %}
+
+{% block content %}
+<div id="detalle-obra" data-id="{{ obra_id }}">
+    <a href="/obras" class="volver">← Obras</a>
+    <header><h1 id="titulo">Cargando…</h1><p id="datos"></p></header>
+    <div class="indicadores" id="indicadores"></div>
+    <div class="costos" id="costos"></div>
+    <p class="aviso" id="aviso" hidden></p>
+    <nav class="pestanas" id="pestanas"></nav>
+    <div class="filtros">
+        <input type="search" id="buscar" placeholder="🔍 Buscar...">
+        <select id="filtro-estado" aria-label="Estado"></select>
+    </div>
+    <div id="lista"></div>
+</div>
+<script type="module" src="{{ url_for('static', filename='js/vistas/obras/detalle.js') }}"></script>
+{% endblock %}

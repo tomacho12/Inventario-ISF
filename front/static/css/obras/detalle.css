@@ -1,0 +1,35 @@
+#detalle-obra { color: var(--color-texto-principal); color-scheme: dark; }
+.volver { color: var(--color-azul-principal); text-decoration: none; }
+#detalle-obra header { margin: 14px 0 20px; }
+#detalle-obra header p, small, .vacio { color: var(--color-texto-secundario); }
+h1 .estado { margin-left: 12px; vertical-align: middle; }
+.indicadores, .costos { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 12px; margin-bottom: 12px; }
+.indicadores div, .costos div { display: flex; flex-direction: column; justify-content: space-between; gap: 8px; padding: 14px 16px; border-radius: 10px; }
+.indicadores div { background: var(--color-panel); border: 1px solid var(--color-borde); }
+.indicadores strong { font-size: clamp(20px, 5.5vw, 28px); overflow-wrap: anywhere; color: var(--color-azul-principal); }
+.costos div { border-left: 3px solid var(--color-borde); gap: 4px; }
+.aviso { color: var(--color-amarillo-principal); margin: 10px 0; }
+.pestanas { display: flex; gap: 6px; overflow-x: auto; border-bottom: 1px solid var(--color-borde); margin: 24px 0 14px; }
+.pestanas button { background: none; border: 0; border-bottom: 3px solid transparent; padding: 10px 14px; cursor: pointer; font: inherit; color: var(--color-texto-secundario); }
+.pestanas button.activa { color: var(--color-texto-principal); border-color: var(--color-azul-principal); }
+.filtros { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 14px; }
+.filtros input, .filtros select { height: 42px; padding: 0 12px; background: var(--color-panel); color: inherit; border: 1px solid var(--color-borde); border-radius: 7px; }
+.filtros input { flex: 1; min-width: 200px; }
+#lista details { background: var(--color-panel); border: 1px solid var(--color-borde); border-radius: 10px; margin-bottom: 8px; padding: 0 14px; }
+#lista summary { cursor: pointer; padding: 14px 0; font-weight: 600; }
+#lista table { width: 100%; border-collapse: collapse; }
+#lista th, #lista td { text-align: left; padding: 11px 12px; border-bottom: 1px solid var(--color-borde); }
+#lista th { color: var(--color-texto-secundario); font-weight: 500; font-size: 13px; }
+.estado { display: inline-block; padding: 3px 10px; border-radius: 20px; font-size: 12px; font-weight: 500; }
+summary .estado { margin-left: 10px; }
+.estado.bien { background: rgb(46 204 113 / .15); color: #58d68d; }
+.estado.atencion { background: rgb(255 194 14 / .15); color: var(--color-amarillo-principal); }
+.estado.mal { background: rgb(231 76 60 / .18); color: #ff8a7a; }
+.precio { background: none; border: 1px solid var(--color-borde); border-radius: 6px; padding: 4px 10px; color: var(--color-azul-principal); cursor: pointer; }
+@media (max-width: 700px) {
+    #lista thead { display: none; }
+    #lista table, #lista tbody, #lista tr, #lista td { display: block; }
+    #lista tr { border: 1px solid var(--color-borde); border-radius: 8px; margin-bottom: 8px; }
+    #lista td { display: flex; justify-content: space-between; gap: 12px; border: 0; padding: 7px 12px; text-align: right; }
+    #lista td::before { content: attr(data-titulo); color: var(--color-texto-secundario); }
+}

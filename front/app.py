@@ -168,6 +168,10 @@ def usuarios():
 def obras():
     return render_template("obras/obras.html")
 
+@app.route("/obras/<int:obra_id>")
+def detalle_obra(obra_id):
+    return render_template("obras/detalle.html", obra_id=obra_id)
+
 
 
 
